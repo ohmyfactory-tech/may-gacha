@@ -28,6 +28,7 @@
   };
 
   /* ---------- 오디오 그래프 ---------- */
+  var VOL = 0.62;             // 마스터 볼륨 (폰 스피커에서도 들리는 크기)
   var ctx = null, master = null, verbSend = null, verb = null;
   var desired = null;         // 재생하고 싶은 트랙 id (제스처 전에도 기억)
   var playing = null;         // 현재 트랙 객체
@@ -46,7 +47,13 @@
     return buf;
   }
 
+  /* iOS 16.4+ — 무음 스위치(매너모드) 무시하고 재생하려면 playback 세션 */
+  function setPlaybackSession() {
+    try { if (w.navigator && w.navigator.audioSession) w.navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+
   function ensure() {
+    setPlaybackSession();
     if (ctx) return ctx;
     var C = w.AudioContext || w.webkitAudioContext;
     if (!C) return null;
@@ -182,6 +189,14 @@
   }
 
   /* ---------- 공개 API ---------- */
+  function startTrack(track) {
+    if (!ctx) return;
+    if (playing && playing.id === track.id) { fadeTo(VOL, 0.6); return; }
+    playing = track;
+    startLoop(true);
+    fadeTo(VOL, 1.2);
+  }
+
   function play(id) {
     desired = id;
     paused = false;
@@ -189,14 +204,18 @@
     var track = MV.data.BGM[id] || MV.data.BGM.carol;
     if (!ensure()) return;
     if (ctx.state !== 'running') {
-      // 자동재생 차단 상태 — 첫 터치에서 이어서 시작
-      try { ctx.resume(); } catch (e) {}
-      if (ctx.state !== 'running') return;
+      /* iOS 는 resume() 이 Promise — 끝난 뒤에야 currentTime 이 흐른다.
+         여기서 바로 return 하면 영영 재생되지 않으므로 콜백에서 이어서 시작한다. */
+      var p = null;
+      try { p = ctx.resume(); } catch (e) {}
+      Promise.resolve(p).then(function () {
+        if (!soundOn() || paused) return;
+        if (desired !== track.id) return;
+        startTrack(track);
+      }).catch(function () {});
+      return;
     }
-    if (playing && playing.id === track.id) { fadeTo(0.2, 0.6); return; }
-    playing = track;
-    startLoop(true);
-    fadeTo(0.2, 1.2);
+    startTrack(track);
   }
 
   function stopNow() {
@@ -207,7 +226,7 @@
 
   function stop() { desired = null; paused = false; stopNow(); }
 
-  function dim(on) { if (playing) fadeTo(on ? 0.07 : 0.2, 0.6); }
+  function dim(on) { if (playing) fadeTo(on ? 0.22 : VOL, 0.6); }
 
   /* 영상·TV 처럼 다른 소리를 들어야 할 때 : 오르곤만 잠시 멈춤 (기억은 유지) */
   function pause() {
@@ -228,18 +247,37 @@
     if (desired) play(desired);
   }
 
+  /* 첫 제스처에서 iOS WebAudio 잠금 해제 — 제스처 '안에서' 무음 1샘플을 재생해야 확실히 풀린다 */
   function unlock() {
     if (!ensure()) return;
-    try { ctx.resume(); } catch (e) {}
-    setTimeout(function () {
-      if (soundOn() && desired) play(desired);
-    }, 60);
+    setPlaybackSession();
+    var p = null;
+    try { p = ctx.resume(); } catch (e) {}
+    try {
+      var buf = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      if (src.start) src.start(0);
+    } catch (e) {}
+    Promise.resolve(p).then(function () {
+      if (soundOn() && desired && !paused) play(desired);
+    }).catch(function () {});
   }
 
   MV.music = {
     play: play, stop: stop, dim: dim, unlock: unlock, pause: pause, resume: resume,
     setEnabled: setEnabled,
     current: function () { return playing ? playing.id : null; },
-    desired: function () { return desired; }
+    desired: function () { return desired; },
+    /* 검증용 — 디버그 화면에서 상태를 확인할 때 쓴다 */
+    state: function () {
+      return {
+        ctx: ctx ? ctx.state : null,
+        gain: master ? +master.gain.value.toFixed(3) : null,
+        playing: playing ? playing.id : null,
+        desired: desired, paused: paused
+      };
+    }
   };
 })(window);

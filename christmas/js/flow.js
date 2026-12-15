@@ -101,7 +101,7 @@
         '<p class="sub" style="margin:0 0 4px">이제 할 수 있는 것들 🎄</p>' +
         '<ul style="font-size:12.5px;line-height:1.85;color:#5a4636;padding-left:18px;margin:0 0 10px">' +
         '<li>큰 트리에 <b>내 사진 장식</b> 달기 (1회)</li>' +
-        '<li>오두막 벽 <b>액자</b>에 내 사진 걸기 · <b>TV</b>로 지훈 노래 듣기</li>' +
+        '<li>오두막 벽 <b>액자</b>에 내 사진 걸기 · <b>포스터</b> 붙이기 · <b>TV</b>로 지훈 노래 듣기</li>' +
         '<li><b>5시 29분</b>에 창밖을 보면…?</li>' +
         '<li>‘📸 추억 카드’로 사진첩 저장 & 스레드 공유</li></ul>' +
         '<button class="cbtn gold" id="goHome" style="width:100%">🏡 내 집 보러 가기</button>',
@@ -404,132 +404,59 @@
     } });
   }
 
-  /* ============ 지훈 TV (유튜브) ============ */
-  var tvPlaying = false, ytApi = null, ytPlayer = null;
-
-  /* YouTube IFrame API 는 TV 를 처음 열 때만 지연 로드 */
-  function loadYtApi() {
-    if (ytApi) return ytApi;
-    ytApi = new Promise(function (resolve) {
-      if (w.YT && w.YT.Player) { resolve(w.YT); return; }
-      var prev = w.onYouTubeIframeAPIReady;
-      w.onYouTubeIframeAPIReady = function () {
-        if (typeof prev === 'function') { try { prev(); } catch (e) {} }
-        resolve(w.YT);
-      };
-      var sc = d.createElement('script');
-      sc.src = 'https://www.youtube.com/iframe_api';
-      d.head.appendChild(sc);
-      setTimeout(function () { if (w.YT && w.YT.Player) resolve(w.YT); }, 8000);
-    });
-    return ytApi;
-  }
-
+  /* ============ 지훈 TV 리모컨 (방 안 TV 화면에서 바로 재생) ============ */
   function openTv() {
     var PL = MV.data.TV_PLAYLIST;
+    var st = MV.cabin.tvState ? MV.cabin.tvState() : { i: -1 };
     var rows = PL.list.map(function (v, i) {
-      return '<button class="tv-item" data-yt="' + v.yt + '" data-i="' + i + '">' +
+      return '<button class="tv-item' + (i === st.i ? ' on' : '') + '" data-i="' + i + '">' +
         '<span class="ti-em">' + v.em + '</span>' +
         '<span class="ti-meta"><b>' + U.esc(v.t) + '</b><span>' + U.esc(v.sub) + '</span></span>' +
         '<span class="ti-play">▶</span></button>';
     }).join('');
 
+    var nowCard = st.i >= 0
+      ? '<div class="tv-now on">📺 <b>' + U.esc(PL.list[st.i].t) + '</b> 방 안 TV에서 나오는 중</div>' +
+        '<div class="mrow" style="margin:0 0 10px">' +
+          '<button class="cbtn light sm" id="tvStop" style="flex:1">📴 TV 끄기</button>' +
+        '</div>'
+      : '<div class="tv-now">📺 방 안 TV 화면에서 채널이 바로 나와요</div>';
+
     var body =
       '<div class="tv-modal">' +
-        '<div class="tv-set">' +
-          '<div class="tv-wood">' +
-            '<div class="tv-screen" id="tvScreen">' +
-              '<div class="tv-standby" id="tvStandby"><span>📺</span><p>곡을 고르면 TV가 켜져요</p></div>' +
-              '<div class="tv-slot" id="tvSlot"></div>' +
-              '<div class="tv-scan"></div>' +
-              '<div class="tv-glare"></div>' +
-            '</div>' +
-            '<div class="tv-side">' +
-              '<span class="tv-knob"></span><span class="tv-knob sm"></span>' +
-              '<span class="tv-grill"><i></i><i></i><i></i></span>' +
-            '</div>' +
+        '<div class="tv-remote">' +
+          '<span class="rm-antenna"></span>' +
+          '<div class="rm-body">' +
+            '<div class="rm-brand">JIHOON TV</div>' +
+            '<div class="rm-dial"><i></i></div>' +
+            '<div class="rm-grill"><i></i><i></i><i></i><i></i></div>' +
           '</div>' +
-          '<div class="tv-feet"></div>' +
         '</div>' +
-        '<div class="tv-now" id="tvNow">📻 지금은 오르골이 흐르고 있어요 — 곡을 고르면 잠시 멈춰요</div>' +
+        nowCard +
         '<div class="tv-list" id="tvList">' + rows + '</div>' +
-        '<p class="note">박지훈 공식 YouTube 영상이 TV 화면 안에서 재생돼요.<br>일부 영상은 채널 설정상 재생이 막혀 있어요 · TV를 닫으면 오르골이 이어져요.</p>' +
+        '<p class="note">채널을 고르면 창이 닫히고 방 안 TV에서 그 영상이 틀어져요.<br>TV를 끄면 오르골 음악이 다시 흘러요.</p>' +
       '</div>';
 
     MV.ui.modal({
-      title: '📺 지훈 TV', sub: '오두막 TV로 박지훈 노래를 골라 들어요', body: body, wide: true,
+      title: '📺 지훈 TV 리모컨', sub: '채널을 골라 방 안 TV로 봐요', body: body, wide: true,
       onOpen: function () {
-        loadYtApi();
         var list = U.$('#tvList');
-        list.onclick = function (e) {
+        if (list) list.onclick = function (e) {
           var btn = e.target.closest('.tv-item');
           if (!btn) return;
-          var item = PL.list[parseInt(btn.dataset.i, 10)];
-          if (!item) return;
-          Array.prototype.forEach.call(list.children, function (c) { c.classList.remove('on'); });
-          btn.classList.add('on');
-          playTv(item);
+          var i = parseInt(btn.dataset.i, 10);
+          U.sfx.pop();
+          MV.ui.close();
+          setTimeout(function () { MV.cabin.playChannel(i); }, 160);
+        };
+        var stop = U.$('#tvStop');
+        if (stop) stop.onclick = function () {
+          U.sfx.tap();
+          MV.cabin.stopTv(false);
+          MV.ui.close();
         };
       },
-      onClose: function () {
-        if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
-        ytPlayer = null;
-        if (!tvPlaying) return;
-        tvPlaying = false;
-        if (MV.music && U.getSound()) MV.music.resume();
-      }
-    });
-  }
-
-  function playTv(item) {
-    var slot = U.$('#tvSlot'), st = U.$('#tvStandby'), now = U.$('#tvNow');
-    if (!slot) return;
-    st.style.display = 'none';
-    if (now) now.innerHTML = '▶ <b>' + U.esc(item.t) + '</b> 재생 중 · 오르골은 잠시 멈췄어요';
-    if (MV.music) MV.music.pause();
-    tvPlaying = true;
-
-    /* 곡을 바꾸면 이전 플레이어는 버리고 새로 만든다 (차단 영상 뒤 재생 대비) */
-    if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
-    ytPlayer = null;
-    slot.innerHTML = '<div id="tvPlayer"></div>' +
-      '<div class="tv-poster" id="tvPoster" style="background-image:url(https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg)">' +
-        '<span>▶</span><small>' + U.esc(item.t) + '</small></div>';
-
-    loadYtApi().then(function (YT) {
-      if (!YT || !U.$('#tvSlot')) return;
-      ytPlayer = new YT.Player('tvPlayer', {
-        videoId: item.yt,
-        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, origin: w.location.origin },
-        events: {
-          onReady: function (ev) {
-            try { ev.target.setVolume(100); ev.target.playVideo(); } catch (e) {}
-          },
-          onStateChange: function (ev) {
-            if (ev.data === 1) {   // PLAYING — 영상이 실제로 시작되면 포스터를 걷는다
-              var po = U.$('#tvPoster');
-              if (po) po.classList.add('hide');
-            }
-          },
-          onError: function (ev) {
-            /* 101·150 = 원본 채널이 '퍼가기'를 막아둔 영상 */
-            var blocked = (ev.data === 101 || ev.data === 150);
-            var box = U.$('#tvSlot');
-            if (!box) return;
-            ytPlayer = null;
-            box.innerHTML =
-              '<div class="tv-blocked">' +
-                '<span>' + (blocked ? '🔒' : '⚠️') + '</span>' +
-                '<p>' + (blocked ? '이 영상은 원본 채널에서만 재생할 수 있어요' : '이 영상을 재생하지 못했어요') + '</p>' +
-                '<a class="tv-open" href="https://www.youtube.com/watch?v=' + item.yt + '" target="_blank" rel="noopener">YouTube에서 보기 ↗</a>' +
-              '</div>';
-            if (now) now.innerHTML = (blocked ? '🔒 ' : '⚠️ ') + '<b>' + U.esc(item.t) + '</b> · 다른 곡을 골라보세요';
-            tvPlaying = false;
-            if (MV.music && U.getSound()) MV.music.resume();
-          }
-        }
-      });
-      U.sfx.good();
+      onClose: function () {}
     });
   }
 
@@ -620,6 +547,80 @@
           MV.ui.close();
           U.sfx.pop();
           U.toast('액자를 비웠어요');
+        };
+      }
+    });
+  }
+
+  /* ============ 벽 포스터 ============ */
+  function savePosters(list) {
+    var me = S.me();
+    if (!me) return;
+    me.posters = list.filter(Boolean);
+    var hh = S.state.houses[String(me.no)];
+    if (hh) hh.posters = me.posters.slice();
+    S.save();
+    MV.cabin.renderPosters();
+  }
+
+  function openPoster(idx) {
+    var me = S.me();
+    if (!me || !MV.cabin.isMine()) {
+      U.toast('내 오두막에서만 포스터를 붙일 수 있어요 📰');
+      return;
+    }
+    var list = (me.posters || []).slice();
+    var src = list[idx];
+    var picked = null;
+
+    var body =
+      '<div class="poster-view' + (src ? '' : ' empty') + '" id="psView">' +
+        (src ? '<img src="' + src + '" alt="포스터">' : '<span>📰</span><p>아직 비어 있는 포스터 자리예요</p>') +
+      '</div>' +
+      '<input type="file" id="psFile" accept="image/*" style="display:none">' +
+      '<button class="cbtn" id="psPick" style="width:100%">🖼️ 사진 고르기</button>' +
+      '<button class="cbtn gold" id="psGo" style="width:100%;margin-top:8px" disabled>📰 벽에 붙이기</button>' +
+      (src ? '<button class="cbtn light" id="psClear" style="width:100%;margin-top:8px">포스터 떼기</button>' : '') +
+      '<p class="note">세로 포스터(3:4)로 자동 압축돼요. 마스킹테이프로 붙인 느낌으로 벽에 걸려요.<br>이웃이 놀러오면 내 벽 포스터도 보여요.</p>';
+
+    MV.ui.modal({
+      title: '📰 벽 포스터', sub: '좋아하는 포스터·사진으로 방 벽을 채워요', body: body,
+      onOpen: function () {
+        var fi = U.$('#psFile'), go = U.$('#psGo'), view = U.$('#psView');
+        U.$('#psPick').onclick = function () { fi.click(); };
+        fi.onchange = function () {
+          var f = fi.files && fi.files[0];
+          if (!f) return;
+          U.toast('포스터를 다듬는 중…', 1200);
+          U.compressImage(f, { w: 384, h: 512, q: 0.74, type: 'image/webp' }).then(function (r) {
+            if (U.dataURLSize(r.dataURL) > 110000) {
+              return U.compressImage(f, { w: 324, h: 432, q: 0.62, type: 'image/webp' });
+            }
+            return r;
+          }).then(function (r) {
+            picked = r.dataURL;
+            view.className = 'poster-view';
+            view.innerHTML = '<img src="' + picked + '" alt="포스터">';
+            go.disabled = false;
+            U.sfx.pop();
+            U.toast('약 ' + Math.round(U.dataURLSize(picked) / 1024) + 'KB · ' + (r.mime || 'image/webp'));
+          }).catch(function (err) { U.toast(err.message || '사진을 불러오지 못했어요'); });
+        };
+        go.onclick = function () {
+          if (!picked) { U.toast('사진을 먼저 골라 주세요'); return; }
+          list[idx] = picked;
+          savePosters(list);
+          U.sfx.good();
+          MV.ui.close();
+          U.toast('📰 벽에 포스터를 붙였어요!', 2400);
+        };
+        var clr = U.$('#psClear');
+        if (clr) clr.onclick = function () {
+          delete list[idx];
+          savePosters(list);
+          MV.ui.close();
+          U.sfx.pop();
+          U.toast('포스터를 뗐어요');
         };
       }
     });
@@ -816,7 +817,7 @@
       '<li>🧤 <b>끌어서 이동</b>, 두 손가락 <b>핀치</b> 또는 ＋/− 로 확대</li>' +
       '<li>🏠 <b>집</b>을 누르면 그 집 오두막에 놀러가요</li>' +
       '<li>🪧 <b>빈 터</b>는 눈발 위의 작은 팻말로 보여요 — 아직 임자가 없어요</li>' +
-      '<li>🎄 트리를 누르거나 <b>트리 360°</b> → 구슬을 돌려 보며 구경해요</li>' +
+      '<li>🎄 <b>마을 트리를 좌우로 드래그</b>하면 구슬이 360° 돌아가요 (구슬을 톡 누르면 카드)</li>' +
       '<li>★ <b>지훈이의 집</b> — 광장 트리 옆 단 한 채뿐인 특별관</li>' +
       '<li>🌟 <b>장식 달기</b>: 내 사진 1장 + 한 마디 (1회)</li>' +
       '<li>🕔 <b>17시 29분</b>이 되면 하늘에 소심이 썰매가 지나가요 — 잡으면 황금 장식!</li>' +
@@ -826,7 +827,8 @@
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
       '<li>🧦 벽난로 위 <b>양말</b> → 12월 운세 편지 (1회)</li>' +
       '<li>🖼️ <b>벽 액자</b> → 내 사진 걸기 (이웃에게도 보여요)</li>' +
-      '<li>📺 <b>지훈 TV</b> → 박지훈 노래를 골라 TV 화면으로 (오르곤은 잠시 멈춤)</li>' +
+      '<li>📺 <b>지훈 TV</b>를 누르면 리모컨 → 고른 채널이 방 안 TV 화면에서 바로 나와요 (오르골은 잠시 멈춤)</li>' +
+      '<li>📰 <b>벽 포스터</b> 빈 자리를 눌러 좋아하는 포스터를 붙여요 (이웃에게도 보여요)</li>' +
       '<li>🕰️ <b>벽시계</b>를 5시 29분으로 맞춰보세요 (이스터에그!)</li>' +
       '<li>📖 책상을 누르면 <b>입체 팝업북</b>을 만들 수 있어요 (1회) · 누르면 벌떡 펴져요</li>' +
       '<li>📻 라디오 → <b>오르골</b> 곡 고르기, 🎄 트리 → 꾸미기</li>' +
@@ -991,7 +993,7 @@
     openApply: openApply, openOrnamentForm: openOrnamentForm, openCard: openCard,
     openHouse: openHouse, openFind: openFind, openGolden: openGolden, openSnowman: openSnowman,
     openClock: openClock, openTree: openTree, openBookShop: openBookShop,
-    openTv: openTv, openFrame: openFrame,
+    openTv: openTv, openFrame: openFrame, openPoster: openPoster,
     openJukebox: openJukebox, openHelp: openHelp, welcome: welcome,
     openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent
   };

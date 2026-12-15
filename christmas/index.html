@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=7">
-<link rel="stylesheet" href="css/sosimi.css?v=7">
-<link rel="stylesheet" href="css/popupbook.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/sosimi.css?v=8">
+<link rel="stylesheet" href="css/popupbook.css?v=8">
 </head>
 <body>
 <div id="app">
@@ -85,10 +85,10 @@
         <div class="wash"></div>
         <canvas id="plotLayer" width="2000" height="2000"></canvas>
         <div id="lampLayer"></div>
-        <div id="treeWrap">
+        <div id="plazaTree">
           <img src="assets/tree_cut.webp" alt="메이마을 큰 트리">
           <div class="treelight"></div>
-          <button class="tree-tap" id="btnTreeTap" aria-label="큰 트리를 360°로 보기"><span>🎄 트리 360° 보기</span></button>
+          <span class="tree-hint" id="treeHint">↔ 트리를 좌우로 돌려보세요</span>
         </div>
         <div id="houseLayer"></div>
         <div id="ornLayer"></div>
@@ -110,7 +110,6 @@
     <div class="hud left">
       <button class="dockbtn mini" id="btnAdvent">🎁 <span class="lbl">어드벤트</span></button>
       <button class="dockbtn mini" id="btnShop">🏪 <span class="lbl">마을 상점</span></button>
-      <button class="dockbtn mini" id="btnTree3D">🎄 <span class="lbl">트리 360°</span></button>
     </div>
 
     <div class="hud right">
@@ -121,7 +120,7 @@
       </div>
     </div>
 
-    <div class="hint-line" id="vHint">🧤 끌어서 이동 · 🎄 트리를 누르면 360°</div>
+    <div class="hint-line" id="vHint">🧤 끌어서 이동 · ↔ 트리를 좌우로 돌려보세요</div>
 
     <div class="hud bottom">
       <button class="dockbtn" id="btnFind">🔍 <span class="lbl">번호 찾기</span></button>
@@ -144,6 +143,9 @@
 
         <!-- 내가 산 꾸미기 소품 -->
         <div id="cabinDecor"></div>
+
+        <!-- 벽 포스터 — 마스킹테이프로 붙인 세로 포스터 (최대 2장) -->
+        <div class="poster-wall" id="posterWall"></div>
 
         <!-- 벽 액자 — 원하는 사진 걸기 -->
         <div class="wall-frame" id="wallFrame" role="button" aria-label="벽 액자">
@@ -193,21 +195,10 @@
             <!-- 스크린 -->
             <rect x="14" y="26" width="104" height="72" rx="12" fill="#2a1a16"/>
             <g clip-path="url(#tvScreenClip)">
-              <image href="assets/santa_photo.webp" x="14" y="26" width="104" height="72" preserveAspectRatio="xMidYMid slice" opacity=".95"/>
-              <rect x="14" y="26" width="104" height="72" fill="url(#tvScreenG)" opacity=".45"/>
+              <rect x="14" y="26" width="104" height="72" fill="url(#tvScreenG)" opacity=".30"/>
               <rect x="14" y="26" width="104" height="72" fill="url(#tvGlass)"/>
-              <g opacity=".14" fill="#1a0c06">
-                <rect x="14" y="34" width="104" height="2"/><rect x="14" y="42" width="104" height="2"/>
-                <rect x="14" y="50" width="104" height="2"/><rect x="14" y="58" width="104" height="2"/>
-                <rect x="14" y="66" width="104" height="2"/><rect x="14" y="74" width="104" height="2"/>
-                <rect x="14" y="82" width="104" height="2"/><rect x="14" y="90" width="104" height="2"/>
-              </g>
             </g>
             <rect x="14" y="26" width="104" height="72" rx="12" fill="none" stroke="#3b2116" stroke-width="2.6"/>
-            <!-- 재생 배지 -->
-            <circle cx="66" cy="62" r="15" fill="rgba(38,20,14,.42)"/>
-            <circle cx="66" cy="62" r="15" fill="none" stroke="rgba(255,222,150,.9)" stroke-width="1.6"/>
-            <path d="M61 54 L75 62 L61 70 Z" fill="#ffe6ac"/>
             <!-- 노브 · 스피커 -->
             <circle cx="130" cy="42" r="7.6" fill="#f3d089" stroke="#8a5a2a" stroke-width="1.8"/>
             <circle cx="130" cy="42" r="2.4" fill="#8a5a2a"/>
@@ -220,10 +211,18 @@
             <text x="68" y="113" text-anchor="middle" font-size="8.4" font-weight="800" fill="#8a5a2a" font-family="system-ui">JIHOON TV</text>
           </svg>
           <span class="tv-tag">📺 지훈 TV</span>
+
+          <!-- 방 안 TV 화면 — 여기에 유튜브가 그대로 재생된다 -->
+          <div class="tv-live" id="tvLive">
+            <div class="tv-standby" id="tvStandby"><b>JIHOON<br>TV</b><small>눌러서 채널</small></div>
+            <div class="tv-player" id="tvRoomPlayer"></div>
+            <div class="tv-poster" id="tvRoomPoster" hidden></div>
+            <span class="tv-liveglare"></span>
+          </div>
+          <button class="tv-chbtn" id="tvChBtn" aria-label="채널 바꾸기">채널 ▾</button>
         </div>
 
-        <!-- 3D 동화 팝업북 (책상 위 닫힌 책 · 누르면 펼쳐진다) -->
-        <div class="book-spot" id="bookSpot">
+        <!-- 3D 동화 팝업북 (책상 위 닫힌 책 · 누르면 펼쳐진다) -->        <div class="book-spot" id="bookSpot">
           <span class="bk-pages"></span>
           <span class="bk-cover"><span>POP-UP</span></span>
           <span class="bk-glint"></span>
@@ -264,7 +263,7 @@
       </div>
     </div>
 
-    <div class="hint-line" id="cHint">🖼️ 액자 · 📺 지훈 TV · 🧦 양말을 눌러보세요</div>
+    <div class="hint-line" id="cHint">🖼️ 액자 · 📰 포스터 · 📺 지훈 TV · 🧦 양말을 눌러보세요</div>
 
     <div class="hud bottom" style="gap:8px">
       <button class="dockbtn" id="btnGuest">📖 방명록</button>
@@ -301,27 +300,6 @@
   <button class="cbtn gold bv-close" id="bvClose">📕 팝업북 접기</button>
 </div>
 
-<!-- ================= 3D 클레이 트리 360° 뷰어 ================= -->
-<div id="tree3d" aria-hidden="true">
-  <canvas id="tree3dCanvas"></canvas>
-  <div class="t3-vignette"></div>
-  <div class="t3-loading" id="t3Loading"><span class="t3-spin">❄️</span><p>트리를 빚고 있어요…</p></div>
-  <div class="t3-top">
-    <button class="chip tap" id="t3Close">← 마을로</button>
-    <div class="chip" id="t3Count">🎄 장식 <b>0</b>개</div>
-  </div>
-  <div class="t3-hint hide" id="t3Hint">🖐 돌려 보기 · 두 손가락 확대 · 구슬을 누르면 카드</div>
-  <div class="t3-empty" id="t3Empty">
-    <p>아직 트리에 달린 장식이 없어요</p>
-    <span>첫 번째 유리구슬의 주인이 되어보세요 ✨</span>
-  </div>
-  <div class="t3-bottom">
-    <button class="dockbtn mini on" id="t3Auto">🔄 <span class="lbl">자동 회전</span></button>
-    <button class="dockbtn mini" id="t3Reset">🎯 <span class="lbl">정면</span></button>
-    <button class="dockbtn mini" id="t3Add">🌟 <span class="lbl">내 장식</span></button>
-  </div>
-</div>
-
 <canvas id="snowfield"></canvas>
 <div id="sleighSky"></div>
 <div id="toast"></div>
@@ -338,21 +316,20 @@
   </div>
 </div>
 
-<script src="js/data.js?v=7"></script>
-<script src="js/util.js?v=7"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/music.js?v=7"></script>
-<script src="js/ui.js?v=7"></script>
-<script src="js/sosimi.js?v=7"></script>
-<script src="js/share.js?v=7"></script>
-<script src="js/pz.js?v=7"></script>
-<script src="js/intro.js?v=7"></script>
-<script src="js/flow.js?v=7"></script>
-<script src="js/village.js?v=7"></script>
-<script src="js/cabin.js?v=7"></script>
-<script src="js/tree3d.js?v=7"></script>
-<script src="js/popupbook.js?v=7" defer></script>
-<script src="js/admin.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/data.js?v=8"></script>
+<script src="js/util.js?v=8"></script>
+<script src="js/store.js?v=8"></script>
+<script src="js/music.js?v=8"></script>
+<script src="js/ui.js?v=8"></script>
+<script src="js/sosimi.js?v=8"></script>
+<script src="js/share.js?v=8"></script>
+<script src="js/pz.js?v=8"></script>
+<script src="js/intro.js?v=8"></script>
+<script src="js/flow.js?v=8"></script>
+<script src="js/village.js?v=8"></script>
+<script src="js/cabin.js?v=8"></script>
+<script src="js/popupbook.js?v=8" defer></script>
+<script src="js/admin.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

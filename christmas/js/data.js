@@ -212,14 +212,25 @@
     fortunes: [0, 1, 2, 3, 4, 5, 6, 7]
   };
 
-  /* 시계 위치(오두막 배경 대비 %) */
-  var CLOCK = { cx: 35.8, cy: 25.8, d: 8.9 };
+  /* 시계 위치(오두막 배경 대비 %) — 벽난로 오른쪽 벽 상단 */
+  var CLOCK = { cx: 36.3, cy: 26.2, d: 8.9 };
 
-  /* 벽 액자 위치(오두막 배경 대비 %) — 시계 옆 · 책상 위 벽면 */
-  var FRAME = { left: 56.2, top: 11.4, w: 10.6, h: 12.6 };
+  /* 벽 액자 위치(오두막 배경 대비 %) — 책상 위 벽면 */
+  var FRAME = { left: 50.5, top: 29.6, w: 10.6, h: 12.6 };
+
+  /* 벽 포스터 자리(오두막 배경 대비 %) — 넓어진 통나무 벽의 위쪽 두 자리 */
+  var POSTERS = [
+    { l: 43.6, t: 8.6, w: 7.5, h: 12.6, rot: -1.8 },
+    { l: 52.2, t: 8.6, w: 7.5, h: 12.6, rot: 1.5 }
+  ];
+
+  /* 레트로 TV(콘솔 위) · 팝업북(책상 가운데) · 오두막 트리(책상 오른쪽) */
+  var TVBOX = { l: 30.4, t: 33.2, w: 18.0 };
+  var BOOKBOX = { l: 55.0, t: 44.3, w: 11.0, h: 4.6 };
+  var CABIN_TREE = { l: 66.0, t: 42.0, w: 8.0 };
 
   /* 둥근 창문(오두막 배경 1402x1122 기준 %) — 창문 눈 애니메이션 마스크 */
-  var WINDOW = { cx: 80.45, cy: 30.5, r: 7.55, barW: 1.6, barH: 1.55, barCx: 78.9, barCy: 30.1 };
+  var WINDOW = { cx: 78.8, cy: 30.45, r: 7.13, barW: 1.4, barH: 1.75, barCx: 78.8, barCy: 30.45 };
 
   /* 금고 위치(오두막 배경 대비 %) — v3에서 제거(3단 서랍장·금고 삭제) */
 
@@ -229,6 +240,7 @@
     SEED_HOUSES: SEED_HOUSES, SEED_ORNAMENTS: SEED_ORNAMENTS,
     FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
     WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT,
-    TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, FRAME: FRAME
+    TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, FRAME: FRAME, POSTERS: POSTERS,
+    TVBOX: TVBOX, BOOKBOX: BOOKBOX, CABIN_TREE: CABIN_TREE
   };
 })(window);

@@ -31,39 +31,141 @@
     return out;
   }
 
+  /* 트리 위 529개 장식 자리 — 원뿔(cone) 위의 3D 좌표
+     · theta : 황금각(137.5°) 간격으로 돌려 붙인 고유 각도
+     · t     : 꼭대기(0) ~ 바닥(1) 높이 비율
+     · r     : 그 높이에서 원뿔의 반지름(px)
+     → angle = theta + rot 로 360° 회전시킨다. */
+  var GOLDEN = Math.PI * (3 - Math.sqrt(5));
   function slotPlan() {
-    // 트리 위 529개 장식 자리
     var out = [], rows = 36, raw = [], sum = 0;
     var spacing = 21;
     for (var i = 0; i < rows; i++) {
-      var t = i / (rows - 1);                     // 0 꼭대기 → 1 바닥
-      var y = 0.17 + t * 0.78;
+      var t = i / (rows - 1);
       var half = 0.085 + 0.375 * Math.pow(t, 0.92);
       var c = Math.max(3, Math.round((half * 2 * TW) / spacing));
-      raw.push({ y: y, half: half, c: c });
+      raw.push({ t: t, half: half, c: c });
       sum += c;
     }
-    // 전체 합을 529로 맞춘다
-    var diff = 529 - sum;
-    var guard = 0;
+    var diff = 529 - sum, guard = 0;
     while (diff !== 0 && guard++ < 5000) {
       for (var k = raw.length - 1; k >= 0 && diff !== 0; k--) {
         if (diff > 0) { raw[k].c++; diff--; }
         else if (raw[k].c > 3) { raw[k].c--; diff++; }
       }
     }
+    var n = 0;
     raw.forEach(function (row) {
       for (var j = 0; j < row.c; j++) {
-        var fx = row.c === 1 ? 0 : (j / (row.c - 1) - 0.5) * 2 * row.half;
-        var jitter = (Math.sin(j * 12.9898 + row.y * 78.233) * 0.004);
         out.push({
-          x: treeLeft + (0.5 + fx + jitter) * TW,
-          y: treeTop + row.y * TH
+          t: row.t,
+          y: treeTop + (0.17 + row.t * 0.78) * TH,
+          r: row.half * TW * 0.94,
+          theta: n * GOLDEN
         });
+        n++;
       }
     });
     return out;
   }
+
+  /* ---------- 트리 360° 손회전 ---------- */
+  var treeRot = 0.4, ornList = [], treeDrag = null, treeVel = 0, treeRaf = null, treeMoved = 0;
+
+  function paintOrns() {
+    for (var i = 0; i < ornList.length; i++) {
+      var o = ornList[i];
+      var a = o.theta + treeRot;
+      var c = Math.cos(a), sn = Math.sin(a);
+      if (c > 0.02) {
+        var k = 0.66 + 0.34 * c;
+        o.el.style.transform = 'translate(-50%,-50%) translate(' + (o.r * sn).toFixed(1) + 'px,' +
+          (c * 3).toFixed(1) + 'px) scale(' + k.toFixed(3) + ')';
+        o.el.style.opacity = (0.55 + 0.45 * c).toFixed(2);
+        if (!o.on) { o.el.style.visibility = 'visible'; o.el.style.pointerEvents = 'auto'; o.on = true; }
+      } else if (o.on) {
+        o.el.style.opacity = '0';
+        o.el.style.visibility = 'hidden';
+        o.el.style.pointerEvents = 'none';
+        o.on = false;
+      }
+    }
+  }
+
+  function treeHintOff() {
+    var h = U.$('#treeHint');
+    if (h) h.classList.add('hide');
+  }
+
+  function stopInertia() {
+    if (treeRaf) { cancelAnimationFrame(treeRaf); treeRaf = null; }
+    treeVel = 0;
+  }
+
+  function inertiaStep() {
+    treeRaf = null;
+    if (Math.abs(treeVel) < 0.0004) { treeVel = 0; return; }
+    treeRot += treeVel;
+    paintOrns();
+    treeVel *= 0.94;
+    treeRaf = requestAnimationFrame(inertiaStep);
+  }
+
+  function bindTreeDrag() {
+    var el = U.$('#plazaTree');
+    if (!el) return;
+    el.addEventListener('pointerdown', treeDown);
+    w.addEventListener('pointermove', treeMove);
+    w.addEventListener('pointerup', treeUp);
+    w.addEventListener('pointercancel', treeUp);
+    var hint = U.$('#treeHint');
+    if (hint) hint.addEventListener('click', function () { treeRot += 0.6; paintOrns(); });
+  }
+
+  /* 구슬(장식) 위에서 시작해도 드래그로 돌릴 수 있게 — 짧은 탭만 카드 */
+  function treeDown(e) {
+    if (e.button != null && e.button > 0) return;
+    stopInertia();
+    treeDrag = { id: e.pointerId, last: e.clientX, lastT: performance.now() };
+    treeMoved = 0;
+    var el = U.$('#plazaTree');
+    if (el) el.classList.add('dragging');
+    treeHintOff();
+    e.stopPropagation();
+  }
+
+  function treeMove(e) {
+    if (!treeDrag || e.pointerId !== treeDrag.id) return;
+    var now = performance.now();
+    var dx = e.clientX - treeDrag.last;
+    var dt = Math.max(8, now - treeDrag.lastT);
+    var s = (pz && pz.s) ? pz.s : 1;
+    var d = (dx / s) * 0.0063;
+    treeMoved += Math.abs(dx);
+    treeRot += d;
+    treeVel = (d / dt) * 16;          // 관성용 각속도
+    treeDrag.last = e.clientX;
+    treeDrag.lastT = now;
+    paintOrns();
+    if (treeMoved > 6) e.stopPropagation();
+  }
+
+  function treeUp(e) {
+    if (!treeDrag || e.pointerId !== treeDrag.id) return;
+    treeDrag = null;
+    var el = U.$('#plazaTree');
+    if (el) el.classList.remove('dragging');
+    if (Math.abs(treeVel) > 0.0008) { stopInertia(); treeRaf = requestAnimationFrame(inertiaStep); }
+    else treeVel = 0;
+    setTimeout(function () { treeMoved = 0; }, 360);
+  }
+
+  MV.villageTree = {
+    rotate: function (r) { treeRot += r; paintOrns(); },
+    spin: function () { treeVel = 0.05; stopInertia(); treeRaf = requestAnimationFrame(inertiaStep); },
+    rot: function () { return treeRot; },
+    reset: function () { treeRot = 0.4; stopInertia(); paintOrns(); }
+  };
 
   /* ---------- 빈 터 마커 ---------- */
   var lastDetail = -1;
@@ -209,8 +311,9 @@
       houseLayer.appendChild(el);
     });
 
-    // 장식 — 3D 유리구슬
+    // 장식 — 3D 유리구슬 (원뿔 궤도)
     ornLayer.innerHTML = '';
+    ornList = [];
     var used = {};
     var list = S.ornaments().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
     list.forEach(function (o) {
@@ -218,14 +321,14 @@
       var guard = 0;
       while (used[idx] && guard++ < 529) idx = (idx + 1) % 529;
       used[idx] = 1;
-      var s = slots[idx] || slots[0]; if (!s) return;
-      var b = U.el('button', 'orn' + (o.gold ? ' gold' : '') + ((S.me() && S.me().no === o.no) ? ' pulse' : ''));
+      var sl = slots[idx] || slots[0]; if (!sl) return;
+      var b = U.el('button', 'orn rot3d' + (o.gold ? ' gold' : '') + ((S.me() && S.me().no === o.no) ? ' pulse' : ''));
       b.type = 'button';
       b.dataset.id = o.id;
-      b.style.left = s.x + 'px'; b.style.top = s.y + 'px';
+      b.style.left = CX + 'px'; b.style.top = sl.y + 'px';
       // 트리 아래쪽일수록 조금 더 크게(원근감)
-      var depth = U.clamp((s.y - treeTop) / TH, 0, 1);
-      var size = (36 + depth * 15).toFixed(1);
+      var depth = U.clamp((sl.y - treeTop) / TH, 0, 1);
+      var size = (34 + depth * 15).toFixed(1);
       b.style.width = size + 'px'; b.style.height = size + 'px';
       b.innerHTML =
         '<span class="gb">' +
@@ -234,12 +337,15 @@
             (o.img ? '<img src="' + o.img + '" alt="">' : '<span class="emo">' + U.esc(o.emoji || '🎄') + '</span>') +
           '</span><span class="glass"></span>' +
         '</span>';
+      b.addEventListener('pointerdown', treeDown);
       b.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (treeMoved > 8) { treeMoved = 0; return; }   // 드래그였으면 카드 열지 않음
         U.sfx.pop();
         MV.flow.openCard(o.id);
       });
       ornLayer.appendChild(b);
+      ornList.push({ el: b, theta: sl.theta, r: sl.r, on: false });
     });
 
     // 내 집 표시
@@ -257,6 +363,7 @@
     }
     renderSnowman();
     renderJihoon();
+    paintOrns();
   }
 
   /* ---------- ★ 지훈이의 집 (광장 트리 옆 특별관 · 529채 카운트 제외) ---------- */
@@ -471,7 +578,7 @@
   function init() {
     plots = ringPlan();
     slots = slotPlan();
-    var tw = U.$('#treeWrap');
+    var tw = U.$('#plazaTree');
     tw.style.width = TW + 'px';
     tw.style.height = TH + 'px';
     tw.style.left = treeLeft + 'px';
@@ -516,9 +623,7 @@
     };
     U.$('#btnHelpV').onclick = function () { U.sfx.tap(); MV.flow.openHelp('village'); };
     U.$('#btnShop').onclick = function () { U.sfx.open(); MV.flow.openShop(); };
-    U.$('#btnTree3D').onclick = function () { U.sfx.tap(); openTree3D(); };
-    var tt = U.$('#btnTreeTap');
-    if (tt) tt.onclick = function (e) { e.stopPropagation(); openTree3D(); };
+    bindTreeDrag();
     U.$('#btnAdvent').onclick = function () { U.sfx.open(); MV.flow.openAdvent(); };
     U.$('#btnSoundV').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.$('#btnSoundC').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
@@ -530,13 +635,16 @@
 
     // 힌트 자동 숨김
     setTimeout(function () { var h = U.$('#vHint'); if (h) h.classList.add('hide'); }, 6500);
+    setTimeout(function () { var th = U.$('#treeHint'); if (th) th.classList.add('hide'); }, 9000);
   }
 
   function refresh() { if (built) render(); }
 
   function openTree3D() {
-    U.sfx.open();
-    if (MV.tree3d) MV.tree3d.open();
+    // 3D 뷰어는 없앴다 — 마을 트리를 손으로 직접 돌린다
+    U.toast('↔ 마을 트리를 좌우로 드래그해서 돌려보세요 🎄', 2600);
+    var hint = U.$('#treeHint');
+    if (hint) hint.classList.remove('hide');
   }
 
   MV.village = {

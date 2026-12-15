@@ -26,6 +26,7 @@
 
   function goVillage(focusMine) {
     if (U.isLocked()) { showLocked(); return; }
+    if (MV.cabin && MV.cabin.stopTv) { try { MV.cabin.stopTv(true); } catch (e) {} }
     show('village');
     U.$('#snowfield').classList.remove('off');
     MV.music.play('carol');

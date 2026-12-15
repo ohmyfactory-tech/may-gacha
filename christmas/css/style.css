@@ -206,10 +206,11 @@ img{-webkit-user-drag:none;}
 #mapPlane .wash{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle at 50% 48%, rgba(255,255,255,0) 22%, rgba(226,240,250,.35) 62%, rgba(210,230,245,.55) 100%);}
 #plotLayer{position:absolute;left:0;top:0;width:2000px;height:2000px;pointer-events:none;}
-#houseLayer,#ornLayer{position:absolute;inset:0;}
+#houseLayer,#ornLayer{position:absolute;inset:0;pointer-events:none;}
+.house,.jhouse,.snowman-spot,.orn{pointer-events:auto;}
 
-#treeWrap{position:absolute;width:520px;height:900px;pointer-events:none;}
-#treeWrap img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 26px rgba(20,40,60,.26));pointer-events:none;}
+#plazaTree{position:absolute;width:520px;height:900px;pointer-events:auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;}
+#plazaTree img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 26px rgba(20,40,60,.26));pointer-events:none;-webkit-user-drag:none;}
 .treelight{position:absolute;inset:0;pointer-events:none;border-radius:50%;
   background:radial-gradient(circle at 50% 42%, rgba(255,226,150,.32), transparent 62%);animation:treeglow 4s ease-in-out infinite;}
 @keyframes treeglow{0%,100%{opacity:.55}50%{opacity:1}}
@@ -281,8 +282,9 @@ img{-webkit-user-drag:none;}
 }
 .gb .hanger{position:absolute;left:50%;top:-19px;transform:translateX(-50%);width:2px;height:12px;
   background:linear-gradient(180deg,rgba(255,225,160,0),rgba(240,205,130,.85));border-radius:2px;z-index:1;}
-.orn.pulse{animation:ornp 2.6s ease-in-out infinite;}
-@keyframes ornp{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.14)}}
+.orn.rot3d{transition:none;will-change:transform,opacity;}
+.orn.pulse .gb{animation:ornp 2.6s ease-in-out infinite;}
+@keyframes ornp{0%,100%{filter:brightness(1) drop-shadow(0 0 0 rgba(255,210,120,0))}50%{filter:brightness(1.16) drop-shadow(0 0 9px rgba(255,214,130,.85))}}
 
 /* 장식 카드 속 큰 유리구슬 */
 .card-hero{position:relative;border-radius:22px;padding:18px 12px 14px;display:flex;flex-direction:column;align-items:center;
@@ -424,20 +426,68 @@ img{-webkit-user-drag:none;}
 .retro-tv .tv-halo{position:absolute;left:-16%;right:-16%;top:-22%;bottom:-12%;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(255,198,120,.34),rgba(255,180,100,.1) 56%,transparent 76%);
   animation:halo 4.4s ease-in-out infinite;}
-.retro-tv .tv-tag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);
-  font-size:8.5px;font-weight:900;color:#3d2412;background:linear-gradient(180deg,#fff2cd,#e8c37c);
-  padding:2px 8px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.45);}
+.retro-tv .tv-tag{display:none;}
 @keyframes halo{0%,100%{opacity:.45;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
 
-/* ---------- 광장 트리 360° 진입 버튼 ---------- */
-.tree-tap{position:absolute;inset:0;border:0;background:none;padding:0;z-index:3;cursor:pointer;
-  pointer-events:auto;-webkit-tap-highlight-color:transparent;}
-.tree-tap span{position:absolute;left:50%;bottom:1.5%;transform:translateX(-50%);
+/* ---------- 방 안 TV 화면 (유튜브가 그대로 재생되는 곳) ---------- */
+.tv-live{position:absolute;left:8.24%;top:18.57%;width:61.18%;height:51.43%;
+  border-radius:11% / 15%;overflow:hidden;background:#1b0f0a;z-index:3;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,220,170,.12);
+  pointer-events:none;}
+.tv-live .tv-player,.tv-live .tv-player iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block;}
+.tv-live .tv-poster{position:absolute;inset:0;background-size:cover;background-position:center;
+  display:grid;place-items:center;}
+.tv-live .tv-poster[hidden]{display:none;}
+.tv-live .tv-poster span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(30,14,8,.55);color:#ffe6ac;font-size:11px;border:1.4px solid rgba(255,222,150,.85);}
+.tv-standby{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;background:radial-gradient(circle at 50% 42%, #3b2417 0%, #1b0f0a 74%);text-align:center;}
+.tv-standby b{font-size:15px;line-height:1.05;letter-spacing:.5px;color:#ffd98a;
+  text-shadow:0 0 6px rgba(255,190,90,.7);font-weight:900;}
+.tv-standby small{font-size:8.5px;color:rgba(255,226,175,.6);font-weight:800;}
+.tv-standby.hide{display:none;}
+.tv-liveglare{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.03) 32%,transparent 46%),
+    repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);}
+.tv-on .tv-live{box-shadow:inset 0 0 14px rgba(0,0,0,.6), 0 0 18px rgba(255,198,120,.55), inset 0 0 0 1px rgba(255,226,170,.28);}
+.retro-tv .tv-chbtn{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);
+  font-size:8px;font-weight:900;color:#3d2412;background:linear-gradient(180deg,#fff2cd,#e8c37c);
+  border:1.2px solid rgba(255,246,220,.85);padding:2px 8px;border-radius:9px;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer;font-family:inherit;}
+.retro-tv .tv-chbtn:active{transform:translateX(-50%) scale(.94);}
+.retro-tv.has-video .tv-tag{display:none;}
+
+/* ---------- 방 벽 포스터 (마스킹테이프로 붙인 세로 포스터) ---------- */
+.poster-wall{position:absolute;inset:0;z-index:9;pointer-events:none;}
+.poster{position:absolute;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1);transform-origin:50% 50%;}
+.poster:active{transform:scale(.96) !important;}
+.poster .ps-img{position:absolute;inset:0;overflow:hidden;border-radius:2px;background:#fffaf0;
+  box-shadow:0 8px 16px rgba(20,10,0,.5), inset 0 0 0 1px rgba(255,255,255,.55);}
+.poster .ps-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.poster .ps-tape{position:absolute;width:34%;height:11%;background:linear-gradient(180deg,rgba(255,244,206,.92),rgba(236,214,166,.86));
+  box-shadow:0 1px 3px rgba(0,0,0,.28);opacity:.95;}
+.poster .ps-tape.tl{left:-8%;top:-4%;transform:rotate(-38deg);}
+.poster .ps-tape.tr{right:-8%;top:-4%;transform:rotate(38deg);}
+.poster .ps-plate{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+  font-size:7.5px;font-weight:900;color:#4a3218;background:linear-gradient(180deg,#ffeab8,#e3bd72);
+  padding:1px 6px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.4);}
+.poster.empty .ps-img{display:grid;place-items:center;gap:2px;background:rgba(255,246,228,.1);
+  border:2px dashed rgba(255,232,180,.55);box-shadow:none;}
+.poster.empty .ps-plus{font-size:22px;font-weight:900;color:#ffe6ac;line-height:1;text-shadow:0 2px 5px rgba(0,0,0,.5);}
+.poster.empty .ps-word{font-size:9px;font-weight:900;color:rgba(255,236,200,.9);letter-spacing:.4px;}
+.poster.has .ps-img{outline:1px solid rgba(255,240,205,.35);}
+.poster.glow .ps-img{box-shadow:0 8px 16px rgba(20,10,0,.5), 0 0 16px rgba(255,206,120,.4), inset 0 0 0 1px rgba(255,255,255,.55);}
+
+/* ---------- 광장 트리 손회전 안내 ---------- */
+.tree-hint{position:absolute;left:50%;bottom:2.2%;transform:translateX(-50%);pointer-events:none;
   font-size:11px;font-weight:900;color:#3b2a10;white-space:nowrap;letter-spacing:-.2px;
   background:linear-gradient(180deg,#fff3cc,#f2c96e);border:1.5px solid rgba(255,248,220,.85);
   padding:4px 11px;border-radius:12px;box-shadow:0 5px 12px rgba(60,40,0,.3);
-  animation:treetag 3.4s ease-in-out infinite;}
+  animation:treetag 3.4s ease-in-out infinite;transition:opacity .6s;}
+.tree-hint.hide{opacity:0;}
 @keyframes treetag{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+#plazaTree.dragging{cursor:grabbing;}
 
 /* ---------- ★ 지훈이의 집 ---------- */
 .jhouse{position:absolute;transform:translate(-50%,-92%);border:0;background:none;padding:0;
@@ -456,6 +506,14 @@ img{-webkit-user-drag:none;}
   padding:2.5px 9px;border-radius:10px;box-shadow:0 4px 10px rgba(80,40,0,.34);}
 
 /* ---------- 오두막 액자 · TV 모달 ---------- */
+.poster-view{position:relative;width:min(50vw,212px);aspect-ratio:3/4;margin:2px auto 12px;border-radius:4px;
+  box-shadow:0 10px 22px rgba(0,0,0,.3);background:#fffaf0;overflow:hidden;}
+.poster-view img{width:100%;height:100%;object-fit:cover;display:block;}
+.poster-view.empty{display:grid;place-items:center;color:#8a6a3c;text-align:center;background:#f7ecd6;
+  border:2px dashed rgba(180,140,80,.5);box-shadow:none;}
+.poster-view.empty span{font-size:38px;line-height:1;}
+.poster-view.empty p{margin:8px 0 0;font-size:11.5px;font-weight:800;}
+
 .frame-view{position:relative;width:min(56vw,232px);aspect-ratio:4/5;margin:2px auto 12px;border-radius:10px;padding:8%;
   background:linear-gradient(145deg,#b5813c,#efc88a 24%,#a06c2c 66%,#7d4f1c);
   box-shadow:0 10px 20px rgba(0,0,0,.28), inset 0 0 0 2px rgba(255,238,200,.5);}
@@ -465,6 +523,23 @@ img{-webkit-user-drag:none;}
 .frame-view.empty p{margin:8px 0 0;font-size:11.5px;font-weight:800;}
 
 .tv-modal{display:flex;flex-direction:column;gap:10px;}
+
+/* 리모컨 */
+.tv-remote{position:relative;margin:0 auto 2px;width:min(34vw,132px);}
+.tv-remote .rm-antenna{position:absolute;left:50%;top:-13px;width:2px;height:14px;transform:translateX(-50%) rotate(-16deg);
+  background:linear-gradient(180deg,#cbb089,#8a6238);border-radius:2px;}
+.tv-remote .rm-body{position:relative;border-radius:14px 14px 12px 12px;padding:12px 12px 10px;
+  background:linear-gradient(165deg,#e8cfa2,#c9a86f 62%,#a5824c);
+  box-shadow:0 12px 22px rgba(60,36,0,.3), inset 0 0 0 2px rgba(255,246,220,.55), inset 0 -6px 12px rgba(90,58,16,.28);}
+.tv-remote .rm-brand{font-size:9px;font-weight:900;letter-spacing:.6px;color:#6a4a1e;text-align:center;margin-bottom:8px;}
+.tv-remote .rm-dial{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#fff6df,#d9bb84 58%,#a5824c);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.7), inset 0 -3px 6px rgba(90,58,16,.35), 0 3px 8px rgba(60,36,0,.25);
+  display:grid;place-items:center;}
+.tv-remote .rm-dial i{width:3px;height:13px;border-radius:2px;background:#6a4a1e;transform:rotate(-28deg) translateY(-5px);}
+.tv-remote .rm-grill{display:flex;flex-direction:column;gap:3px;}
+.tv-remote .rm-grill i{display:block;height:2.4px;border-radius:2px;background:rgba(90,58,16,.45);}
+
 .tv-set{position:relative;margin:0 auto;width:min(72vw,268px);}
 .tv-wood{position:relative;border-radius:16px;padding:12px;display:flex;gap:9px;align-items:stretch;
   background:linear-gradient(160deg,#b3764a,#8a5230 55%,#6d3d20);
@@ -516,39 +591,6 @@ img{-webkit-user-drag:none;}
 .tv-item .ti-meta b{font-size:13px;font-weight:900;color:#2f5b46;letter-spacing:-.2px;}
 .tv-item .ti-meta span{font-size:10.5px;color:#a08d7c;font-weight:700;}
 .tv-item .ti-play{color:#c9555a;font-weight:900;font-size:12px;}
-
-/* ---------- 3D 트리 360° 뷰어 ---------- */
-#tree3d{position:fixed;inset:0;z-index:65;display:none;
-  background:radial-gradient(circle at 50% 40%, #2b1e26 0%, #170f16 54%, #0a060b 100%);}
-#tree3d.on{display:block;}
-#tree3dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
-.t3-vignette{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 44%, transparent 40%, rgba(0,0,0,.5) 108%);}
-.t3-top{position:absolute;left:0;right:0;top:calc(var(--safe-t) + 10px);display:flex;justify-content:space-between;
-  gap:8px;padding:0 14px;pointer-events:none;}
-.t3-top>*{pointer-events:auto;}
-.t3-top .chip{background:rgba(30,16,14,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(230,189,114,.3);color:#fff6e6;}
-.t3-hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 54px);z-index:2;
-  font-size:11px;color:#fff6e6;background:rgba(30,16,14,.55);border:1px solid rgba(230,189,114,.25);
-  padding:7px 13px;border-radius:14px;backdrop-filter:blur(8px);white-space:nowrap;
-  transition:opacity .5s;letter-spacing:-.2px;}
-.t3-hint.hide{opacity:0;}
-.t3-bottom{position:absolute;left:0;right:0;bottom:calc(var(--safe-b) + 16px);display:flex;gap:8px;
-  justify-content:center;padding:0 14px;flex-wrap:wrap;}
-.t3-bottom .dockbtn.on{background:linear-gradient(180deg,#f8d79a,#dca746);color:#452c06;
-  border-color:rgba(255,245,220,.7);}
-.t3-loading{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-  gap:10px;color:#ffe7b8;font-size:12.5px;font-weight:800;text-align:center;}
-.t3-loading.on{display:flex;}
-.t3-loading p{margin:0;}
-.t3-spin{font-size:34px;line-height:1;display:inline-block;animation:spin 1.7s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.t3-empty{position:absolute;left:50%;bottom:calc(var(--safe-b) + 88px);transform:translateX(-50%);
-  text-align:center;color:#ffe7b8;display:none;width:86vw;max-width:340px;}
-.t3-empty.on{display:block;}
-.t3-empty p{margin:0 0 4px;font-size:13px;font-weight:900;}
-.t3-empty span{font-size:11.5px;color:rgba(255,235,200,.72);font-weight:700;}
 
 #cabin.special #cabinPlane{filter:saturate(1.06) contrast(1.02);}
 
@@ -644,7 +686,7 @@ img{-webkit-user-drag:none;}
 
 /* 오두막 나무 */
 .cabin-tree{position:absolute;transform:translate(-50%,-50%);pointer-events:none;}
-.cabin-tree img{width:100%;height:auto;opacity:0;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));}
+.cabin-tree img{width:100%;height:auto;opacity:1;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45));}
 .cabin-tree .lights{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(255,214,120,.22),rgba(255,200,110,.07) 50%,transparent 64%);
   animation:treeglow 3.6s ease-in-out infinite;transition:opacity .4s;}
 .cabin-tree .lights.off{opacity:0;}
@@ -897,7 +939,7 @@ body[data-tod="night"] #mapPlane .map-bg{filter:brightness(.70) saturate(.9) con
 body[data-tod="night"] .house .glow{filter:drop-shadow(0 0 4px #ffd489);}
 body[data-tod="night"] .house{filter:drop-shadow(0 0 7px rgba(255,205,120,.4));}
 body[data-tod="night"] .house .hno{background:rgba(255,248,232,.98);}
-body[data-tod="night"] #treeWrap img{filter:drop-shadow(0 0 26px rgba(255,206,130,.35)) drop-shadow(0 18px 26px rgba(6,16,30,.5)) brightness(.92);}
+body[data-tod="night"] #plazaTree img{filter:drop-shadow(0 0 26px rgba(255,206,130,.35)) drop-shadow(0 18px 26px rgba(6,16,30,.5)) brightness(.92);}
 body[data-tod="night"] .treelight{background:radial-gradient(circle at 50% 42%, rgba(255,214,130,.5), transparent 64%);}
 body[data-tod="night"] .snowman-spot .snow-label{background:linear-gradient(180deg,#fff6e4,#f0dfc0);}
 body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(10,20,38,.66);}
