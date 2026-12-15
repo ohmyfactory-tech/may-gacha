@@ -1165,6 +1165,8 @@ function applyVisit(){
     }
   });
   $("#cabinLights").style.display = "";
+  // visitor mode: hide buttons that would act on the visitor's own house
+  ["shareBtn","houseBtn","resetDecoBtn","lightsBtn"].forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display="none"; });
   switchScene("c");
   addHeartBtn();
 }
