@@ -215,7 +215,7 @@
     scene.add(topLight);
 
     /* 카메라를 따라다니는 은은한 앞조명 — 어느 각도에서 돌려도 구슬이 살아 있게 */
-    fillLight = new THREE.DirectionalLight(0xffe9cc, 0.72);
+    fillLight = new THREE.DirectionalLight(0xfff0dc, 1.02);
     scene.add(fillLight);
 
     buildTree();
