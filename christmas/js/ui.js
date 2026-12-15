@@ -1,0 +1,43 @@
+/* 메이마을 v2 — 모달 UI */
+(function (w, d) {
+  'use strict';
+  var MV = w.MV = w.MV || {};
+  var U = MV.util;
+  var current = null;
+
+  function modal(o) {
+    close();
+    var ov = U.$('#overlay');
+    var m = U.el('div', 'modal' + (o.wide ? ' wide' : ''));
+    m.innerHTML =
+      '<div class="modal-wrap">' +
+      '<button class="x" aria-label="닫기">✕</button>' +
+      (o.title ? '<h2>' + o.title + '</h2>' : '') +
+      (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') +
+      '<div class="mbody">' + (o.body || '') + '</div>' +
+      '</div>';
+    ov.innerHTML = '';
+    ov.appendChild(m);
+    ov.classList.add('on');
+    ov.onclick = function (e) { if (e.target === ov && !o.noClose) close(); };
+    m.querySelector('.x').onclick = function () { close(); };
+    current = { el: m, ov: ov, onClose: o.onClose };
+    if (o.onOpen) setTimeout(function () { o.onOpen(m); }, 30);
+    return current;
+  }
+
+  function close() {
+    var ov = U.$('#overlay');
+    if (!ov || !current) { if (ov) ov.classList.remove('on'); return; }
+    var c = current; current = null;
+    ov.classList.remove('on');
+    ov.innerHTML = '';
+    if (c.onClose) { try { c.onClose(); } catch (e) {} }
+  }
+
+  function isOpen() { return !!current; }
+
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  MV.ui = { modal: modal, close: close, isOpen: isOpen };
+})(window, document);
