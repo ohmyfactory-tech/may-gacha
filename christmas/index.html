@@ -60,6 +60,7 @@ h1 small{display:block;font-size:11px;font-weight:500;color:var(--gold);letter-s
 .char.bounce{animation:bnc .5s ease;}
 @keyframes bnc{0%{transform:translateY(0)}35%{transform:translateY(-10px) scale(1.05)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
 .drawer-face{cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:center;}
+#app svg text,.deco{pointer-events:none;}
 .drawer-face.open{transform:translateY(34px) rotateX(28deg);}
 .hintpulse{animation:hpt 1.6s ease infinite;}
 @keyframes hpt{0%,100%{opacity:.35}50%{opacity:1}}
@@ -471,19 +472,19 @@ h1 small{display:block;font-size:11px;font-weight:500;color:var(--gold);letter-s
         <!-- drawer 1 -->
         <g>
           <rect class="drawer-face hotspot" data-drawer="1" x="56" y="76" width="168" height="86" rx="10" fill="#B5651D" stroke="#8a4a12" stroke-width="3"/>
-          <rect x="112" y="112" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+          <rect class="deco" x="112" y="112" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
           <text x="140" y="102" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="800">1단</text>
         </g>
         <!-- drawer 2 -->
         <g>
           <rect class="drawer-face hotspot" data-drawer="2" x="56" y="182" width="168" height="86" rx="10" fill="#B5651D" stroke="#8a4a12" stroke-width="3"/>
-          <rect x="112" y="218" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+          <rect class="deco" x="112" y="218" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
           <text x="140" y="208" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="800">2단</text>
         </g>
         <!-- drawer 3 -->
         <g>
           <rect class="drawer-face hotspot" data-drawer="3" x="56" y="288" width="168" height="86" rx="10" fill="#B5651D" stroke="#8a4a12" stroke-width="3"/>
-          <rect x="112" y="324" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+          <rect class="deco" x="112" y="324" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
           <text x="140" y="314" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="800">3단</text>
         </g>
       </g>
