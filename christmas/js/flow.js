@@ -42,8 +42,8 @@
       '<div class="help">장식 카드에서 ‘스레드 가기’ 버튼이 생겨요.</div></div>' +
       '<div class="field"><span class="swlabel">지붕 색</span><div class="swatches" id="roofSw"></div></div>' +
       '<div class="field"><span class="swlabel">문 색</span><div class="swatches" id="doorSw"></div></div>' +
-      '<button class="cbtn gold" id="applyGo" style="width:100%">🏡 입주하기 · 선착순 529채</button>' +
-      '<p class="note">빈 번호 중 가장 앞 번호의 집이 배정돼요.<br>입주 후에는 방문객이 내 오두막에 놀러올 수 있어요.</p>';
+      '<p class="note" style="margin:2px 0 10px">빈 번호 중 가장 앞 번호의 집이 배정돼요.<br>입주 후에는 방문객이 내 오두막에 놀러올 수 있어요.</p>' +
+      '<button class="cbtn gold" id="applyGo" style="width:100%">🏡 입주하기 · 선착순 529채</button>';
 
     MV.ui.modal({ title: '📜 입주신청서', sub: '메이마을 주민이 되려면 박지훈 작품 3개를 맞혀주세요!', body: body, wide: true, onOpen: function () {
       swatches(U.$('#roofSw'), MV.data.ROOFS, roof, function (id) { roof = id; });
