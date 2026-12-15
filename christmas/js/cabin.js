@@ -59,8 +59,8 @@
 
     // 팝업북 (책상 위 닫힌 책)
     var bs = U.$('#bookSpot');
-    bs.style.left = '52.4%'; bs.style.top = '44.2%';
-    bs.style.width = '12.6%'; bs.style.height = '5.6%';
+    bs.style.left = '54.2%'; bs.style.top = '45.9%';
+    bs.style.width = '11.2%'; bs.style.height = '4.6%';
     bs.addEventListener('click', function (e) { e.stopPropagation(); onBookTap(); });
     U.$('#bvClose').addEventListener('click', function (e) {
       e.stopPropagation(); U.sfx.pop(); closeBook();
@@ -160,8 +160,8 @@
     if (snowBuilt) return;
     snowBuilt = true;
     var html = '';
-    for (var i = 0; i < 26; i++) {
-      var sz = (3.4 + Math.random() * 4.4).toFixed(1);
+    for (var i = 0; i < 28; i++) {
+      var sz = (3.6 + Math.random() * 5.2).toFixed(1);
       html += '<i style="left:' + (Math.random() * 92).toFixed(1) + '%;' +
         'width:' + sz + 'px;height:' + sz + 'px;' +
         'animation-duration:' + (3.2 + Math.random() * 3.6).toFixed(2) + 's;' +
