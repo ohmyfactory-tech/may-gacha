@@ -13,9 +13,9 @@
 
   /* ---------- 좌표 계산 ---------- */
   function ringPlan() {
-    // 8개 고리, 합계 529채 (안쪽 → 바깥쪽)
-    var radii = [400, 475, 550, 625, 700, 775, 850, 925];
-    var counts = [40, 47, 55, 62, 70, 77, 85, 93];
+    // 8개 고리, 합계 529채 (안쪽 → 바깥쪽) — 지도 그림 안쪽에만 놓는다
+    var radii = [300, 360, 420, 480, 540, 600, 660, 720];
+    var counts = [39, 47, 54, 62, 70, 78, 86, 93];
     var out = [];
     for (var r = 0; r < radii.length; r++) {
       var n = counts[r], rad = radii[r];
@@ -65,32 +65,78 @@
     return out;
   }
 
-  /* ---------- 빈 터 캔버스 ---------- */
+  /* ---------- 빈 터 마커 ---------- */
+  var lastDetail = -1;
   function drawPlots() {
     var cv = U.$('#plotLayer'), c = cv.getContext('2d');
+    var detail = pz && pz.s >= 0.5 ? 1 : 0;
+    var closeUp = pz && pz.s >= 1.12;
+    lastDetail = detail;
     c.clearRect(0, 0, MAP, MAP);
-    // 빈 터 눈더미 (아주 옅게)
     plots.forEach(function (p, i) {
-      var h = U.fmtNo(i + 1);
+      var no = i + 1;
+      if (S.house(no)) return;              // 입주한 집은 집 아이콘이 그린다
       c.save();
-      c.translate(p.x, p.y + 4);
-      var g = c.createRadialGradient(0, 0, 1, 0, 0, 14);
-      g.addColorStop(0, 'rgba(120,140,165,.07)');
-      g.addColorStop(1, 'rgba(120,140,165,0)');
-      c.fillStyle = g;
-      c.beginPath(); c.ellipse(0, 2, 15, 9, 0, 0, 6.2832); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.42)';
-      c.beginPath(); c.ellipse(0, 0, 11, 6.5, 0, 0, 6.2832); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.62)';
-      c.beginPath(); c.ellipse(-1, -2, 6, 3.4, 0, 0, 6.2832); c.fill();
+      c.translate(p.x, p.y);
+
+      if (!detail) {
+        // 넓게 볼 땐 '비어 있는 눈밭 구획'으로만 은은하게
+        c.fillStyle = 'rgba(255,255,255,.26)';
+        c.beginPath();
+        c.moveTo(-12, -4); c.lineTo(0, -14); c.lineTo(12, -4);
+        c.lineTo(12, 10); c.lineTo(-12, 10); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(168,128,84,.28)';
+        c.lineWidth = 1.4;
+        c.setLineDash([3, 6]);
+        c.beginPath();
+        c.moveTo(-12, -4); c.lineTo(0, -14); c.lineTo(12, -4);
+        c.lineTo(12, 10); c.lineTo(-12, 10); c.closePath(); c.stroke();
+        c.setLineDash([]);
+      } else {
+        // 조금 더 가까이 볼 땐 '입주 가능한 빈 터' 윤곽
+        c.fillStyle = 'rgba(255,250,240,.24)';
+        c.beginPath();
+        c.moveTo(-10, -2); c.lineTo(0, -12); c.lineTo(10, -2);
+        c.lineTo(10, 9); c.lineTo(-10, 9); c.closePath(); c.fill();
+
+        c.strokeStyle = 'rgba(150,104,58,.55)';
+        c.lineWidth = 1.7;
+        c.setLineDash([4, 5]);
+        c.beginPath();
+        c.moveTo(-10, -2); c.lineTo(0, -12); c.lineTo(10, -2);
+        c.lineTo(10, 9); c.lineTo(-10, 9); c.closePath();
+        c.stroke();
+        c.setLineDash([]);
+
+        if (closeUp) {
+          c.strokeStyle = 'rgba(150,104,58,.38)'; c.lineWidth = 1.1;
+          c.beginPath(); c.moveTo(-2.2, 9); c.lineTo(-2.2, 2.6); c.lineTo(2.2, 2.6); c.lineTo(2.2, 9); c.stroke();
+
+          // 나무 팻말
+          c.fillStyle = 'rgba(142,100,58,.9)';
+          c.fillRect(11, -3, 2, 12);
+          c.fillStyle = '#f7e6c4';
+          c.strokeStyle = 'rgba(150,106,62,.9)';
+          c.lineWidth = 1.1;
+          c.beginPath();
+          c.moveTo(7, -9.5); c.lineTo(19, -9.5); c.lineTo(21, -6.5); c.lineTo(19, -3.5); c.lineTo(7, -3.5);
+          c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = 'rgba(150,106,62,.75)';
+          c.beginPath(); c.arc(11.8, -6.5, 1, 0, 6.2832); c.fill();
+          c.beginPath(); c.arc(14.6, -6.5, 1, 0, 6.2832); c.fill();
+        }
+      }
       c.restore();
-      p.label = h;
     });
   }
 
   /* ---------- 집 SVG ---------- */
-  function houseSVG(roof, door, mine) {
+  function houseSVG(roof, door, mine, extras) {
+    extras = extras || [];
     var glow = mine ? '#ffe9a8' : '#ffd88a';
+    var hasWreath = extras.indexOf('wreath') >= 0;
+    var hasSnow = extras.indexOf('roofsnow') >= 0;
+    var hasLamp = extras.indexOf('lamp') >= 0;
     return '' +
       '<svg viewBox="0 0 76 84" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' +
@@ -110,6 +156,8 @@
       // 지붕 눈
       '<path d="M38 8 L64 38 Q50 33 38 36 Q26 33 12 38 Z" fill="#ffffff" opacity=".92"/>' +
       '<path d="M8 42 Q12 44 18 42.5 Q24 45 30 43 Q38 46 46 43 Q54 45 60 42.5 Q66 44 68 42 L69 46 L7 46 Z" fill="#ffffff" opacity=".85"/>' +
+      (hasSnow ? '<path d="M36 6 L66 40 Q56 34 46 38 Q40 35 34 39 Q26 36 16 40 Z" fill="#ffffff" opacity=".9"/>' +
+                 '<ellipse cx="38" cy="9" rx="6" ry="3.4" fill="#fff"/>' : '') +
       // 창문
       '<circle cx="38" cy="26" r="9" fill="url(#w' + roof + door + ')"/>' +
       // 굴뚝
@@ -118,11 +166,17 @@
       // 문
       '<path d="M31 77 L31 60 Q31 54 38 54 Q45 54 45 60 L45 77 Z" fill="' + door + '"/>' +
       '<circle cx="41.5" cy="66" r="1.7" fill="#ffe08a"/>' +
+      (hasWreath ? '<circle cx="38" cy="58" r="6.2" fill="none" stroke="#3f7358" stroke-width="3.4"/>' +
+                   '<circle cx="38" cy="58" r="6.2" fill="none" stroke="#8fd3b4" stroke-width="1.2"/>' +
+                   '<path d="M34.6 56 Q38 59.4 41.4 56" stroke="#c9555a" stroke-width="2" fill="none" stroke-linecap="round"/>' : '') +
       // 창
       '<rect x="47" y="52" width="11" height="11" rx="2.5" fill="#ffd98a" class="glow"/>' +
       '<path d="M52.5 52 v11 M47 57.5 h11" stroke="#f7e8d2" stroke-width="1.4"/>' +
       '<rect x="17" y="52" width="10" height="10" rx="2.5" fill="#ffd98a" class="glow"/>' +
       '<path d="M22 52 v10 M17 57 h10" stroke="#f7e8d2" stroke-width="1.4"/>' +
+      (hasLamp ? '<rect x="70" y="58" width="2.2" height="16" rx="1" fill="#8a6238"/>' +
+                 '<circle cx="71.1" cy="55" r="4.6" fill="url(#w' + roof + door + ')"/>' +
+                 '<circle cx="71.1" cy="55" r="2.2" fill="#ffe6a8"/>' : '') +
       '</svg>';
   }
 
@@ -133,7 +187,7 @@
     b.style.width = '96px'; b.style.height = '106px';
     var roof = (MV.data.ROOFS.filter(function (x) { return x.id === h.roof; })[0] || MV.data.ROOFS[0]).c;
     var door = (MV.data.DOORS.filter(function (x) { return x.id === h.door; })[0] || MV.data.DOORS[0]).c;
-    b.innerHTML = houseSVG(roof, door, mine) + '<span class="hno">' + (mine ? '★ ' : '') + U.pad3(h.no) + '</span>';
+    b.innerHTML = houseSVG(roof, door, mine, S.equippedOf(h.no)) + '<span class="hno">' + (mine ? '★ ' : '') + U.pad3(h.no) + '</span>';
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       U.sfx.tap();
@@ -147,6 +201,7 @@
     var houseLayer = U.$('#houseLayer'), ornLayer = U.$('#ornLayer');
     var me = S.me();
     houseLayer.innerHTML = '';
+    drawPlots();
     S.houses().forEach(function (h) {
       var p = plots[h.no - 1]; if (!p) return;
       var el = houseEl(h, !!(me && me.no === h.no));
@@ -154,7 +209,7 @@
       houseLayer.appendChild(el);
     });
 
-    // 장식
+    // 장식 — 3D 유리구슬
     ornLayer.innerHTML = '';
     var used = {};
     var list = S.ornaments().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
@@ -168,8 +223,17 @@
       b.type = 'button';
       b.dataset.id = o.id;
       b.style.left = s.x + 'px'; b.style.top = s.y + 'px';
-      b.innerHTML = '<span class="ball">' +
-        (o.img ? '<img src="' + o.img + '" alt="">' : U.esc(o.emoji || '🎄')) + '</span>';
+      // 트리 아래쪽일수록 조금 더 크게(원근감)
+      var depth = U.clamp((s.y - treeTop) / TH, 0, 1);
+      var size = (36 + depth * 15).toFixed(1);
+      b.style.width = size + 'px'; b.style.height = size + 'px';
+      b.innerHTML =
+        '<span class="gb">' +
+          '<span class="hanger"></span><span class="hook"></span><span class="cap"></span>' +
+          '<span class="ball">' +
+            (o.img ? '<img src="' + o.img + '" alt="">' : '<span class="emo">' + U.esc(o.emoji || '🎄') + '</span>') +
+          '</span><span class="glass"></span>' +
+        '</span>';
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         U.sfx.pop();
@@ -181,6 +245,8 @@
     // 내 집 표시
     var cnt = U.$('#vCount');
     if (cnt) cnt.textContent = '· ' + S.count() + '/' + MV.data.CONFIG.MAX_HOUSES;
+    var cn = U.$('#coinN');
+    if (cn) cn.textContent = S.coins();
     var me2 = S.me();
     var btnMine = U.$('#btnMine');
     if (btnMine) btnMine.innerHTML = me2 ? '🏡 <span class="lbl">내 집 ' + U.pad3(me2.no) + '</span>' : '📜 <span class="lbl">입주하기</span>';
@@ -193,21 +259,22 @@
   }
 
   /* ---------- 눈사람 ---------- */
-  var SNOW = { x: CX - 78, y: CY + 470 };
+  var SNOW = { x: CX - 545, y: CY + 425 };
   function renderSnowman() {
     var old = U.$('#vSnowman'); if (old) old.remove();
     var layer = U.$('#houseLayer'); if (!layer) return;
     var done = S.hasFlag('snowman');
-    var b = U.el('button', 'house');
+    var b = U.el('button', 'snowman-spot' + (done ? ' done' : ''));
     b.id = 'vSnowman';
-    b.style.width = '88px'; b.style.height = '98px';
     b.style.left = SNOW.x + 'px'; b.style.top = SNOW.y + 'px';
-    b.style.transform = 'translate(-50%,-70%)';
-    b.innerHTML = done ? snowmanSVG(true) : snowmanSVG(false);
+    b.innerHTML =
+      '<span class="snow-halo"></span>' +
+      '<span class="snow-fig">' + snowmanSVG(done) + '</span>' +
+      '<span class="snow-label">' + (done ? '⛄ 눈사람 완성!' : '☃️ 눈사람 만들기') + '</span>';
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       if (done) { U.sfx.bell(); U.bubble('⛄ 눈사람이 윙크해요!', e.clientX, e.clientY); }
-      else MV.flow.openSnowman();
+      else { U.sfx.tap(); MV.flow.openSnowman(); }
     });
     layer.appendChild(b);
   }
@@ -235,11 +302,27 @@
   }
 
   /* ---------- 카메라 ---------- */
+  var LAMP_POS = [
+    [.472, .048], [.263, .118], [.760, .140], [.086, .281], [.551, .218],
+    [.283, .305], [.688, .297], [.925, .311], [.606, .363], [.281, .477],
+    [.046, .533], [.947, .594], [.435, .594], [.150, .718], [.798, .718],
+    [.568, .834], [.441, .830], [.560, .980]
+  ];
+  function buildLamps() {
+    var box = U.$('#lampLayer'); if (!box) return;
+    box.innerHTML = LAMP_POS.map(function (p) {
+      return '<i style="left:' + (p[0] * 100).toFixed(2) + '%;top:' + (p[1] * 100).toFixed(2) + '%"></i>';
+    }).join('');
+  }
+
+  function fitScale() {
+    var st = U.$('#villageStage').getBoundingClientRect();
+    return Math.min(st.width / MAP, st.height / MAP);
+  }
   function defaultScale() {
     var st = U.$('#villageStage').getBoundingClientRect();
-    var fit = Math.min(st.width / 900, st.height / 1150);
     var cover = Math.max(st.width / MAP, st.height / MAP);
-    return U.clamp(Math.max(fit, cover * 0.999), 0.24, 1.2);
+    return U.clamp(cover * 0.999, 0.2, 1.2);
   }
 
   function focusHouse(no, open, scale) {
@@ -323,14 +406,20 @@
       planeW: MAP, planeH: MAP,
       minScale: 0.19, maxScale: 1.5,
       onTap: onStageTap,
+      onChange: function () {
+        if (!pz) return;
+        var d = pz.s >= 0.5 ? 1 : 0;
+        if (d !== lastDetail) drawPlots();
+      },
       onDblTap: function (x, y) {
         if (pz.s < 0.7) pz.setScale(Math.min(1.0, pz.s * 2.4), x - pz.stage.getBoundingClientRect().left, y - pz.stage.getBoundingClientRect().top);
         else pz.centerOn(CX, CY, defaultScale(), true);
       }
     });
-    pz.minScale = Math.min(0.19, pz.fitScale('contain') * 0.98);
+    pz.minScale = Math.min(fitScale() * 1.05, defaultScale());
     pz.s = defaultScale();
     pz.centerOn(CX, CY, pz.s, false);
+    buildLamps();
 
     // HUD
     U.$('#zoomIn').onclick = function () { U.sfx.tap(); pz.zoomBy(1.35); };
@@ -349,6 +438,8 @@
       if (o) { U.sfx.pop(); MV.flow.openCard(o.id); } else { U.sfx.open(); MV.flow.openOrnamentForm(); }
     };
     U.$('#btnHelpV').onclick = function () { U.sfx.tap(); MV.flow.openHelp('village'); };
+    U.$('#btnShop').onclick = function () { U.sfx.open(); MV.flow.openShop(); };
+    U.$('#btnAdvent').onclick = function () { U.sfx.open(); MV.flow.openAdvent(); };
     U.$('#btnSoundV').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.$('#btnSoundC').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.setSound(U.getSound());

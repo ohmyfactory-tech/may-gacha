@@ -5,8 +5,8 @@
   var CONFIG = {
     MAX_HOUSES: 529,
     MAP_SIZE: 2000,          // 마을 평면 크기(px)
-    TREE_W: 496,             // 큰 트리 이미지 크기
-    TREE_H: 796,
+    TREE_W: 500,             // 큰 트리 이미지 크기 (민무늬 전나무 · 807x1412)
+    TREE_H: 875,
     LOCK_AT_UTC: Date.UTC(2026, 11, 31, 15, 0, 0), // 2027-01-01 00:00 KST
     SLEIGH_HOUR: 17,
     SLEIGH_MIN: 29,
@@ -48,18 +48,18 @@
 
   /* ---- 시드 주민 12명 (가상 닉네임) ---- */
   var SEED_HOUSES = [
-    { no: 3,   nick: '메이1호',      roof: 'mint',  door: 'pine'  },
-    { no: 7,   nick: '단짠단짠',     roof: 'blush', door: 'berry' },
-    { no: 12,  nick: '윙크요정',     roof: 'gold',  door: 'wood'  },
-    { no: 29,  nick: '눈꽃송이',     roof: 'blue',  door: 'navy'  },
-    { no: 45,  nick: '포도알',       roof: 'plum',  door: 'cream' },
-    { no: 88,  nick: '코코아한잔',   roof: 'cream', door: 'wood'  },
-    { no: 117, nick: '겨울숲',       roof: 'sage',  door: 'pine'  },
-    { no: 164, nick: '별똥별',       roof: 'blue',  door: 'cream' },
-    { no: 210, nick: '진저브레드',   roof: 'red',   door: 'wood'  },
-    { no: 289, nick: '솜사탕',       roof: 'blush', door: 'cream' },
-    { no: 377, nick: '루돌프',       roof: 'mint',  door: 'berry' },
-    { no: 529, nick: '산타모자',     roof: 'red',   door: 'pine'  }
+    { no: 3,   nick: '메이1호',      roof: 'mint',  door: 'pine',  bgm: 'carol' },
+    { no: 7,   nick: '단짠단짠',     roof: 'blush', door: 'berry', bgm: 'love'  },
+    { no: 12,  nick: '윙크요정',     roof: 'gold',  door: 'wood',  bgm: 's360'  },
+    { no: 29,  nick: '눈꽃송이',     roof: 'blue',  door: 'navy',  bgm: 'wing'  },
+    { no: 45,  nick: '포도알',       roof: 'plum',  door: 'cream', bgm: 'blank' },
+    { no: 88,  nick: '코코아한잔',   roof: 'cream', door: 'wood',  bgm: 'love'  },
+    { no: 117, nick: '겨울숲',       roof: 'sage',  door: 'pine',  bgm: 'carol' },
+    { no: 164, nick: '별똥별',       roof: 'blue',  door: 'cream', bgm: 'wing'  },
+    { no: 210, nick: '진저브레드',   roof: 'red',   door: 'wood',  bgm: 's360'  },
+    { no: 289, nick: '솜사탕',       roof: 'blush', door: 'cream', bgm: 'blank' },
+    { no: 377, nick: '루돌프',       roof: 'mint',  door: 'berry', bgm: 'carol' },
+    { no: 529, nick: '산타모자',     roof: 'red',   door: 'pine',  bgm: 'love'  }
   ];
 
   /* ---- 시드 트리 장식 (사진 없이 이모지) ---- */
@@ -91,19 +91,96 @@
   ];
 
   var SONGS = [
-    { id: '4VRrQf_BSxQ', t: 'L.O.V.E', sub: '박지훈' },
-    { id: '6Fibpj267H0', t: '360', sub: '박지훈' },
-    { id: '_Gn-bfrembY', t: 'Wing', sub: '박지훈' },
-    { id: '5U9_FjHELnY', t: 'Blank Effect', sub: '박지훈' }
+    { id: 'love', yt: '4VRrQf_BSxQ', t: 'L.O.V.E', sub: '박지훈 · O’CLOCK' },
+    { id: 's360', yt: '6Fibpj267H0', t: '360', sub: '박지훈' },
+    { id: 'wing', yt: '_Gn-bfrembY', t: 'Wing', sub: '박지훈' },
+    { id: 'blank', yt: '5U9_FjHELnY', t: 'Blank Effect', sub: '박지훈' }
   ];
 
+  /* ------------------------------------------------------------
+     오르골 BGM 악보 — 직접 연주·루프 재생 (Web Audio)
+     mel : "음이름:박자" 를 띄어쓰기로.  '-' 는 쉼표.
+     chords : 한 마디(4박)에 하나씩, 반주 아르페지오용.
+     ※ 박지훈 4곡은 공개된 코드 진행을 바탕으로 이 마을을 위해
+        직접 편곡한 오르골 선율입니다. data.js의 문자열만 고치면
+        연주 음을 그대로 바꿀 수 있어요.
+     ------------------------------------------------------------ */
+  var BGM = {
+    carol: {
+      id: 'carol', t: '메이마을 겨울밤', sub: '오르골 캐롤 메들리', bpm: 72,
+      chords: ['C', 'Am', 'F', 'C', 'C', 'C', 'C', 'C', 'F', 'C', 'G', 'C', 'C', 'G', 'C', 'C'],
+      mel: 'C5:1 E5:1 G5:2  A5:1 G5:1 E5:2  F5:1 E5:1 D5:2  C5:4  ' +
+           'E5:1 E5:1 E5:2  E5:1 E5:1 E5:2  E5:1 G5:1 C6:1 D6:1  E6:4  ' +
+           'F6:1 F6:1 F6:1 D6:1  F6:1 E6:1 E6:1 D6:1  E6:0.5 D6:0.5 D6:0.5 C6:0.5 D6:1 G5:2  ' +
+           'G4:1.5 A4:0.5 G4:2  D5:1 D5:1 B4:2  C5:1 C5:1 G4:2  C5:1 E5:1 G5:2'
+    },
+    love: {
+      id: 'love', t: 'L.O.V.E', sub: '오르골 어레인지', bpm: 76,
+      chords: ['Em', 'C', 'G', 'D', 'Em', 'C', 'G', 'D'],
+      mel: 'B4:1 E5:1 G5:1 F#5:1  E5:1 D5:1 C5:2  B4:1 D5:1 G5:1 F#5:1  D5:3 -:1  ' +
+           'B4:1 E5:1 G5:1 A5:1  G5:1 E5:1 C5:2  D5:1 E5:1 D5:1 B4:1  G4:3 -:1'
+    },
+    s360: {
+      id: 's360', t: '360', sub: '오르골 어레인지', bpm: 108,
+      chords: ['C', 'G', 'Am', 'F', 'C', 'G', 'F', 'G'],
+      mel: 'E5:0.5 G5:0.5 C6:1 B5:0.5 G5:0.5 A5:1  G5:1 E5:1 D5:2  C5:1 E5:1 A5:1 G5:1  F5:2 E5:1 D5:1  ' +
+           'E5:1 G5:1 C6:1 E6:1  D6:1 C6:1 A5:2  F5:1 A5:1 C6:1 A5:1  G5:2 F5:1 D5:1'
+    },
+    wing: {
+      id: 'wing', t: 'Wing', sub: '오르골 어레인지', bpm: 86,
+      chords: ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C'],
+      mel: 'A4:1 C5:1 F5:2  E5:1 D5:1 C5:2  D5:1 F5:1 A5:2  G5:2 F5:1 D5:1  ' +
+           'A4:1 C5:1 F5:1 A5:1  G5:1 E5:1 C5:2  Bb4:1 D5:1 F5:1 G5:1  F5:2 -:2'
+    },
+    blank: {
+      id: 'blank', t: 'Blank Effect', sub: '오르골 어레인지', bpm: 94,
+      chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'G'],
+      mel: 'A4:1 E5:1 A5:1 G5:1  F5:1 E5:1 C5:2  E5:1 G5:1 C6:1 B5:1  A5:2 G5:1 D5:1  ' +
+           'A4:1 C5:1 E5:1 A5:1  G5:1 F5:1 E5:2  D5:1 E5:1 G5:1 A5:1  G5:2 -:2'
+    }
+  };
+
+  /* ---- 마을 상점 아이템 (눈송이 코인으로 구매) ---- */
+  var SHOP = [
+    { id: 'roofsnow', n: '지붕 눈뭉치', e: '❄️', p: 30, d: '내 집 지붕에 폭신한 눈을 한 겹 더' },
+    { id: 'wreath', n: '문 앞 크리스마스 리스', e: '🌿', p: 40, d: '현관문에 초록 리스를 달아요' },
+    { id: 'firewood', n: '벽난로 장작 소품', e: '🪵', p: 35, d: '벽난로 옆에 장작 더미' },
+    { id: 'garland', n: '벽난로 가랜드', e: '🎊', p: 50, d: '벽난로 위 초록 가랜드' },
+    { id: 'snowglobe', n: '미니 스노우볼', e: '🔮', p: 60, d: '서랍장 위 작은 스노우볼' },
+    { id: 'lamp', n: '마당 미니 가로등', e: '🏮', p: 70, d: '우리 집 앞 따뜻한 가로등' }
+  ];
+
+  /* ---- 이웃집 방명록 시드 (가상 닉네임) ---- */
+  var SEED_NOTES = [
+    { no: 3,   nick: '단짠단짠',   text: '와 드디어 입주했네! 1호 자리 최고다 🎄' },
+    { no: 3,   nick: '눈꽃송이',   text: '창문 밖 눈이 예뻐서 한참 봤어요 ❄️' },
+    { no: 7,   nick: '메이1호',    text: '금고 번호는 서랍에 있다던데… 찾았어? 🔐' },
+    { no: 29,  nick: '솜사탕',     text: '라디오 오르골 너무 좋아요. 오늘은 이 곡으로 🎶' },
+    { no: 88,  nick: '별똥별',     text: '코코아 한 잔 하러 놀러왔어요 ☕' },
+    { no: 529, nick: '겨울숲',     text: '마지막 529호! 마을 완성 축하해요 🎉' }
+  ];
+
+  /* ---- 어드벤트 캘린더 보상 (12월 1~31일) ---- */
+  var ADVENT = {
+    stickers: ['🎄', '⛄', '🦌', '🎁', '🔔', '🧦', '🕯️', '❄️', '🍪', '🎅', '⭐', '🧸', '🍬', '🌿', '💌'],
+    coins: [5, 5, 8, 8, 10, 10, 12],
+    fortunes: [0, 1, 2, 3, 4, 5, 6, 7]
+  };
+
   /* 시계 위치(오두막 배경 대비 %) */
-  var CLOCK = { cx: 35.0, cy: 25.1, d: 14.6 };
+  var CLOCK = { cx: 35.8, cy: 25.8, d: 8.9 };
+
+  /* 둥근 창문(오두막 배경 1402x1122 기준 %) — 창문 눈 애니메이션 마스크 */
+  var WINDOW = { cx: 80.45, cy: 30.5, r: 7.55, barW: 1.6, barH: 1.55, barCx: 78.9, barCy: 30.1 };
+
+  /* 금고 위치(오두막 배경 대비 %) */
+  var SAFE = { left: 20.5, top: 57.5, w: 11.8 };
 
   w.MV = w.MV || {};
   w.MV.data = {
     CONFIG: CONFIG, TITLES: TITLES, ROOFS: ROOFS, DOORS: DOORS,
     SEED_HOUSES: SEED_HOUSES, SEED_ORNAMENTS: SEED_ORNAMENTS,
-    FORTUNES: FORTUNES, SONGS: SONGS, CLOCK: CLOCK
+    FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
+    WINDOW: WINDOW, SAFE: SAFE, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT
   };
 })(window);

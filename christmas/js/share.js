@@ -1,9 +1,14 @@
-/* 메이마을 v2 — 추억 카드(900x1200 PNG) 렌더 & 공유 */
+/* ============================================================
+   메이마을 v2.1 — 추억 카드 (900x1200 PNG)
+   업로드 원본이 아니라 '이 마을에서 만든 결과물'을 카드로:
+   3D 유리구슬 오너먼트 + 내 집 번호 배지 + 획득 아이템 칩
+   ============================================================ */
 (function (w) {
   'use strict';
   var MV = w.MV = w.MV || {};
   var U = MV.util;
   var cache = {};
+  var F = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
 
   function loadImg(src) {
     if (cache[src]) return cache[src];
@@ -15,23 +20,22 @@
     });
     return cache[src];
   }
-  function rr(ctx, x, y, ww, hh, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + ww, y, x + ww, y + hh, r);
-    ctx.arcTo(x + ww, y + hh, x, y + hh, r);
-    ctx.arcTo(x, y + hh, x, y, r);
-    ctx.arcTo(x, y, x + ww, y, r);
-    ctx.closePath();
+  function rr(c, x, y, ww, hh, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + ww, y, x + ww, y + hh, r);
+    c.arcTo(x + ww, y + hh, x, y + hh, r);
+    c.arcTo(x, y + hh, x, y, r);
+    c.arcTo(x, y, x + ww, y, r);
+    c.closePath();
   }
-  function wrap(ctx, text, maxW, maxLines) {
+  function wrap(c, text, maxW, maxLines) {
     var lines = [], cur = '';
     String(text).split('\n').forEach(function (para) {
       if (para === '') { if (lines.length < maxLines) lines.push(''); return; }
-      var words = para.split(' ');
-      words.forEach(function (wd) {
+      para.split(' ').forEach(function (wd) {
         var test = cur ? cur + ' ' + wd : wd;
-        if (ctx.measureText(test).width > maxW && cur) {
+        if (c.measureText(test).width > maxW && cur) {
           if (lines.length < maxLines) lines.push(cur);
           cur = wd;
         } else cur = test;
@@ -42,115 +46,239 @@
     return lines;
   }
 
-  /* 카드 그리기 */
+  /* ---------- 카드 정보 만들기 ---------- */
+  function infoFor(no, ornId) {
+    var S = MV.store;
+    var h = S.house(no);
+    var o = ornId ? S.ornament(ornId) : (S.ornaments().filter(function (x) { return x.no === no && !x.gold; })[0] ||
+      S.ornaments().filter(function (x) { return x.no === no; })[0]);
+    var me = S.me();
+    var mine = !!(me && me.no === no);
+    var items = [];
+    if (o) items.push({ k: 'orn', t: '유리구슬 장식' });
+    if (o && o.gold) items.push({ k: 'gold', t: '황금 소심이' });
+    if (mine && me.book) items.push({ k: 'book', t: '입체 팝업북' });
+    if (mine && me.flags && me.flags.safe) items.push({ k: 'safe', t: '금고 0529' });
+    if (mine && me.flags && typeof me.flags.fortune === 'number') {
+      var f = MV.data.FORTUNES[me.flags.fortune];
+      if (f) items.push({ k: 'fortune', t: f.t });
+    }
+    if (mine && me.flags && me.flags.snowman) items.push({ k: 'snow', t: '눈사람' });
+    return {
+      no: no,
+      nick: (h && h.nick) || (o && o.nick) || '메이',
+      msg: (o && o.msg) || '',
+      img: (o && o.img) || null,
+      emoji: (o && o.emoji) || null,
+      gold: !!(o && o.gold),
+      items: items,
+      bookTitle: (mine && me.book) ? me.book.title : ''
+    };
+  }
+
+  /* ---------- 유리구슬 그리기 ---------- */
+  function glassBall(c, cx, cy, r, img, emoji, gold) {
+    // 바깥 은은한 빛
+    var gl = c.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 1.62);
+    gl.addColorStop(0, gold ? 'rgba(255,206,110,.42)' : 'rgba(255,232,186,.30)');
+    gl.addColorStop(1, 'rgba(255,232,186,0)');
+    c.fillStyle = gl;
+    c.beginPath(); c.arc(cx, cy, r * 1.62, 0, 6.2832); c.fill();
+
+    // 안쪽
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.clip();
+    c.fillStyle = gold ? '#dfae43' : '#2c5544';
+    c.fillRect(cx - r, cy - r, r * 2, r * 2);
+    if (img) {
+      var s = Math.max((r * 2) / img.width, (r * 2) / img.height);
+      var dw = img.width * s, dh = img.height * s;
+      c.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+      c.fillStyle = '#fff6dd';
+      c.font = '700 ' + Math.round(r * 1.05) + 'px ' + F;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(emoji || '🎄', cx, cy + r * 0.04);
+      c.textBaseline = 'alphabetic';
+    }
+
+    // 안쪽 입체 음영 (아래·위 어두움)
+    var sh = c.createRadialGradient(cx, cy + r * 0.55, r * 0.15, cx, cy - r * 0.1, r * 1.12);
+    sh.addColorStop(0, 'rgba(255,255,255,0)');
+    sh.addColorStop(0.72, 'rgba(12,30,50,.10)');
+    sh.addColorStop(1, 'rgba(10,26,44,.55)');
+    c.fillStyle = sh; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+    var sh2 = c.createRadialGradient(cx, cy - r * 1.05, r * 0.05, cx, cy - r * 0.3, r * 0.95);
+    sh2.addColorStop(0, 'rgba(10,26,44,.34)');
+    sh2.addColorStop(1, 'rgba(10,26,44,0)');
+    c.fillStyle = sh2; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    // 곡면 반사광
+    var h1 = c.createRadialGradient(cx - r * 0.36, cy - r * 0.42, r * 0.02, cx - r * 0.36, cy - r * 0.42, r * 0.5);
+    h1.addColorStop(0, 'rgba(255,255,255,.96)');
+    h1.addColorStop(0.5, 'rgba(255,255,255,.34)');
+    h1.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = h1; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    var h2 = c.createRadialGradient(cx + r * 0.34, cy + r * 0.42, r * 0.01, cx + r * 0.34, cy + r * 0.42, r * 0.4);
+    h2.addColorStop(0, 'rgba(255,255,255,.5)');
+    h2.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = h2; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    // 가장자리 링
+    c.lineWidth = r * 0.035;
+    c.strokeStyle = 'rgba(255,255,255,.62)';
+    c.beginPath(); c.arc(cx, cy, r - r * 0.03, 0, 6.2832); c.stroke();
+    c.restore();
+
+    // 캡 + 고리
+    var capW = r * 0.3, capH = r * 0.2;
+    var cg = c.createLinearGradient(0, cy - r - capH, 0, cy - r + capH * 0.6);
+    cg.addColorStop(0, '#fff4c9'); cg.addColorStop(.45, '#f2c65e'); cg.addColorStop(1, '#a97f24');
+    c.fillStyle = cg;
+    rr(c, cx - capW / 2, cy - r - capH * 0.55, capW, capH, capW * 0.28); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * 0.012;
+    c.beginPath(); c.arc(cx, cy - r - capH * 0.62, r * 0.06, 0, 6.2832); c.stroke();
+
+    // 리본 줄
+    var rg = c.createLinearGradient(cx - 2, cy - r - capH, cx + 3, 120);
+    rg.addColorStop(0, 'rgba(240,205,130,.9)'); rg.addColorStop(1, 'rgba(240,205,130,.25)');
+    c.strokeStyle = rg; c.lineWidth = r * 0.018;
+    c.beginPath();
+    c.moveTo(cx, cy - r - capH * 0.75);
+    c.lineTo(cx, 96);
+    c.stroke();
+  }
+
+  /* ---------- 카드 ---------- */
   function drawCard(info) {
     var cv = document.createElement('canvas');
     cv.width = 900; cv.height = 1200;
     var c = cv.getContext('2d');
 
-    // 하늘 → 눈밭 배경
+    // 밤하늘 → 눈밭
     var g = c.createLinearGradient(0, 0, 0, 1200);
-    g.addColorStop(0, '#16294a');
-    g.addColorStop(.42, '#2d4c6c');
-    g.addColorStop(.62, '#9fc6dd');
-    g.addColorStop(1, '#f6fbff');
+    g.addColorStop(0, '#0b1729');
+    g.addColorStop(.30, '#152c49');
+    g.addColorStop(.56, '#2b506e');
+    g.addColorStop(.74, '#7ea6c0');
+    g.addColorStop(.88, '#d7e9f6');
+    g.addColorStop(1, '#f7fcff');
     c.fillStyle = g; c.fillRect(0, 0, 900, 1200);
 
     // 별
-    for (var i = 0; i < 70; i++) {
-      c.globalAlpha = 0.15 + Math.random() * 0.6;
+    for (var i = 0; i < 80; i++) {
+      c.globalAlpha = 0.12 + Math.random() * 0.55;
       c.fillStyle = '#fff';
-      var r = Math.random() * 2 + 0.6;
-      c.beginPath(); c.arc(Math.random() * 900, Math.random() * 420, r, 0, 6.2832); c.fill();
+      var r = Math.random() * 1.9 + 0.6;
+      c.beginPath(); c.arc(Math.random() * 900, Math.random() * 520, r, 0, 6.2832); c.fill();
     }
     c.globalAlpha = 1;
 
     // 달
-    c.fillStyle = '#fff6d8';
-    c.beginPath(); c.arc(800, 78, 38, 0, 6.2832); c.fill();
-    c.globalAlpha = .18;
-    c.beginPath(); c.arc(800, 78, 66, 0, 6.2832); c.fill();
-    c.globalAlpha = 1;
+    var mg = c.createRadialGradient(786, 92, 12, 786, 92, 66);
+    mg.addColorStop(0, '#fffdf1'); mg.addColorStop(.6, '#ffedbf'); mg.addColorStop(1, 'rgba(255,214,140,.18)');
+    c.fillStyle = mg;
+    c.beginPath(); c.arc(786, 92, 66, 0, 6.2832); c.fill();
 
     // 눈 언덕
-    c.fillStyle = '#eef7ff';
-    c.beginPath(); c.moveTo(0, 980);
-    c.bezierCurveTo(220, 900, 560, 1000, 900, 915);
+    c.fillStyle = '#eef8ff';
+    c.beginPath(); c.moveTo(0, 1010);
+    c.bezierCurveTo(220, 942, 560, 1030, 900, 950);
+    c.lineTo(900, 1200); c.lineTo(0, 1200); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.beginPath(); c.moveTo(0, 1090);
+    c.bezierCurveTo(260, 1030, 620, 1110, 900, 1040);
     c.lineTo(900, 1200); c.lineTo(0, 1200); c.closePath(); c.fill();
 
-    // 트리 실루엣(장식)
-    if (info.tree) {
-      c.globalAlpha = .3;
-      c.drawImage(info.tree, 40, 940, 190, 305);
-      c.globalAlpha = .22;
-      c.drawImage(info.tree, 700, 980, 150, 240);
-      c.globalAlpha = 1;
-    }
-
-    // 상단 타이틀
+    // 헤더
     c.textAlign = 'center';
+    c.fillStyle = 'rgba(255,232,178,.72)';
+    c.font = '800 17px ' + F;
+    c.fillText('FANMADE CHRISTMAS VILLAGE · 2026.12', 450, 66);
     c.fillStyle = '#ffe7b0';
-    c.font = '800 38px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    c.fillText('메이마을 크리스마스 대작전', 450, 92);
-    c.fillStyle = 'rgba(255,255,255,.72)';
-    c.font = '700 21px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    c.fillText('12월에만 열리는 비밀 마을 · 선착순 529채', 450, 130);
+    c.font = '900 38px ' + F;
+    c.fillText('메이마을 크리스마스 대작전', 450, 112);
 
-    // 폴라로이드
-    var px = 150, py = 168, pw = 600, ph = 600, pad = 18;
+    // 유리구슬
+    glassBall(c, 450, 468, 204, info.img, info.emoji, info.gold);
+
+    // 번호 배지
+    var badge = U.fmtNo(info.no) + '  ·  비엘 ' + info.nick;
+    badge = U.fmtNo(info.no) + '  ·  ' + info.nick;
+    c.font = '900 26px ' + F;
+    var bw = c.measureText(badge).width + 66;
+    var bx = 450 - bw / 2, by = 706;
+    var bgg = c.createLinearGradient(bx, by, bx, by + 56);
+    bgg.addColorStop(0, 'rgba(255,250,238,.98)');
+    bgg.addColorStop(1, 'rgba(246,234,210,.98)');
     c.save();
-    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 34; c.shadowOffsetY = 14;
-    c.fillStyle = '#fffdf8';
-    rr(c, px - pad, py - pad, pw + pad * 2, ph + pad * 2 + 26, 26); c.fill();
+    c.shadowColor = 'rgba(10,26,44,.35)'; c.shadowBlur = 16; c.shadowOffsetY = 6;
+    c.fillStyle = bgg;
+    rr(c, bx, by, bw, 56, 28); c.fill();
     c.restore();
+    c.strokeStyle = 'rgba(226,186,110,.9)'; c.lineWidth = 2.5;
+    rr(c, bx, by, bw, 56, 28); c.stroke();
+    c.fillStyle = '#5a3c10';
+    c.font = '900 26px ' + F;
+    c.fillText(badge, 450, by + 37);
 
-    c.save();
-    rr(c, px, py, pw, ph, 16); c.clip();
-    c.fillStyle = '#e9dfcd'; c.fillRect(px, py, pw, ph);
-    if (info.photo) {
-      var im = info.photo, s = Math.max(pw / im.width, ph / im.height);
-      var dw = im.width * s, dh = im.height * s;
-      c.drawImage(im, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
-    } else {
-      c.fillStyle = '#fff3d6';
-      c.font = '150px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(info.emoji || '🎄', px + pw / 2, py + ph / 2);
-      c.textBaseline = 'alphabetic';
+    // 한 마디
+    if (info.msg) {
+      c.fillStyle = 'rgba(255,255,255,.92)';
+      c.font = '700 25px ' + F;
+      var lines = wrap(c, info.msg, 660, 2);
+      lines.forEach(function (ln, k) { c.fillText(ln, 450, 810 + k * 38); });
     }
-    c.restore();
 
-    // 넘버/닉네임
-    c.textAlign = 'center';
-    c.fillStyle = '#2f5b46';
-    c.font = '900 34px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    c.fillText(U.fmtNo(info.no) + ' · ' + info.nick, 450, 843);
-
-    // 메시지
-    c.fillStyle = '#4a3a2e';
-    c.font = '700 28px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    var lines = wrap(c, info.msg || '', 660, 4);
-    lines.forEach(function (ln, i) { c.fillText(ln, 450, 894 + i * 40); });
+    // 획득 아이템 칩
+    var chips = (info.items || []).slice(0, 4);
+    var emo = { orn: '🎄', gold: '🏅', book: '📖', safe: '🔐', fortune: '💌', snow: '⛄' };
+    if (chips.length) {
+      c.font = '800 19px ' + F;
+      var widths = chips.map(function (it) { return c.measureText(it.t).width + 58; });
+      var total = widths.reduce(function (a, b) { return a + b; }, 0) + (chips.length - 1) * 12;
+      var x = 450 - total / 2, y = 878;
+      chips.forEach(function (it, k) {
+        c.fillStyle = 'rgba(24,44,66,.55)';
+        rr(c, x, y, widths[k], 44, 22); c.fill();
+        c.strokeStyle = 'rgba(255,226,170,.5)'; c.lineWidth = 1.6;
+        rr(c, x, y, widths[k], 44, 22); c.stroke();
+        c.fillStyle = '#ffe9bd';
+        c.textAlign = 'center';
+        c.fillText((emo[it.k] || '✨') + ' ' + it.t, x + widths[k] / 2, y + 30);
+        x += widths[k] + 12;
+      });
+      c.textAlign = 'center';
+    }
 
     // 푸터
-    c.fillStyle = 'rgba(47,91,70,.75)';
-    c.font = '800 20px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    c.fillText('2026.12 · 메이마을', 450, 1132);
-    c.fillStyle = 'rgba(47,91,70,.5)';
-    c.font = '700 16px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
-    c.fillText('#메이마을 #크리스마스대작전', 450, 1162);
+    c.fillStyle = 'rgba(47,91,70,.85)';
+    c.font = '900 21px ' + F;
+    c.fillText('12월에만 열리는 비밀 마을 · 선착순 529채', 450, 1126);
+    c.fillStyle = 'rgba(47,91,70,.55)';
+    c.font = '700 17px ' + F;
+    c.fillText('#메이마을 #크리스마스대작전  ohmyfactory-tech.github.io/may-gacha/christmas/', 450, 1156);
 
     return cv;
   }
 
   function makeCard(info) {
-    var jobs = [loadImg('assets/tree_cut.webp').catch(function () { return null; })];
-    if (info.img) jobs.push(loadImg(info.img).catch(function () { return null; }));
+    var jobs = [];
+    jobs.push(info.img ? loadImg(info.img).catch(function () { return null; }) : Promise.resolve(null));
     return Promise.all(jobs).then(function (res) {
-      return drawCard({
-        no: info.no, nick: info.nick, msg: info.msg,
-        photo: res[1] || null, tree: res[0], emoji: info.emoji
-      });
+      var copy = {};
+      Object.keys(info).forEach(function (k) { copy[k] = info[k]; });
+      copy.photo = res[0] || null;
+      return drawCard(copyWithPhoto(copy));
     });
+  }
+  function copyWithPhoto(info) {
+    // glassBall은 img 객체를 받는다
+    var o = {};
+    Object.keys(info).forEach(function (k) { o[k] = info[k]; });
+    o.img = info.photo || null;
+    return o;
   }
 
   function toBlob(cv) {
@@ -158,6 +286,15 @@
       if (cv.toBlob) cv.toBlob(function (b) { res(b); }, 'image/png');
       else res(null);
     });
+  }
+
+  function threadsText(info) {
+    var line = '🎄 메이마을 크리스마스 대작전\n' + U.fmtNo(info.no) + ' ' + info.nick + '의 유리구슬 오너먼트';
+    if (info.bookTitle) line += '\n📖 입체 팝업북 『' + info.bookTitle + '』';
+    if (info.gold) line += '\n🏅 황금 소심이 획득!';
+    if (info.msg) line += '\n"' + String(info.msg).replace(/\n/g, ' ') + '"';
+    line += '\n12월에만 열리는 비밀 마을 (선착순 529채) 🦌✨';
+    return line;
   }
 
   /* 미리보기 모달 */
@@ -169,14 +306,14 @@
         '<div class="card-photo" style="aspect-ratio:900/1200;border-radius:18px">' +
         '<img src="' + dataURL + '" alt="추억 카드" style="object-fit:contain;background:#0f1a2c">' +
         '</div>' +
-        '<p class="note">📱 이미지를 길게 눌러 <b>‘사진에 저장’</b>을 선택해도 저장할 수 있어요.<br>(인스타·스레드 앱 안에서 열었을 때)</p>' +
+        '<p class="note">📱 이미지를 길게 눌러 <b>‘사진에 저장’</b>을 선택해도 저장돼요.<br>(인스타·스레드 앱 안에서 열었을 때)</p>' +
         '<div class="mrow"><button class="cbtn gold" id="cardShare">📤 사진첩 저장 / 공유</button></div>' +
         '<div class="mrow"><a class="cbtn blush" id="cardThreads" target="_blank" rel="noopener" ' +
         'href="https://www.threads.net/intent/post?text=' + encodeURIComponent(threadsText(info)) + '" ' +
         'style="display:flex;align-items:center;justify-content:center;text-decoration:none">🧵 스레드에 올리기</a></div>' +
         '<div class="mrow"><button class="cbtn light" id="cardOpen">⬇️ 이미지 새 창에서 열기</button></div>';
 
-      MV.ui.modal({ title: '📸 추억 카드', sub: '마을에 남긴 기록을 사진으로 간직해요.', body: body, wide: true });
+      MV.ui.modal({ title: '📸 추억 카드', sub: '이 마을에서 만든 결과물을 한 장에 담았어요.', body: body, wide: true });
 
       U.$('#cardOpen').onclick = function () {
         var a = document.createElement('a');
@@ -189,8 +326,7 @@
           var file = null;
           try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) {}
           if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file], title: '메이마을 크리스마스 대작전' })
-              .catch(function () {});
+            navigator.share({ files: [file], title: '메이마을 크리스마스 대작전' }).catch(function () {});
           } else if (blob && navigator.share && w.File) {
             navigator.share({ title: '메이마을', text: threadsText(info) }).catch(function () {});
           } else {
@@ -202,16 +338,11 @@
         });
       };
       U.sfx.sparkle();
-    }).catch(function () {
+    }).catch(function (e) {
+      console.error(e);
       U.toast('카드를 만들지 못했어요. 다시 시도해 주세요.');
     });
   }
 
-  function threadsText(info) {
-    return '🎄 메이마을 크리스마스 대작전\n' + U.fmtNo(info.no) + ' ' + info.nick +
-      (info.msg ? '\n"' + String(info.msg).replace(/\n/g, ' ') + '"' : '') +
-      '\n12월에만 열리는 비밀 마을 (선착순 529채) 🎅✨';
-  }
-
-  MV.share = { makeCard: makeCard, openCard: openCard, threadsText: threadsText };
+  MV.share = { makeCard: makeCard, openCard: openCard, threadsText: threadsText, infoFor: infoFor };
 })(window);

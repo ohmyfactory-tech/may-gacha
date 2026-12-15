@@ -55,7 +55,8 @@
   function setSound(on) {
     soundOn = !!on;
     try { localStorage.setItem('mayvillage.sound', on ? '1' : '0'); } catch (e) {}
-    $$('#btnSoundV,#btnSoundC').forEach(function (b) { b.textContent = on ? '🔊' : '🔇'; });
+    $$('#btnSoundV,#btnSoundC,#btnSoundI').forEach(function (b) { b.textContent = on ? '🔊' : '🔇'; });
+    if (w.MV && w.MV.music) { try { w.MV.music.setEnabled(on); } catch (e2) {} }
   }
   function getSound() { return soundOn; }
 

@@ -6,6 +6,19 @@
 
   var villageReady = false, current = 'intro', sleighTimer = null;
 
+  /* ---------- 시간대 분위기 (낮 / 노을·지훈시 / 밤) ---------- */
+  function todMode() {
+    var t = U.kstParts();
+    if (t.h >= 7 && t.h < 17) return 'day';
+    if (t.h === 17) return 'sunset';
+    return 'night';
+  }
+  function applyTod() {
+    var mode = todMode();
+    d.body.setAttribute('data-tod', mode);
+    return mode;
+  }
+
   function show(id) {
     U.$$('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
     current = id;
@@ -15,6 +28,10 @@
     if (U.isLocked()) { showLocked(); return; }
     show('village');
     U.$('#snowfield').classList.remove('off');
+    MV.music.play('carol');
+    applyTod();
+    var got = S.attend();
+    if (got) setTimeout(function () { U.toast('오늘의 출석 ❄️ 눈송이 +' + got, 2400); }, 700);
     if (!villageReady) {
       // 레이아웃이 잡힌 뒤 초기화
       requestAnimationFrame(function () {
@@ -103,6 +120,12 @@
       }
       if (U.isLocked()) showLocked();
 
+      applyTod();
+      setInterval(applyTod, 60000);
+
+      // 겨울밤 오르골 — 자동재생이 막히면 첫 터치에 시작
+      MV.music.play('carol');
+
       sleighTimer = setInterval(sleighTick, 15000);
       sleighTick();
 
@@ -116,6 +139,7 @@
       // iOS: 첫 터치에서 오디오 활성화
       d.addEventListener('pointerdown', function once() {
         try { U.sfx.tap(); } catch (e) {}
+        try { MV.music.unlock(); } catch (e) {}
         d.removeEventListener('pointerdown', once);
       }, { once: true });
     }).catch(function (e) {
@@ -127,6 +151,7 @@
   MV.app = {
     boot: boot, goVillage: goVillage, openCabin: openCabin,
     showLocked: showLocked, hideLocked: hideLocked,
+    applyTod: applyTod, tod: todMode,
     get screen() { return current; }
   };
 

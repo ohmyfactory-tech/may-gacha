@@ -42,6 +42,9 @@
       ornaments: [],     // [{id, no, nick, img, emoji, msg, createdAt, likes, gold}]
       likes: {},         // { ornamentId: true }
       flags: {},         // 사용자 1회성 플래그
+      guestbooks: {},    // { "7": [ {id, nick, no, text, at} ] }
+      advent: {},        // { "15": {sticker, coins, fortune, at} }
+      lastAttend: '',    // 마지막 출석일 (YYYY-MM-DD)
       lockPreview: false,
       updatedAt: 0
     };
@@ -66,6 +69,15 @@
         });
       }
     });
+    MV.data.SEED_NOTES.forEach(function (n, i) {
+      var k = String(n.no);
+      if (!state.guestbooks[k] || !state.guestbooks[k].length) {
+        state.guestbooks[k] = [{
+          id: 'note-seed-' + n.no + '-' + i, nick: n.nick, no: null,
+          text: n.text, at: Date.now() - (i + 1) * 3600 * 1000, seed: true
+        }];
+      }
+    });
     return state;
   }
 
@@ -77,6 +89,13 @@
     if (!s.houses || typeof s.houses !== 'object') s.houses = {};
     if (!s.likes || typeof s.likes !== 'object') s.likes = {};
     if (!s.flags || typeof s.flags !== 'object') s.flags = {};
+    if (!s.guestbooks || typeof s.guestbooks !== 'object') s.guestbooks = {};
+    if (!s.advent || typeof s.advent !== 'object') s.advent = {};
+    if (s.me) {
+      if (typeof s.me.coins !== 'number') s.me.coins = 0;
+      if (!Array.isArray(s.me.inventory)) s.me.inventory = [];
+      if (!Array.isArray(s.me.equipped)) s.me.equipped = [];
+    }
     return s;
   }
 
@@ -145,6 +164,7 @@
       s.me = {
         no: no, nickname: info.nickname, threads: info.threads || '',
         roof: info.roof, door: info.door, movedAt: Date.now(),
+        coins: 20, inventory: [], equipped: ['wreath'],
         flags: { drawers: [false, false, false], safe: false, stocking: false, snowman: false, golden: false, tree: [], lights: true }
       };
       this.save();
@@ -200,6 +220,119 @@
     hasFlag: function (k) {
       var me = this.state.me;
       return !!(me && me.flags && me.flags[k]);
+    },
+
+    /* ---------- 눈송이 코인 ---------- */
+    coins: function () {
+      var me = this.state.me;
+      return me && typeof me.coins === 'number' ? me.coins : 0;
+    },
+    addCoins: function (n) {
+      var me = this.state.me;
+      if (!me) return 0;
+      me.coins = Math.max(0, (me.coins || 0) + n);
+      this.save();
+      return me.coins;
+    },
+    spend: function (n) {
+      var me = this.state.me;
+      if (!me || (me.coins || 0) < n) return false;
+      me.coins -= n;
+      this.save();
+      return true;
+    },
+
+    /* ---------- 상점 ---------- */
+    owns: function (id) {
+      var me = this.state.me;
+      return !!(me && me.inventory && me.inventory.indexOf(id) >= 0);
+    },
+    buy: function (item) {
+      var me = this.state.me;
+      if (!me) return false;
+      if (this.owns(item.id)) return false;
+      if ((me.coins || 0) < item.p) return false;
+      me.coins -= item.p;
+      me.inventory.push(item.id);
+      if (me.equipped.indexOf(item.id) < 0) me.equipped.push(item.id);
+      this.save();
+      return true;
+    },
+    toggleEquip: function (id) {
+      var me = this.state.me;
+      if (!me) return false;
+      var i = me.equipped.indexOf(id);
+      if (i >= 0) me.equipped.splice(i, 1);
+      else me.equipped.push(id);
+      this.save();
+      return me.equipped.indexOf(id) >= 0;
+    },
+    equipped: function () {
+      var me = this.state.me;
+      return (me && me.equipped) || [];
+    },
+    equippedOf: function (no) {
+      var h = this.house(no);
+      var me = this.state.me;
+      if (me && me.no === no) return me.equipped || [];
+      return (h && h.equipped) || [];
+    },
+
+    /* ---------- 방명록 ---------- */
+    notes: function (no) {
+      return (this.state.guestbooks[String(no)] || []).slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    },
+    addNote: function (no, text) {
+      var me = this.state.me;
+      if (!me) return null;
+      var k = String(no);
+      var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      var list = this.state.guestbooks[k] || (this.state.guestbooks[k] = []);
+      if (this.wroteToday(no, today)) return { dup: true };
+      var note = {
+        id: 'note-' + no + '-' + Date.now(), nick: me.nickname, no: me.no,
+        text: text, at: Date.now(), day: today
+      };
+      list.push(note);
+      var reward = 0;
+      if (no !== me.no && !this.wroteToday(no, today)) {
+        reward = 5;
+        me.flags = me.flags || {};
+        var w = me.flags.wrote = me.flags.wrote || {};
+        w[String(no) + '@' + today] = true;
+        me.coins = (me.coins || 0) + reward;
+      }
+      this.save();
+      return { note: note, reward: reward };
+    },
+    wroteToday: function (no, day) {
+      var me = this.state.me;
+      if (!me || !me.flags || !me.flags.wrote) return false;
+      return !!me.flags.wrote[String(no) + '@' + day];
+    },
+
+    /* ---------- 어드벤트 ---------- */
+    adventOpen: function (day, pack) {
+      var me = this.state.me;
+      var key = String(day);
+      if (this.state.advent[key]) return null;
+      this.state.advent[key] = { sticker: pack.sticker, coins: pack.coins, fortune: pack.fortune, at: Date.now() };
+      if (me) me.coins = (me.coins || 0) + pack.coins;
+      this.save();
+      return this.state.advent[key];
+    },
+    adventHas: function (day) { return !!this.state.advent[String(day)]; },
+
+    /* ---------- 출석 ---------- */
+    attend: function () {
+      var me = this.state.me;
+      if (!me) return 0;
+      var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      if (this.state.lastAttend === today) return 0;
+      this.state.lastAttend = today;
+      me.coins = (me.coins || 0) + 3;
+      this.save();
+      return 3;
     },
 
     resetAll: function () {

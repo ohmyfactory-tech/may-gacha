@@ -198,23 +198,30 @@
     var threads = h && h.threads ? h.threads.replace(/[^a-zA-Z0-9._]/g, '') : '';
     var isMine = S.me() && S.me().no === o.no;
 
-    var photo = o.img
+    var inside = o.img
       ? '<img src="' + o.img + '" alt="">'
-      : '<div style="width:100%;height:100%;display:grid;place-items:center;font-size:96px;background:radial-gradient(circle at 40% 30%,#fff4d4,#f2dca8)">' + U.esc(o.emoji || '🎄') + '</div>';
+      : '<span class="emo" style="font-size:66px">' + U.esc(o.emoji || '🎄') + '</span>';
 
     var body =
-      '<div class="card-photo">' + photo +
-      '<div class="nm">' + U.fmtNo(o.no) + ' · ' + U.esc(o.nick) + (isMine ? ' (나)' : '') + '</div></div>' +
-      (o.msg ? '<p class="card-msg">' + U.esc(o.msg) + '</p>' : '<p class="card-msg" style="color:#a08d7c">메시지 없이 사진만 달았어요.</p>') +
-      '<p class="card-meta">' + U.fmtDate(o.createdAt) + ' · 💖 <span id="likeN">' + (o.likes || 0) + '</span></p>' +
-      '<div class="mrow">' +
-      '<button class="cbtn' + (liked ? ' blush' : ' light') + '" id="btnLike">' + (liked ? '💖 좋아요 취소' : '💖 좋아요') + '</button>' +
-      '<button class="cbtn" id="btnVisit">🏡 집 놀러가기</button>' +
+      '<div class="card-top">' +
+        '<button class="cbtn" id="btnVisit">🏡 집 놀러가기</button>' +
+        (threads ? '<a class="cbtn blush" target="_blank" rel="noopener" href="https://www.threads.net/@' + threads + '" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🧵 @' + U.esc(threads) + '</a>' : '') +
       '</div>' +
-      (threads ? '<div class="mrow"><a class="cbtn blush" target="_blank" rel="noopener" href="https://www.threads.net/@' + threads + '" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🧵 @' + U.esc(threads) + ' 스레드 가기</a></div>' : '') +
-      '<div class="mrow"><button class="cbtn gold" id="btnKeep">📸 추억 카드 저장 / 공유</button></div>';
+      (o.msg ? '<p class="card-msg" style="margin:0 0 10px">' + U.esc(o.msg) + '</p>' : '') +
+      '<div class="card-hero">' +
+        '<div class="gb ball-xl' + (o.gold ? ' gold' : '') + '">' +
+          '<span class="hanger"></span><span class="hook"></span><span class="cap"></span>' +
+          '<span class="ball">' + inside + '</span><span class="glass"></span>' +
+        '</div>' +
+        '<div class="hero-badge">' + (o.gold ? '🏅 ' : '') + U.fmtNo(o.no) + ' · ' + U.esc(o.nick) + (isMine ? ' (나)' : '') + '</div>' +
+        '<div class="hero-meta">' + U.fmtDate(o.createdAt) + ' · 💖 <span id="likeN">' + (o.likes || 0) + '</span></div>' +
+      '</div>' +
+      '<div class="card-like">' +
+        '<button class="cbtn' + (liked ? ' blush' : ' light') + '" id="btnLike">' + (liked ? '💖 좋아요 취소' : '💖 좋아요') + '</button>' +
+        '<button class="cbtn gold keep" id="btnKeep">📸 추억 카드 저장 / 공유</button>' +
+      '</div>';
 
-    MV.ui.modal({ title: '🎄 트리 장식', sub: '트리에 걸린 메이들의 한 마디', body: body, onOpen: function () {
+    MV.ui.modal({ title: '🎄 트리에 달린 유리구슬', sub: '트리에 걸린 메이들의 한 마디', body: body, onOpen: function () {
       U.$('#btnLike').onclick = function (e) {
         var n = S.like(o.id);
         var l = S.liked(o.id);
@@ -229,7 +236,7 @@
         MV.app.openCabin(o.no);
       };
       U.$('#btnKeep').onclick = function () {
-        MV.share.openCard({ no: o.no, nick: o.nick, msg: o.msg, img: o.img, emoji: o.emoji });
+        MV.share.openCard(MV.share.infoFor(o.no, o.id));
       };
     } });
   }
@@ -264,12 +271,14 @@
       '<div style="font-size:11px;color:#a08d7c;margin-top:3px">지붕 ' + roof.n + ' · 문 ' + door.n + '</div>' +
       '</div></div>' +
       '<div class="mrow"><button class="cbtn gold" id="goCabin" style="width:100%">🏡 이 집에 놀러가기</button></div>' +
-      (orn ? '<div class="mrow"><button class="cbtn light" id="goOrn" style="width:100%">🎄 트리 장식 보기</button></div>' : '') +
+      (orn ? '<div class="mrow"><button class="cbtn light" id="goOrn" style="width:100%">🎄 트리 유리구슬 보기</button></div>' : '') +
+      '<div class="mrow"><button class="cbtn light" id="goCard" style="width:100%">📸 이 집 추억 카드 만들기</button></div>' +
       (threads ? '<div class="mrow"><a class="cbtn blush" target="_blank" rel="noopener" href="https://www.threads.net/@' + threads + '" style="display:flex;align-items:center;justify-content:center;text-decoration:none">🧵 @' + U.esc(threads) + '</a></div>' : '') +
       '<p class="note">' + U.fmtDate(h.createdAt) + ' 입주</p>';
     MV.ui.modal({ title: '🏡 오두막', sub: '이 집의 주인에게 인사해 보세요.', body: body, onOpen: function () {
       U.$('#goCabin').onclick = function () { MV.ui.close(); MV.app.openCabin(no); };
       var g = U.$('#goOrn'); if (g) g.onclick = function () { openCard(orn.id); };
+      U.$('#goCard').onclick = function () { MV.share.openCard(MV.share.infoFor(no, orn ? orn.id : null)); };
     } });
   }
 
@@ -327,15 +336,17 @@
       return;
     }
     S.flag('golden', true);
-    var o = S.addOrnament({ gold: true, emoji: '🐶', msg: '17:29, 소시미 썰매를 잡았다! 황금 소시미 ✨' });
+    var bonus = 20;
+    if (S.me()) S.addCoins(bonus);
+    var o = S.addOrnament({ gold: true, emoji: '🦌', msg: '17:29, 소심이 썰매를 잡았다! 황금 소심이 ✨' });
     U.sfx.good();
     MV.village.refresh();
     U.hearts(w.innerWidth / 2, w.innerHeight / 2, 14);
     MV.ui.modal({
-      title: '🏅 황금 소시미 장식 획득!',
+      title: '🏅 황금 소심이 장식 획득!',
       sub: '17시 29분의 기적을 잡았어요.',
-      body: '<div style="text-align:center;font-size:64px;padding:2px 0 10px">🐶✨</div>' +
-        '<p class="sub" style="text-align:center">큰 트리에 <b>황금 소시미</b>가 반짝이며 걸렸어요.<br>이 장식은 딱 한 번만 받을 수 있어요.</p>' +
+      body: '<div style="text-align:center;font-size:64px;padding:2px 0 10px">🦌✨</div>' +
+        '<p class="sub" style="text-align:center">큰 트리에 <b>황금 소심이</b>가 반짝이며 걸렸어요.<br>한정 <b>❄️ 눈송이 +' + bonus + '</b>도 함께 받았어요!</p>' +
         '<div class="mrow"><button class="cbtn gold" id="goldSee" style="width:100%">🎄 내 장식 보기</button></div>',
       onOpen: function () {
         U.$('#goldSee').onclick = function () { MV.ui.close(); if (o) openCard(o.id); };
@@ -555,33 +566,71 @@
         S.save();
         U.sfx.good();
         MV.ui.close();
-        MV.cabin.renderBook();
         setTimeout(function () {
           MV.cabin.renderBook();
-          U.$('#bookSpot').classList.add('open');
-          U.toast('📖 『' + title + '』 팝업북이 책상 위에서 펼쳐졌어요!', 3000);
-        }, 260);
+          setTimeout(function () {
+            MV.cabin.openBook(true);
+            U.toast('📖 『' + title + '』 팝업북이 벌떡 펼쳐졌어요!', 3000);
+          }, 120);
+        }, 200);
       };
     } });
   }
 
-  /* ============ 주크박스 ============ */
+  /* ============ 오르골 라디오 (BGM) ============ */
   function openJukebox() {
+    var mine = MV.cabin.isMine();
+    var me = S.me();
+    var host = MV.cabin.host;
+    var h = host ? S.house(host) : null;
+    var cur = (h && h.bgm) || 'carol';
+    var list = [{ id: 'carol', t: '메이마을 겨울밤', sub: '오르골 캐롤 메들리' }].concat(MV.data.SONGS);
+
+    var rows = list.map(function (s) {
+      var on = s.id === cur;
+      var yt = s.yt ? '<a class="yt" href="https://www.youtube.com/watch?v=' + s.yt + '" target="_blank" rel="noopener" style="font-size:10.5px;color:#c9555a;font-weight:800;text-decoration:none">MV ↗</a>' : '';
+      return '<div class="song' + (on ? ' on' : '') + '" data-id="' + s.id + '">' +
+        '<button class="play" data-play="' + s.id + '">▶</button>' +
+        '<div class="meta"><b>' + U.esc(s.t) + '</b><span>' + U.esc(s.sub) + '</span></div>' +
+        yt +
+        (mine ? '<button class="pick' + (on ? ' on' : '') + '" data-pick="' + s.id + '">' + (on ? '대표 BGM ✓' : '대표 BGM') + '</button>' : '') +
+        '</div>';
+    }).join('');
+
     var body =
-      MV.data.SONGS.map(function (s, i) {
-        return '<div class="song"><button class="play" data-id="' + s.id + '">▶</button>' +
-          '<div class="meta"><b>' + s.t + '</b><span>' + s.sub + '</span></div>' +
-          '<a class="yt" href="https://www.youtube.com/watch?v=' + s.id + '" target="_blank" rel="noopener">YouTube에서 열기 ↗</a></div>';
-      }).join('') +
-      '<div id="playerBox"></div>' +
-      '<p class="note">공식 MV를 재생해요. 앱 안에서 소리가 안 나면 ‘YouTube에서 열기’를 눌러주세요.</p>';
-    MV.ui.modal({ title: '📻 주크박스', sub: '오두막 라디오에서 흘러나오는 박지훈의 노래', body: body, onOpen: function () {
+      '<p class="sub" style="margin:0 0 10px">라디오에서 흘러나오는 <b>오르골 연주</b>. 12월의 집을 채울 곡을 골라보세요.' +
+      (mine ? '<br>고른 곡은 <b>내 집의 대표 BGM</b>이 되어, 놀러온 메이에게도 들려요.' : '<br>지금은 ‘' + U.esc((h && h.nick) || '이웃') + '’ 님이 골라둔 곡이 흐르고 있어요.') + '</p>' +
+      rows +
+      '<div class="mrow"><button class="cbtn light" id="bgmStop" style="width:100%">🔇 잠시 멈추기</button></div>' +
+      '<p class="note">오르골은 이 기기에서 실시간으로 연주돼요(오디오 파일 아님).<br>상단 🔊 버튼으로 언제든 끌 수 있어요.</p>';
+
+    MV.ui.modal({ title: '📻 오르골 라디오', body: body, onOpen: function () {
       U.$('.mbody').onclick = function (e) {
-        var b = e.target.closest('.play'); if (!b) return;
-        U.sfx.open();
-        U.$('#playerBox').innerHTML =
-          '<div class="player"><iframe src="https://www.youtube.com/embed/' + b.dataset.id +
-          '?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen playsinline></iframe></div>';
+        var stop = e.target.closest('#bgmStop');
+        if (stop) { MV.music.stop(); U.toast('오르골을 멈췄어요'); return; }
+
+        var play = e.target.closest('[data-play]');
+        if (play) {
+          MV.music.play(play.dataset.play);
+          U.sfx.pop();
+          U.toast('🎶 오르골 연주를 시작해요');
+          return;
+        }
+        var pick = e.target.closest('[data-pick]');
+        if (pick) {
+          var id = pick.dataset.pick;
+          var meNow = S.me();
+          if (!meNow) return;
+          var hh = S.state.houses[String(meNow.no)];
+          if (hh) hh.bgm = id;
+          meNow.bgm = id;
+          S.save();
+          MV.music.play(id);
+          U.sfx.good();
+          U.toast('🏡 내 집 대표 BGM으로 저장했어요');
+          MV.ui.close();
+          setTimeout(openJukebox, 160);
+        }
       };
     } });
   }
@@ -592,32 +641,182 @@
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
       '<li>🧤 <b>끌어서 이동</b>, 두 손가락 <b>핀치</b> 또는 ＋/− 로 확대</li>' +
       '<li>🏠 <b>집</b>을 누르면 그 집 오두막에 놀러가요</li>' +
-      '<li>🎄 트리의 <b>장식</b>을 누르면 카드가 열려요</li>' +
+      '<li>🪧 <b>빈 터</b>는 눈발 위의 작은 팻말로 보여요 — 아직 임자가 없어요</li>' +
+      '<li>🎄 트리의 <b>유리구슬</b>을 누르면 카드가 열려요</li>' +
       '<li>🌟 <b>장식 달기</b>: 내 사진 1장 + 한 마디 (1회)</li>' +
-      '<li>🕔 <b>17시 29분</b>이 되면 하늘에 소시미 썰매가 지나가요 — 잡으면 황금 장식!</li>' +
+      '<li>🕔 <b>17시 29분</b>이 되면 하늘에 소심이 썰매가 지나가요 — 잡으면 황금 장식!</li>' +
       '<li>⛄ 마을 남쪽 <b>눈더미</b>를 눌러 눈사람을 만들어 보세요</li>' +
       '</ul>';
     var cabinBody =
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
       '<li>🧦 벽난로 위 <b>양말</b> → 12월 운세 편지 (1회)</li>' +
       '<li>🗄️ <b>서랍장</b> 3개를 열면 금고 번호의 힌트가 보여요</li>' +
-      '<li>🔐 <b>금고</b> 4자리를 풀면 편지가 나와요</li>' +
+      '<li>🔐 왼쪽 바닥의 <b>민트색 금고</b> — 4자리를 풀면 편지가 나와요</li>' +
       '<li>🕰️ <b>벽시계</b>를 5시 29분으로 맞춰보세요 (이스터에그!)</li>' +
-      '<li>📖 책상을 누르면 <b>팝업북</b>을 만들 수 있어요 (1회)</li>' +
-      '<li>📻 라디오 → <b>주크박스</b>, 🎄 트리 → 꾸미기</li>' +
+      '<li>📖 책상을 누르면 <b>입체 팝업북</b>을 만들 수 있어요 (1회) · 누르면 벌떡 펴져요</li>' +
+      '<li>📻 라디오 → <b>오르골</b> 곡 고르기, 🎄 트리 → 꾸미기</li>' +
+      '<li>◀ ▶ <b>바닥 화살표</b>로 오두막 안을 둘러볼 수 있어요</li>' +
       '</ul>';
     MV.ui.modal({
       title: '💡 메이마을 안내서',
       sub: mode === 'cabin' ? '오두막에서 할 수 있는 것들' : '마을에서 할 수 있는 것들',
       body: (mode === 'cabin' ? cabinBody : villageBody) +
-        '<p class="note">화면을 옆으로 밀면 오두막 안을 둘러볼 수 있어요.</p>'
+        '<p class="note">소리는 상단 🔊 버튼으로 끌 수 있어요.</p>'
     });
+  }
+
+  /* ============ 방명록 ============ */
+  function openGuestbook(no) {
+    var h = S.house(no); if (!h) return;
+    var me = S.me();
+    var mine = !!(me && me.no === no);
+    var notes = S.notes(no);
+    var rows = notes.length ? notes.map(function (n) {
+      return '<div class="gb-note">' +
+        '<div class="gb-who">' + U.esc(n.nick || '메이') +
+          (n.no ? ' <small>No. ' + U.pad3(n.no) + '</small>' : '') +
+          '<span class="gb-time">' + U.fmtDate(n.at || Date.now()) + '</span></div>' +
+        '<div class="gb-text">' + U.esc(n.text) + '</div></div>';
+    }).join('') : '<p class="note" style="margin:6px 0 12px">아직 방명록이 비어 있어요. 첫 한마디를 남겨보세요 ✨</p>';
+
+    var body =
+      '<p class="sub" style="margin:0 0 8px">' + (mine ? '내 집에 놀러온 메이들이 남긴 한마디' : '💌 ' + U.esc(h.nick) + ' 님의 집 방명록') +
+      ' · ❄️ <b>' + S.coins() + '</b></p>' +
+      '<div class="gb-list">' + rows + '</div>' +
+      (me
+        ? '<div class="field" style="margin-top:12px"><label>' + (mine ? '나도 한마디' : '따뜻한 한마디') + '</label>' +
+          '<textarea id="guestTxt" maxlength="80" placeholder="이 집 주인에게 남길 말 (80자)"></textarea>' +
+          '<div class="help">' + (mine ? '내 집 방명록에는 언제든 쓸 수 있어요.' : '다른 사람 집에 오늘 처음 남기면 ❄️ 눈송이 +5') + '</div></div>' +
+          '<button class="cbtn gold" id="guestGo" style="width:100%">🕊 방명록 남기기</button>'
+        : '<p class="note">입주하면 방명록을 남길 수 있어요.</p>');
+
+    MV.ui.modal({ title: '📖 방명록', body: body, onOpen: function () {
+      var go = U.$('#guestGo'); if (!go) return;
+      go.onclick = function () {
+        var txt = (U.$('#guestTxt').value || '').trim();
+        if (txt.length < 2) { U.toast('한마디를 적어주세요'); U.sfx.error(); return; }
+        var r = S.addNote(no, txt);
+        if (!r) { U.toast('방명록을 남기지 못했어요'); return; }
+        if (r.dup) { U.toast('이 집에는 오늘 이미 한마디 남겼어요 🙂'); U.sfx.error(); return; }
+        U.sfx.good();
+        if (r.reward) { U.toast('방명록을 남겼어요 · ❄️ 눈송이 +' + r.reward, 2600); U.hearts(w.innerWidth / 2, w.innerHeight * 0.4, 6); }
+        else U.toast('방명록을 남겼어요 🕊');
+        MV.village.refresh();
+        MV.ui.close();
+        setTimeout(function () { openGuestbook(no); }, 160);
+      };
+    } });
+  }
+
+  /* ============ 마을 상점 ============ */
+  function openShop() {
+    var me = S.me();
+    var eq = S.equipped();
+    var rows = MV.data.SHOP.map(function (it) {
+      var owned = S.owns(it.id);
+      var on = eq.indexOf(it.id) >= 0;
+      var btn = owned
+        ? '<button class="pick' + (on ? ' on' : '') + '" data-eq="' + it.id + '">' + (on ? '장착중 ✓' : '장착') + '</button>'
+        : '<button class="pick buy" data-buy="' + it.id + '" style="background:#ffe7bd;color:#8a5a12">❄️ ' + it.p + ' 구매</button>';
+      return '<div class="song"><div class="shop-emoji">' + it.e + '</div>' +
+        '<div class="meta"><b>' + U.esc(it.n) + '</b><span>' + U.esc(it.d) + '</span></div>' + btn + '</div>';
+    }).join('');
+
+    var body =
+      '<p class="sub" style="margin:0 0 10px">모은 <b>❄️ 눈송이 ' + S.coins() + '</b> 개로 우리 집을 꾸며보세요.<br>방명록·아침 출석·어드벤트·지훈시 썰매로 모을 수 있어요.</p>' +
+      rows +
+      (me ? '' : '<div class="mrow"><button class="cbtn gold" id="shopApply" style="width:100%">📜 먼저 입주하기</button></div>') +
+      '<p class="note">구매한 소품은 내 집에 바로 나타나요. 장착을 끄면 숨겨집니다.</p>';
+
+    MV.ui.modal({ title: '🏪 마을 상점', body: body, onOpen: function () {
+      var ap = U.$('#shopApply');
+      if (ap) ap.onclick = function () { MV.ui.close(); openApply(); };
+      U.$('.mbody').onclick = function (e) {
+        var buy = e.target.closest('[data-buy]');
+        if (buy) {
+          var item = MV.data.SHOP.filter(function (x) { return x.id === buy.dataset.buy; })[0];
+          if (!item) return;
+          if (S.coins() < item.p) { U.toast('눈송이가 모자라요 (❄️ ' + S.coins() + '/' + item.p + ')'); U.sfx.error(); return; }
+          if (S.buy(item)) {
+            U.sfx.good(); U.sfx.sparkle();
+            U.toast('🎁 ' + item.n + ' 구매 완료!');
+            MV.village.refresh();
+            if (MV.cabin.renderDecor) MV.cabin.renderDecor();
+          }
+          MV.ui.close();
+          setTimeout(openShop, 150);
+          return;
+        }
+        var eqb = e.target.closest('[data-eq]');
+        if (eqb) {
+          var id = eqb.dataset.eq;
+          var on = S.toggleEquip(id);
+          U.sfx.pop();
+          U.toast(on ? '내 집에 장착했어요' : '잠시 숨겼어요');
+          MV.village.refresh();
+          if (MV.cabin.renderDecor) MV.cabin.renderDecor();
+          MV.ui.close();
+          setTimeout(openShop, 150);
+        }
+      };
+    } });
+  }
+
+  /* ============ 어드벤트 캘린더 ============ */
+  function openAdvent() {
+    var me = S.me();
+    var t = U.kstParts();
+    var isDec = t.mo === 12;
+    var today = isDec ? t.d : 0;
+    var A = MV.data.ADVENT;
+    var cells = '';
+    for (var d = 1; d <= 31; d++) {
+      var opened = S.adventHas(d);
+      var locked = (today && d > today);
+      var cls = 'adv-cell' + (opened ? ' opened' : '') + (d === today ? ' today' : '') + (locked ? ' locked' : '');
+      cells += '<button class="' + cls + '" data-d="' + d + '" ' + (opened || locked ? 'disabled' : '') + '>' +
+        '<span class="adv-d">' + d + '</span>' +
+        '<span class="adv-e">' + (opened ? A.stickers[(d - 1) % A.stickers.length] : (locked ? '🔒' : '🎁')) + '</span></button>';
+    }
+    var body =
+      '<p class="sub" style="margin:0 0 10px">12월 하루에 한 칸씩 — 오늘의 지훈 포춘과 한정 스티커, <b>❄️ 눈송이</b>가 들어 있어요.' +
+      (isDec ? '<br>오늘은 <b>12월 ' + today + '일</b>' : '<br>어드벤트는 12월에 열려요') + '</p>' +
+      '<div class="adv-grid">' + cells + '</div>' +
+      '<p class="note">❄️ 보유 눈송이 <b>' + S.coins() + '</b> · 지난 날짜도 지금 열 수 있어요.</p>';
+
+    MV.ui.modal({ title: '🎁 어드벤트 캘린더', body: body, wide: true, onOpen: function () {
+      U.$('.mbody').onclick = function (e) {
+        var b = e.target.closest('.adv-cell'); if (!b || b.disabled) return;
+        var d = parseInt(b.dataset.d, 10);
+        var pack = { sticker: A.stickers[(d - 1) % A.stickers.length], coins: A.coins[(d - 1) % A.coins.length], fortune: A.fortunes[(d - 1) % A.fortunes.length] };
+        if (!me) { U.toast('입주하면 눈송이 보상을 받을 수 있어요'); }
+        var r = S.adventOpen(d, pack);
+        if (!r) return;
+        U.sfx.good();
+        U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8);
+        MV.ui.close();
+        var f = MV.data.FORTUNES[pack.fortune];
+        MV.ui.modal({
+          title: '🎁 12월 ' + d + '일',
+          sub: '어드벤트 한 칸을 열었어요!',
+          body: '<div style="text-align:center;padding:4px 0 6px">' +
+            '<div style="font-size:58px;line-height:1.1">' + pack.sticker + '</div>' +
+            '<div style="font-size:13.5px;font-weight:900;color:#2f5b46;margin:8px 0 4px">' + U.esc(f.t) + '</div>' +
+            '<div style="font-size:12.5px;color:#5a4636;line-height:1.7;white-space:pre-wrap">' + U.esc(f.d) + '</div>' +
+            '<div style="margin-top:12px;font-size:13px;font-weight:900;color:#8a5a12">❄️ 눈송이 +' + pack.coins + '</div>' +
+            '</div>' +
+            '<div class="mrow"><button class="cbtn gold" id="advOk" style="width:100%">확인</button></div>',
+          onOpen: function () { U.$('#advOk').onclick = function () { MV.ui.close(); }; }
+        });
+      };
+    } });
   }
 
   MV.flow = {
     openApply: openApply, openOrnamentForm: openOrnamentForm, openCard: openCard,
     openHouse: openHouse, openFind: openFind, openGolden: openGolden, openSnowman: openSnowman,
     openSafe: openSafe, openClock: openClock, openTree: openTree, openBookShop: openBookShop,
-    openJukebox: openJukebox, openHelp: openHelp, secretLetter: secretLetter, welcome: welcome
+    openJukebox: openJukebox, openHelp: openHelp, secretLetter: secretLetter, welcome: welcome,
+    openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent
   };
 })(window, document);

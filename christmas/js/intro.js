@@ -32,6 +32,8 @@
     U.$('#btnApply').onclick = function () { U.sfx.tap(); MV.flow.openApply(); };
     U.$('#btnMyHouse').onclick = function () { U.sfx.open(); MV.app.goVillage(true); };
     U.$('#btnBrowse').onclick = function () { U.sfx.open(); MV.app.goVillage(false); };
+    var mute = U.$('#btnSoundI');
+    if (mute) mute.onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
   }
 
   MV.intro = { init: function () { stars(); bind(); refresh(); }, refresh: refresh };

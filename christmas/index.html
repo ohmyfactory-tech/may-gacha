@@ -8,10 +8,10 @@
 <meta property="og:title" content="메이마을 크리스마스 대작전 🎄">
 <meta property="og:description" content="12월에만 열리는 비밀 마을 (선착순 529채) — 3D 클레이 디오라마 속 크리스마스 마을">
 <meta property="og:image" content="assets/village_bg.webp">
-<meta name="theme-color" content="#14213a">
+<meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -19,21 +19,49 @@
   <!-- ================= 인트로 ================= -->
   <section id="intro" class="screen on">
     <div class="intro-sky"></div>
+    <div class="intro-glow"></div>
     <div class="stars" id="stars"></div>
     <div class="moon"></div>
+    <div class="intro-pines">
+      <svg viewBox="0 0 400 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#1b3355" opacity=".55">
+          <path d="M0 120 V78 l14 12 10-20 10 20 12-14 12 18 10-12 12 16 10-22 12 22 12-16 10 16 12-20 10 20 14-12 10 18 12-14 12 16 10-20 12 20 12-14 10 14 14-18 10 18 12-12 12 16 10-20 12 20 12-14 10 14 14-16 10 16 12-10 10 16 V120 Z"/>
+        </g>
+        <g fill="#0f2340" opacity=".38">
+          <path d="M0 120 V96 l16 8 10-14 12 14 14-8 10 12 12-10 14 14 10-16 12 16 12-10 10 10 14-14 12 14 10-8 12 12 12-16 10 16 12-10 10 12 14-8 12 12 10-14 12 14 12-8 10 10 14-12 12 12 10-8 12 12 10-10 12 12 10-6 10 8 V120 Z"/>
+        </g>
+      </svg>
+    </div>
     <div class="intro-hill three"></div>
     <div class="intro-hill two"></div>
     <div class="intro-hill"></div>
-    <img class="sleigh-glide" src="assets/sosimi_cut.webp" alt="">
-    <img class="santa-intro" id="santaIntro" src="assets/santa_cut.webp" alt="산타 지훈">
+
+    <img class="sleigh-glide" src="assets/sosimi_cut.webp" alt="소심이 썰매">
+
+    <div class="intro-photo" id="introPhoto">
+      <div class="ip-frame">
+        <div class="ip-photo"><img src="assets/santa_photo.webp" alt="산타 지훈"></div>
+        <div class="ip-cap">산타 지훈 🎅</div>
+      </div>
+      <span class="ip-tape l"></span>
+      <span class="ip-tape r"></span>
+      <span class="ip-spark s1">✨</span>
+      <span class="ip-spark s2">❄️</span>
+    </div>
 
     <div class="intro-wrap">
       <div class="sign" id="titleSign">
-        <div class="sign-snow"></div>
-        <h1>메이마을<br>크리스마스 대작전</h1>
-        <p>12월에만 열리는 비밀 마을 (선착순 <span class="num">529</span>채)</p>
-        <div class="post l"></div>
-        <div class="post r"></div>
+        <div class="sign-board">
+          <div class="sign-garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="sign-snow"></div>
+          <p class="sign-eyebrow">FANMADE CHRISTMAS VILLAGE</p>
+          <h1>메이마을<br><span>크리스마스 대작전</span></h1>
+          <p class="sign-sub">12월에만 열리는 비밀 마을 · 선착순 <span class="num">529</span>채</p>
+        </div>
+        <div class="sign-rope l"></div>
+        <div class="sign-rope r"></div>
+        <div class="sign-pine l">🌿</div>
+        <div class="sign-pine r">🌿</div>
       </div>
 
       <div class="intro-btns">
@@ -41,8 +69,10 @@
         <button class="cbtn" id="btnMyHouse" style="display:none">🏡 내 집 가기</button>
         <button class="cbtn ghost" id="btnBrowse">👀 마을 구경하기</button>
       </div>
-      <p class="intro-sub">박지훈 팬 여러분을 위한 팬메이드 마을 · 2026.12</p>
+      <p class="intro-sub">박지훈 팬메이드 마을 · 2026.12 · 529채의 집과 하나의 큰 트리</p>
     </div>
+
+    <button class="iconbtn intro-mute" id="btnSoundI" aria-label="소리">🔊</button>
   </section>
 
   <!-- ================= 마을 ================= -->
@@ -52,6 +82,7 @@
         <img class="map-bg" src="assets/village_bg.webp" alt="">
         <div class="wash"></div>
         <canvas id="plotLayer" width="2000" height="2000"></canvas>
+        <div id="lampLayer"></div>
         <div id="treeWrap">
           <img src="assets/tree_cut.webp" alt="메이마을 큰 트리">
           <div class="treelight"></div>
@@ -62,19 +93,27 @@
     </div>
 
     <div class="hud top">
-      <div class="chip" id="villageChip">🎄 <b id="vTitle">메이마을</b> <span id="vCount">· 0/529</span></div>
+      <div style="display:flex;gap:6px;align-items:center;min-width:0">
+        <div class="chip" id="villageChip">🎄 <b id="vTitle">메이마을</b> <span id="vCount">· 0/529</span></div>
+        <div class="chip coin" id="coinChip">❄️ <b id="coinN">0</b></div>
+      </div>
       <div style="display:flex;gap:8px">
+        <button class="iconbtn faint" id="btnAdmin" aria-label="관리자">🔑</button>
         <button class="iconbtn" id="btnHelpV" aria-label="도움말">?</button>
         <button class="iconbtn" id="btnSoundV" aria-label="소리">🔊</button>
       </div>
     </div>
 
+    <div class="hud left">
+      <button class="dockbtn mini" id="btnAdvent">🎁 <span class="lbl">어드벤트</span></button>
+      <button class="dockbtn mini" id="btnShop">🏪 <span class="lbl">마을 상점</span></button>
+    </div>
+
     <div class="hud right">
       <div class="zoomer">
-        <button class="iconbtn sm" id="zoomIn" aria-label="확대">＋</button>
-        <button class="iconbtn sm" id="zoomOut" aria-label="축소">−</button>
-        <button class="iconbtn sm" id="centerBtn" aria-label="트리로">🎄</button>
-        <button class="iconbtn sm" id="btnAdmin" aria-label="관리자" style="opacity:.22;font-size:13px">🔑</button>
+        <button class="iconbtn zbtn" id="zoomIn" aria-label="확대"><b>＋</b><span>확대</span></button>
+        <button class="iconbtn zbtn" id="zoomOut" aria-label="축소"><b>−</b><span>축소</span></button>
+        <button class="iconbtn zbtn" id="centerBtn" aria-label="트리로"><b>🎄</b><span>트리</span></button>
       </div>
     </div>
 
@@ -92,26 +131,46 @@
     <div class="stage" id="cabinStage">
       <div id="cabinPlane">
         <img class="cabin-bg" src="assets/cabin_bg.webp" alt="">
+
+        <!-- 창문 밖 눈 (둥근 창 안쪽만 마스킹) -->
+        <div class="win-snow" id="winSnow">
+          <div class="win-bar v"></div>
+          <div class="win-bar h"></div>
+        </div>
+
+        <!-- 내가 산 꾸미기 소품 -->
+        <div id="cabinDecor"></div>
+
         <!-- 서랍장 -->
         <div class="drawer-unit" id="drawerUnit">
           <div class="cdrawer" data-d="0"><div class="knob"></div><div class="inside">0</div></div>
           <div class="cdrawer" data-d="1"><div class="knob"></div><div class="inside">52</div></div>
           <div class="cdrawer" data-d="2"><div class="knob"></div><div class="inside">9</div></div>
         </div>
-        <!-- 팝업북 자리 -->
+
+        <!-- 클레이 미니 금고 -->
+        <div class="cabin-safe" id="cabinSafe">
+          <span class="safe-halo"></span>
+          <img src="assets/safe.webp" alt="금고">
+          <span class="safe-shadow"></span>
+          <span class="safe-glint"></span>
+        </div>
+
+        <!-- 3D 동화 팝업북 (책상 위 닫힌 책 · 누르면 펼쳐진다) -->
         <div class="book-spot" id="bookSpot">
-          <div class="book-closed">
-            <div class="book-pages"><img id="bookImg" alt="팝업북 사진"></div>
-            <div class="book-cover" id="bookCover">POP-UP</div>
-          </div>
+          <span class="bk-pages"></span>
+          <span class="bk-cover"><span>POP-UP</span></span>
+          <span class="bk-glint"></span>
           <div class="book-title" id="bookTitle"></div>
         </div>
+
         <!-- 오두막 트리 -->
         <div class="cabin-tree" id="cabinTree">
           <img src="assets/tree_cut.webp" alt="">
           <div class="lights" id="cabinTreeLights"></div>
           <div id="cabinTreeOrns"></div>
         </div>
+
         <!-- 벽시계 바늘 -->
         <div class="clockface" id="clockFace">
           <div class="hand hh" id="clockH"></div>
@@ -125,12 +184,11 @@
         <button class="hs" id="hsDesk" data-tag="📖 책상"></button>
         <button class="hs" id="hsRadio" data-tag="📻 라디오"></button>
         <button class="hs" id="hsTree" data-tag="🎄 트리"></button>
-        <button class="hs" id="hsSafe" data-tag="🔐 금고"></button>
       </div>
     </div>
 
-    <div class="panhint left" id="panL">‹</div>
-    <div class="panhint right" id="panR">›</div>
+    <button class="panbtn left" id="panL" aria-label="왼쪽으로">‹</button>
+    <button class="panbtn right" id="panR" aria-label="오른쪽으로">›</button>
 
     <div class="hud top">
       <button class="chip tap" id="btnBackV">← 마을</button>
@@ -144,11 +202,38 @@
     <div class="hint-line" id="cHint">🧦 벽난로 · 🗄️ 서랍장 · 🕰️ 시계를 눌러보세요</div>
 
     <div class="hud bottom" style="gap:8px">
-      <button class="dockbtn" id="btnHint">💡 힌트</button>
+      <button class="dockbtn" id="btnGuest">📖 방명록</button>
       <button class="dockbtn" id="btnJukebox">🎵 라디오</button>
       <button class="dockbtn primary" id="btnCabinVillage">🏘 마을로</button>
     </div>
   </section>
+</div>
+
+
+<!-- ================= 입체 팝업북 뷰어 ================= -->
+<div id="bookViewer" class="bookviewer" aria-hidden="true">
+  <div class="bv-head">
+    <div class="bv-title" id="bvTitle">팝업북</div>
+    <div class="bv-sub">책을 누르면 벌떡 서고, 접으면 납작해져요</div>
+  </div>
+  <div class="bv-stage">
+    <div class="bv-book" id="bvBook">
+      <div class="b-floor">
+        <div class="b-page"><div class="b-fold"></div></div>
+        <div class="b-cover b-left"></div>
+        <div class="b-cover b-right"><span></span></div>
+      </div>
+      <div class="b-pop" id="bvPop">
+        <div class="b-backwall"></div>
+        <div class="b-item i-ptree"><img src="assets/tree_cut.webp" alt=""></div>
+        <div class="b-item i-deer"><img src="assets/sosimi_cut.webp" alt=""></div>
+        <div class="b-item i-frame"><img id="bvImg" alt="팝업북 사진"><span class="i-frame-hook"></span></div>
+        <div class="b-item i-gift">🎁</div>
+        <div class="b-item i-star">⭐</div>
+      </div>
+    </div>
+  </div>
+  <button class="cbtn gold bv-close" id="bvClose">📕 팝업북 접기</button>
 </div>
 
 <canvas id="snowfield"></canvas>
@@ -167,17 +252,18 @@
   </div>
 </div>
 
-<script src="js/data.js?v=4"></script>
-<script src="js/util.js?v=4"></script>
-<script src="js/store.js?v=4"></script>
-<script src="js/ui.js?v=4"></script>
-<script src="js/share.js?v=4"></script>
-<script src="js/pz.js?v=4"></script>
-<script src="js/intro.js?v=4"></script>
-<script src="js/flow.js?v=4"></script>
-<script src="js/village.js?v=4"></script>
-<script src="js/cabin.js?v=4"></script>
-<script src="js/admin.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/util.js?v=5"></script>
+<script src="js/store.js?v=5"></script>
+<script src="js/music.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+<script src="js/share.js?v=5"></script>
+<script src="js/pz.js?v=5"></script>
+<script src="js/intro.js?v=5"></script>
+<script src="js/flow.js?v=5"></script>
+<script src="js/village.js?v=5"></script>
+<script src="js/cabin.js?v=5"></script>
+<script src="js/admin.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
