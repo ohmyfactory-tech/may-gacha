@@ -1,4 +1,4 @@
-/* 메이마을 v2 — 모든 모달 플로우 (입주·장식·카드·금고·시계·팝업북 등) */
+/* 메이마을 v3 — 모든 모달 플로우 (입주·장식·카드·액자·지훈TV·시계·팝업북 등) */
 (function (w, d) {
   'use strict';
   var MV = w.MV = w.MV || {};
@@ -101,7 +101,7 @@
         '<p class="sub" style="margin:0 0 4px">이제 할 수 있는 것들 🎄</p>' +
         '<ul style="font-size:12.5px;line-height:1.85;color:#5a4636;padding-left:18px;margin:0 0 10px">' +
         '<li>큰 트리에 <b>내 사진 장식</b> 달기 (1회)</li>' +
-        '<li>오두막 <b>서랍장 → 금고</b> 열기 (비밀번호의 힌트는 서랍 속에)</li>' +
+        '<li>오두막 벽 <b>액자</b>에 내 사진 걸기 · <b>TV</b>로 지훈 노래 듣기</li>' +
         '<li><b>5시 29분</b>에 창밖을 보면…?</li>' +
         '<li>‘📸 추억 카드’로 사진첩 저장 & 스레드 공유</li></ul>' +
         '<button class="cbtn gold" id="goHome" style="width:100%">🏡 내 집 보러 가기</button>',
@@ -248,6 +248,21 @@
 
   /* ============ 집 카드 ============ */
   function openHouse(no) {
+    if (no === 'J') {
+      MV.ui.modal({
+        title: '★ 지훈이의 집',
+        sub: '마을 광장 트리 옆, 단 한 채뿐인 특별관',
+        body:
+          '<div style="display:flex;justify-content:center;padding:0 0 8px">' +
+          '<div style="width:172px;height:190px">' + (MV.village.jihoonSVG ? MV.village.jihoonSVG() : '') + '</div></div>' +
+          '<p class="sub" style="margin:0 0 10px">지훈이 사진이 걸린 <b>벽 액자</b>, <b>방명록</b>, 오르곤과 <b>지훈 TV</b>가 있는 집이에요.<br>529채 입주민 집과는 별개인 특별관이라 누구나 놀러올 수 있어요.</p>' +
+          '<button class="cbtn gold" id="goJ" style="width:100%">🏡 지훈이의 집에 놀러가기</button>',
+        onOpen: function () {
+          U.$('#goJ').onclick = function () { MV.ui.close(); MV.app.openCabin('J'); };
+        }
+      });
+      return;
+    }
     var h = S.house(no);
     if (!h) {
       MV.ui.modal({
@@ -389,68 +404,164 @@
     } });
   }
 
-  /* ============ 금고 ============ */
-  function openSafe() {
-    if (!S.me()) { U.toast('내 오두막에서만 열 수 있어요'); return; }
-    if (!MV.cabin.isMine()) { U.toast('남의 오두막 금고는 열 수 없어요 🙈'); return; }
-    var code = '';
+  /* ============ 지훈 TV (유튜브) ============ */
+  var tvPlaying = false;
+
+  function openTv() {
+    var PL = MV.data.TV_PLAYLIST;
+    var rows = PL.list.map(function (v, i) {
+      return '<button class="tv-item" data-yt="' + v.yt + '" data-i="' + i + '">' +
+        '<span class="ti-em">' + v.em + '</span>' +
+        '<span class="ti-meta"><b>' + U.esc(v.t) + '</b><span>' + U.esc(v.sub) + '</span></span>' +
+        '<span class="ti-play">▶</span></button>';
+    }).join('');
+
     var body =
-      '<div class="safe-display" id="safeDisp">____</div>' +
-      '<div class="pad" id="pad">' +
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="key" data-k="' + n + '">' + n + '</button>'; }).join('') +
-      '<button class="key del" data-k="del">⌫</button>' +
-      '<button class="key" data-k="0">0</button>' +
-      '<button class="key ok" data-k="ok">✓</button>' +
-      '</div>' +
-      '<p class="note">4자리 비밀번호 · 힌트는 서랍장 안에 있어요 🗄️</p>';
-    MV.ui.modal({ title: '🔐 비밀 금고', sub: '서랍장에서 찾은 숫자 4개를 입력해 보세요.', body: body, onOpen: function () {
-      var disp = U.$('#safeDisp');
-      function paint() {
-        disp.textContent = (code + '____').slice(0, 4);
+      '<div class="tv-modal">' +
+        '<div class="tv-set">' +
+          '<div class="tv-wood">' +
+            '<div class="tv-screen" id="tvScreen">' +
+              '<div class="tv-standby" id="tvStandby"><span>📺</span><p>곡을 고르면 TV가 켜져요</p></div>' +
+              '<div class="tv-slot" id="tvSlot"></div>' +
+              '<div class="tv-scan"></div>' +
+              '<div class="tv-glare"></div>' +
+            '</div>' +
+            '<div class="tv-side">' +
+              '<span class="tv-knob"></span><span class="tv-knob sm"></span>' +
+              '<span class="tv-grill"><i></i><i></i><i></i></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tv-feet"></div>' +
+        '</div>' +
+        '<div class="tv-now" id="tvNow">📻 지금은 오르골이 흐르고 있어요 — 곡을 고르면 잠시 멈춰요</div>' +
+        '<div class="tv-list" id="tvList">' + rows + '</div>' +
+        '<p class="note">박지훈 공식 YouTube 영상이 TV 화면 안에서 재생돼요.<br>TV를 닫으면 오르골이 다시 이어집니다.</p>' +
+      '</div>';
+
+    MV.ui.modal({
+      title: '📺 지훈 TV', sub: '오두막 TV로 박지훈 노래를 골라 들어요', body: body, wide: true,
+      onOpen: function () {
+        var list = U.$('#tvList');
+        list.onclick = function (e) {
+          var btn = e.target.closest('.tv-item');
+          if (!btn) return;
+          var item = PL.list[parseInt(btn.dataset.i, 10)];
+          if (!item) return;
+          playTv(item);
+          Array.prototype.forEach.call(list.children, function (c) { c.classList.remove('on'); });
+          btn.classList.add('on');
+        };
+      },
+      onClose: function () {
+        if (!tvPlaying) return;
+        tvPlaying = false;
+        U.$('#tvNow') && null;
+        if (MV.music && U.getSound()) MV.music.resume();
       }
-      U.$('#pad').onclick = function (e) {
-        var b = e.target.closest('.key'); if (!b) return;
-        var k = b.dataset.k;
-        if (k === 'del') { code = code.slice(0, -1); U.sfx.tap(); paint(); return; }
-        if (k === 'ok') return check();
-        if (code.length >= 4) return;
-        code += k; U.sfx.tap(); paint();
-        if (code.length === 4) setTimeout(check, 220);
-      };
-      function check() {
-        if (code === '0529') {
-          U.sfx.good();
-          S.flag('safe', true);
-          MV.ui.close();
-          setTimeout(secretLetter, 260);
-        } else {
-          U.sfx.error();
-          disp.classList.add('shake');
-          setTimeout(function () { disp.classList.remove('shake'); }, 400);
-          code = ''; paint();
-          U.toast('딸깍… 번호가 맞지 않아요');
-        }
-      }
-    } });
+    });
   }
 
-  function secretLetter() {
+  function playTv(item) {
+    var slot = U.$('#tvSlot'), st = U.$('#tvStandby');
+    if (!slot) return;
+    slot.innerHTML = '<iframe class="tv-iframe" src="https://www.youtube.com/embed/' + item.yt +
+      '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="' + U.esc(item.t) +
+      '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen frameborder="0"></iframe>';
+    if (st) st.style.display = 'none';
+    if (MV.music) MV.music.pause();
+    tvPlaying = true;
+    var now = U.$('#tvNow');
+    if (now) now.innerHTML = '▶ <b>' + U.esc(item.t) + '</b> 재생 중 · 오르골은 잠시 멈췄어요';
+    U.sfx.good();
+  }
+
+  /* ============ 벽 액자 ============ */
+  function openFrame() {
+    var special = MV.cabin.isSpecial();
+    var host = MV.cabin.host;
+    var me = S.me();
+    var src = MV.cabin.frameFor(host);
+
+    if (special) {
+      MV.ui.modal({
+        title: '🖼️ 지훈이의 집 액자',
+        sub: '이 집 주인이 걸어둔 사진',
+        body: (src ? '<div class="frame-view"><img src="' + src + '" alt="지훈이 사진"></div>' : '<div class="frame-view empty"><span>🖼️</span></div>') +
+          '<p class="note">지훈이의 집 액자는 언제나 지훈이 사진이 걸려 있어요.<br>내 오두막 액자에는 내 사진을 걸 수 있어요.</p>'
+      });
+      return;
+    }
+    if (!me || !MV.cabin.isMine()) {
+      MV.ui.modal({
+        title: '🖼️ 벽 액자',
+        sub: '이웃집 액자',
+        body: src
+          ? '<div class="frame-view"><img src="' + src + '" alt="액자 사진"></div>' +
+            '<p class="note">이 집 주인이 걸어둔 사진이에요. 내 오두막에서도 나만의 사진을 걸 수 있어요.</p>'
+          : '<div class="frame-view empty"><span>🖼️</span><p>아직 사진이 걸리지 않은 빈 액자예요</p></div>' +
+            '<p class="note">내 오두막 벽 액자를 누르면 좋아하는 사진을 걸 수 있어요.</p>'
+      });
+      return;
+    }
+
+    var picked = null;
+    var body =
+      '<div class="frame-view' + (src ? '' : ' empty') + '" id="frView">' +
+        (src ? '<img src="' + src + '" alt="액자 사진">' : '<span>🖼️</span><p>아직 빈 액자예요</p>') +
+      '</div>' +
+      '<input type="file" id="frFile" accept="image/*" style="display:none">' +
+      '<button class="cbtn" id="frPick" style="width:100%">📷 사진 고르기</button>' +
+      '<button class="cbtn gold" id="frGo" style="width:100%;margin-top:8px" disabled>🖼️ 벽에 걸기</button>' +
+      (src ? '<button class="cbtn light" id="frClear" style="width:100%;margin-top:8px">액자 비우기</button>' : '') +
+      '<p class="note">사진은 4:5 로 자동 압축(WebP)돼요. 이웃이 놀러오면 걸린 사진을 볼 수 있어요.</p>';
+
     MV.ui.modal({
-      title: '💌 금고 속 편지',
-      sub: '메이마을 금고 No.0529',
-      body:
-        '<div style="background:#fffaf0;border-radius:18px;padding:20px 18px;border:2px solid #f0dfc2;line-height:1.85;font-size:13.5px;color:#4a3a2e">' +
-        '<p style="margin:0 0 10px">메이야,</p>' +
-        '<p style="margin:0 0 10px">이 마을에 네가 남긴 것들은<br>사진 한 장, 짧은 한 마디, 그리고 오늘의 웃음이야.</p>' +
-        '<p style="margin:0 0 10px">올해도 수고 많았어.<br>누군가를 좋아하는 마음을 이렇게 예쁘게 꾸며두는 사람이 있다는 걸, 난 알고 있어.</p>' +
-        '<p style="margin:0;text-align:right">— 산타 지훈 🎅</p>' +
-        '</div>' +
-        '<p class="note">금고는 한 번만 열 수 있어요. 편지는 마음속에 보관해 주세요.</p>' +
-        '<div class="mrow"><button class="cbtn gold" id="letterShare" style="width:100%">🧵 스레드에 올리기</button></div>',
+      title: '🖼️ 벽 액자', sub: '오두막 벽에 좋아하는 사진을 걸어보세요', body: body,
       onOpen: function () {
-        U.$('#letterShare').onclick = function () {
-          var t = '🎄 메이마을 크리스마스 대작전\n금고 0529를 열었더니 산타 지훈의 편지가 있었다 💌\n12월에만 열리는 비밀 마을 (선착순 529채)';
-          w.open('https://www.threads.net/intent/post?text=' + encodeURIComponent(t), '_blank');
+        var fi = U.$('#frFile'), go = U.$('#frGo'), view = U.$('#frView');
+        U.$('#frPick').onclick = function () { fi.click(); };
+        fi.onchange = function () {
+          var f = fi.files && fi.files[0];
+          if (!f) return;
+          U.toast('사진을 다듬는 중…', 1200);
+          U.compressImage(f, { w: 480, h: 600, q: 0.78, type: 'image/webp' }).then(function (r) {
+            if (U.dataURLSize(r.dataURL) > 140000) {
+              return U.compressImage(f, { w: 420, h: 525, q: 0.6, type: 'image/webp' });
+            }
+            return r;
+          }).then(function (r) {
+            picked = r.dataURL;
+            view.className = 'frame-view';
+            view.innerHTML = '<img src="' + picked + '" alt="액자 사진">';
+            go.disabled = false;
+            U.sfx.pop();
+            U.toast('약 ' + Math.round(U.dataURLSize(picked) / 1024) + 'KB · ' + (r.mime || 'image/webp'));
+          }).catch(function (err) { U.toast(err.message || '사진을 불러오지 못했어요'); });
+        };
+        go.onclick = function () {
+          if (!picked) { U.toast('사진을 먼저 골라 주세요'); return; }
+          var meNow = S.me();
+          if (!meNow) return;
+          meNow.frameImg = picked;
+          var hh = S.state.houses[String(meNow.no)];
+          if (hh) hh.frame = picked;
+          S.save();
+          MV.cabin.renderFrame();
+          U.sfx.good();
+          MV.ui.close();
+          U.toast('🖼️ 액자에 사진을 걸었어요!', 2400);
+        };
+        var clr = U.$('#frClear');
+        if (clr) clr.onclick = function () {
+          var meNow = S.me();
+          if (meNow) delete meNow.frameImg;
+          var hh = meNow ? S.state.houses[String(meNow.no)] : null;
+          if (hh) delete hh.frame;
+          S.save();
+          MV.cabin.renderFrame();
+          MV.ui.close();
+          U.sfx.pop();
+          U.toast('액자를 비웠어요');
         };
       }
     });
@@ -647,7 +758,8 @@
       '<li>🧤 <b>끌어서 이동</b>, 두 손가락 <b>핀치</b> 또는 ＋/− 로 확대</li>' +
       '<li>🏠 <b>집</b>을 누르면 그 집 오두막에 놀러가요</li>' +
       '<li>🪧 <b>빈 터</b>는 눈발 위의 작은 팻말로 보여요 — 아직 임자가 없어요</li>' +
-      '<li>🎄 트리의 <b>유리구슬</b>을 누르면 카드가 열려요</li>' +
+      '<li>🎄 트리를 누르거나 <b>트리 360°</b> → 구슬을 돌려 보며 구경해요</li>' +
+      '<li>★ <b>지훈이의 집</b> — 광장 트리 옆 단 한 채뿐인 특별관</li>' +
       '<li>🌟 <b>장식 달기</b>: 내 사진 1장 + 한 마디 (1회)</li>' +
       '<li>🕔 <b>17시 29분</b>이 되면 하늘에 소심이 썰매가 지나가요 — 잡으면 황금 장식!</li>' +
       '<li>⛄ 마을 남쪽 <b>눈더미</b>를 눌러 눈사람을 만들어 보세요</li>' +
@@ -655,8 +767,8 @@
     var cabinBody =
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
       '<li>🧦 벽난로 위 <b>양말</b> → 12월 운세 편지 (1회)</li>' +
-      '<li>🗄️ <b>서랍장</b> 3개를 열면 금고 번호의 힌트가 보여요</li>' +
-      '<li>🔐 왼쪽 바닥의 <b>민트색 금고</b> — 4자리를 풀면 편지가 나와요</li>' +
+      '<li>🖼️ <b>벽 액자</b> → 내 사진 걸기 (이웃에게도 보여요)</li>' +
+      '<li>📺 <b>지훈 TV</b> → 박지훈 노래를 골라 TV 화면으로 (오르곤은 잠시 멈춤)</li>' +
       '<li>🕰️ <b>벽시계</b>를 5시 29분으로 맞춰보세요 (이스터에그!)</li>' +
       '<li>📖 책상을 누르면 <b>입체 팝업북</b>을 만들 수 있어요 (1회) · 누르면 벌떡 펴져요</li>' +
       '<li>📻 라디오 → <b>오르골</b> 곡 고르기, 🎄 트리 → 꾸미기</li>' +
@@ -820,8 +932,9 @@
   MV.flow = {
     openApply: openApply, openOrnamentForm: openOrnamentForm, openCard: openCard,
     openHouse: openHouse, openFind: openFind, openGolden: openGolden, openSnowman: openSnowman,
-    openSafe: openSafe, openClock: openClock, openTree: openTree, openBookShop: openBookShop,
-    openJukebox: openJukebox, openHelp: openHelp, secretLetter: secretLetter, welcome: welcome,
+    openClock: openClock, openTree: openTree, openBookShop: openBookShop,
+    openTv: openTv, openFrame: openFrame,
+    openJukebox: openJukebox, openHelp: openHelp, welcome: welcome,
     openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent
   };
 })(window, document);

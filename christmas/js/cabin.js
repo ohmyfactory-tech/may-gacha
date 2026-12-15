@@ -1,4 +1,5 @@
-/* 메이마을 v2.1 — 오두막 (이스케이프 룸 + 3D 팝업북 + 오르골 라디오 + 창문 눈) */
+/* 메이마을 v3 — 오두막 (3D 팝업북 + 오르골 라디오 + 창문 눈 + 벽 액자 + 지훈 TV)
+   v3 변경: 3단 서랍장·미니 금고 오버레이 제거 → 벽 액자(사진 걸기)와 레트로 TV 추가 */
 (function (w, d) {
   'use strict';
   var MV = w.MV = w.MV || {};
@@ -15,6 +16,7 @@
     var me = S.me();
     return !!(me && hostNo === me.no);
   }
+  function isSpecial() { return hostNo === 'J'; }
 
   function setup() {
     var plane = U.$('#cabinPlane');
@@ -33,29 +35,30 @@
 
     // 핫스팟 위치 (배경 대비 %)
     pos('#hsFire', 2.5, 27, 20, 34);
-    pos('#hsDrawer', 27.5, 38, 19, 30);
     pos('#hsClock', 31.5, 14.5, 14, 19);
     pos('#hsDesk', 48, 36, 25, 28);
     pos('#hsRadio', 73, 40, 14, 19);
     pos('#hsTree', 78, 60, 21, 38);
 
-    // 서랍장 (배경 서랍장 앞면에 맞춤)
-    var du = U.$('#drawerUnit');
-    du.style.left = '27.9%'; du.style.top = '36.6%';
-    du.style.width = '14.6%'; du.style.height = '30.2%';
-    Array.prototype.forEach.call(du.querySelectorAll('.cdrawer'), function (dr, i) {
-      dr.style.top = (i * 33.5) + '%';
-      dr.style.height = '31%';
-      dr.addEventListener('click', function (e) { e.stopPropagation(); toggleDrawer(i); });
+    // 벽 액자 — 시계 옆 · 책상 위 벽면
+    var FR = MV.data.FRAME;
+    var wf = U.$('#wallFrame');
+    wf.style.left = FR.left + '%';
+    wf.style.top = FR.top + '%';
+    wf.style.width = FR.w + '%';
+    wf.style.height = FR.h + '%';
+    wf.addEventListener('click', function (e) {
+      e.stopPropagation(); U.sfx.tap(); onFrameTap();
     });
 
-    // 금고 — 클레이 미니 금고를 바닥에 또렷하게
-    var sf = U.$('#cabinSafe');
-    var SC = MV.data.SAFE;
-    sf.style.left = SC.left + '%';
-    sf.style.top = SC.top + '%';
-    sf.style.width = SC.w + '%';
-    sf.addEventListener('click', function (e) { e.stopPropagation(); U.sfx.tap(); MV.flow.openSafe(); });
+    // 레트로 TV — 책상 앞 바닥
+    var tv = U.$('#retroTv');
+    tv.style.left = '58.4%';
+    tv.style.top = '68.6%';
+    tv.style.width = '12.6%';
+    tv.addEventListener('click', function (e) {
+      e.stopPropagation(); U.sfx.open(); MV.flow.openTv();
+    });
 
     // 팝업북 (책상 위 닫힌 책)
     var bs = U.$('#bookSpot');
@@ -95,7 +98,6 @@
     U.$('#btnHelpC').onclick = function () { U.sfx.tap(); MV.flow.openHelp('cabin'); };
 
     U.$('#hsFire').onclick = function () { U.sfx.tap(); onStocking(); };
-    U.$('#hsDrawer').onclick = function () { U.sfx.tap(); openDrawerHint(); };
     U.$('#hsClock').onclick = function () { U.sfx.tap(); MV.flow.openClock(); };
     U.$('#hsDesk').onclick = function () { U.sfx.tap(); onBookTap(); };
     U.$('#hsRadio').onclick = function () { U.sfx.open(); MV.flow.openJukebox(); };
@@ -171,30 +173,6 @@
     el.insertAdjacentHTML('beforeend', html);
   }
 
-  /* ---------- 서랍 ---------- */
-  function toggleDrawer(i) {
-    var me = S.me();
-    if (!isMine()) { U.toast('남의 오두막 서랍은 함부로 열 수 없어요 🙈'); U.sfx.error(); return; }
-    var dr = U.$('#drawerUnit').querySelectorAll('.cdrawer')[i];
-    var open = dr.classList.toggle('open');
-    U.sfx.pop();
-    var f = (me.flags.drawers = me.flags.drawers || [false, false, false]);
-    f[i] = open;
-    S.save();
-    if (f[0] && f[1] && f[2]) {
-      U.toast('서랍 세 개가 모두 열렸어요! 금고 번호는 0 · 5 · 2 · 9 💡', 3200);
-      var sf = U.$('#cabinSafe');
-      if (sf) { sf.classList.add('ping'); setTimeout(function () { sf.classList.remove('ping'); }, 4000); }
-    }
-  }
-  function openDrawerHint() {
-    var me = S.me();
-    var f = (me && me.flags.drawers) || [];
-    if (!isMine()) { U.toast('남의 오두막 서랍은 함부로 열 수 없어요 🙈'); return; }
-    if (f[0] && f[1] && f[2]) U.toast('금고 번호 0529 — 왼쪽 금고를 눌러보세요 🔐');
-    else U.toast('서랍을 하나씩 눌러 열어보세요 🗄️');
-  }
-
   /* ---------- 양말 ---------- */
   function onStocking() {
     if (!isMine()) { U.toast('이 양말은 주인만 열어볼 수 있어요 🧦'); U.sfx.error(); return; }
@@ -215,6 +193,56 @@
         '<div style="font-size:13.5px;line-height:1.75;color:#5a4636;white-space:pre-wrap">' + U.esc(f.d) + '</div>' +
         '</div>' +
         '<p class="note">양말은 한 번만 열 수 있어요.</p>'
+    });
+  }
+
+  /* ---------- 벽 액자 ---------- */
+  function frameFor(no) {
+    if (no === 'J') return MV.data.JIHOON.frame;
+    var h = S.house(no);
+    var me = S.me();
+    if (me && me.no === no) return me.frameImg || (h && h.frame) || null;
+    return (h && h.frame) || null;
+  }
+
+  function renderFrame() {
+    var img = U.$('#wfImg'), empty = U.$('#wfEmpty'), plate = U.$('#wfPlate');
+    if (!img) return;
+    var src = frameFor(hostNo);
+    var wf = U.$('#wallFrame');
+    if (src) {
+      img.src = src;
+      img.hidden = false;
+      img.style.display = 'block';
+      empty.style.display = 'none';
+      wf.classList.add('has');
+    } else {
+      img.removeAttribute('src');
+      img.hidden = true;
+      img.style.display = 'none';
+      empty.style.display = 'grid';
+      wf.classList.remove('has');
+    }
+    var label = isSpecial() ? '지훈이' : (isMine() ? '내 사진' : (S.house(hostNo) ? S.house(hostNo).nick : ''));
+    if (plate) plate.textContent = src ? (label + '의 액자') : '액자';
+  }
+
+  function onFrameTap() {
+    if (isMine() || isSpecial()) {
+      U.sfx.open();
+      MV.flow.openFrame();
+      return;
+    }
+    var h = S.house(hostNo);
+    var src = frameFor(hostNo);
+    MV.ui.modal({
+      title: '🖼️ 벽 액자',
+      sub: h ? (U.esc(h.nick) + ' 님의 오두막') : '이웃집 오두막',
+      body: src
+        ? '<div class="frame-view">' + '<img src="' + src + '" alt="액자 사진">' + '</div>' +
+          '<p class="note">이 집 주인이 걸어둔 사진이에요. 내 오두막에서도 나만의 사진을 걸 수 있어요.</p>'
+        : '<div class="frame-view empty"><span>🖼️</span><p>아직 사진이 걸리지 않은 빈 액자예요</p></div>' +
+          '<p class="note">내 오두막 벽 액자를 누르면 좋아하는 사진을 걸 수 있어요.</p>'
     });
   }
 
@@ -257,23 +285,30 @@
   }
 
   function openBook(cheer) {
-    var v = U.$('#bookViewer');
-    if (!v) return;
     var me = S.me();
     var book = isMine() ? (me && me.book) : hostBook();
     if (!book) return;
-    U.$('#bvImg').src = book.img;
-    U.$('#bvTitle').textContent = '『' + book.title + '』';
-    v.classList.add('on');
-    v.setAttribute('aria-hidden', 'false');
     U.sfx.open();
     if (cheer) {
       U.sfx.sparkle();
       setTimeout(function () { U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8); }, 520);
     }
+    // 진짜 종이 3D 팝업북 (MV.popupBook)
+    if (MV.popupBook) {
+      MV.popupBook.open({ title: book.title, img: book.img });
+      return;
+    }
+    // 폴백: 기존 뷰어
+    var v = U.$('#bookViewer');
+    if (!v) return;
+    U.$('#bvImg').src = book.img;
+    U.$('#bvTitle').textContent = '『' + book.title + '』';
+    v.classList.add('on');
+    v.setAttribute('aria-hidden', 'false');
   }
 
   function closeBook() {
+    if (MV.popupBook && MV.popupBook.isOpen && MV.popupBook.isOpen()) { MV.popupBook.close(); return; }
     var v = U.$('#bookViewer');
     if (!v || !v.classList.contains('on')) return;
     v.classList.remove('on');
@@ -345,14 +380,23 @@
   function setHost(no) {
     hostNo = no;
     var h = S.house(no);
-    U.$('#cabinName').innerHTML = isMine() ? '🏡 내 오두막' :
-      (h ? '🏡 <b>' + U.esc(h.nick) + '</b>님의 오두막' : '🏡 오두막');
-    U.$('#cabinName').onclick = function () { if (hostNo) MV.flow.openHouse(hostNo); };
+    var nm = U.$('#cabinName');
+    if (isSpecial()) {
+      nm.innerHTML = '★ 지훈이의 집';
+    } else if (isMine()) {
+      nm.innerHTML = '🏡 내 오두막';
+    } else {
+      nm.innerHTML = h ? '🏡 <b>' + U.esc(h.nick) + '</b>님의 오두막' : '🏡 오두막';
+    }
+    nm.onclick = function () { if (hostNo) MV.flow.openHouse(hostNo); };
+    U.$('#cabin').classList.toggle('special', isSpecial());
+
     if (!inited) setup();
     else applyCover(false);
     renderBook();
     renderTree();
     renderDecor();
+    renderFrame();
     var cs = clockState();
     setClockHands(cs.h, cs.m);
 
@@ -365,12 +409,6 @@
     var bgm = (h && h.bgm) || 'carol';
     MV.music.play(bgm);
 
-    // 서랍 상태 복원
-    var me = S.me();
-    var f = (isMine() && me && me.flags.drawers) || [];
-    Array.prototype.forEach.call(U.$('#drawerUnit').querySelectorAll('.cdrawer'), function (dr, i) {
-      dr.classList.toggle('open', !!f[i]);
-    });
     var hint = U.$('#cHint');
     hint.classList.remove('hide');
     setTimeout(function () { hint.classList.add('hide'); }, 7000);
@@ -379,8 +417,9 @@
   MV.cabin = {
     setHost: setHost, setClock: setClock, setClockHands: setClockHands,
     clockState: clockState, renderBook: renderBook, renderTree: renderTree,
-    isMine: isMine, applyCover: applyCover, openBook: openBook, closeBook: closeBook,
-    renderDecor: renderDecor,
+    isMine: isMine, isSpecial: isSpecial, applyCover: applyCover,
+    openBook: openBook, closeBook: closeBook,
+    renderDecor: renderDecor, renderFrame: renderFrame, frameFor: frameFor,
     get host() { return hostNo; }
   };
 })(window, document);

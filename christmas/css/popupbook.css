@@ -1,0 +1,463 @@
+/* =====================================================
+   MV POPUP BOOK — CSS 3D PAPER ENGINE
+   Mobile first / iPhone 390 x 844
+   · 책 좌우 페이지 회전 + 종이 레이어(뒤·중간·앞) 독립 제어
+   · 각도는 iPhone Safari 호환을 위해 JS(MV.popupBook)가
+     CSS 변수(--left-page-angle/--right-page-angle/--popup-angle)로 계산한다
+   ===================================================== */
+#mv-popupbook {
+  --paper: #fff6e6;
+  --paper-dark: #ead9bd;
+  --burgundy: #5d2233;
+  --gold: #e6bd72;
+  --open: 100;
+  --depth: 0px;
+  --left-page-angle: -65deg;
+  --right-page-angle: 65deg;
+  --popup-angle: -90deg;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgba(30, 16, 20, .91);
+  font-family: Georgia, "Noto Serif KR", serif;
+  color: var(--paper);
+  overflow: hidden;
+}
+#mv-popupbook.is-visible {
+  display: flex;
+}
+#mv-popupbook *,
+#mv-popupbook *::before,
+#mv-popupbook *::after {
+  box-sizing: border-box;
+}
+#mv-popupbook .pb-shell {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px;
+}
+#mv-popupbook .pb-heading {
+  text-align: center;
+  width: 100%;
+}
+#mv-popupbook .pb-heading small {
+  display: block;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-bottom: 7px;
+}
+#mv-popupbook .pb-title {
+  font-size: 23px;
+  font-weight: normal;
+  margin: 0;
+  color: #fff3df;
+}
+/* 3D WORLD */
+#mv-popupbook .pb-viewport {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  perspective: 1050px;
+  perspective-origin: 50% 48%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+#mv-popupbook .pb-book {
+  position: relative;
+  width: 340px;
+  height: 285px;
+  transform-style: preserve-3d;
+  /* 책을 탁자 위에 놓인 것처럼 뒤로 눕힌다 → 페이지는 펼쳐지고
+     종이 레이어는 rotateX(-90deg)에서 페이지에 수직으로 '벌떡' 선다 */
+  transform: translateY(14px) rotateX(58deg);
+}
+/* Hardcover base */
+#mv-popupbook .pb-cover {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--gold);
+  border-radius: 5px;
+  background: var(--burgundy);
+  box-shadow:
+    0 18px 30px rgba(0,0,0,.4),
+    inset 0 0 0 5px rgba(230,189,114,.18);
+  transform: translateZ(-13px);
+  transform-style: preserve-3d;
+}
+#mv-popupbook .pb-cover::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--gold);
+  opacity: .7;
+}
+/* Spine */
+#mv-popupbook .pb-spine {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 18px;
+  height: 291px;
+  transform: translateX(-50%) translateZ(5px);
+  background: linear-gradient(
+    90deg,
+    #431523,
+    #8a4050 45%,
+    #431523
+  );
+  border-left: 1px solid var(--gold);
+  border-right: 1px solid var(--gold);
+  z-index: 20;
+}
+/* 펼친 종이 바닥 */
+#mv-popupbook .pb-page-base {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(120,80,40,.05) 4px),
+    linear-gradient(160deg, #fffaf0, #f4e6cc);
+  border: 1px solid #d8bd95;
+  box-shadow: inset 0 0 18px rgba(120,85,45,.14);
+  transform: translateZ(-6px);
+}
+/* Pages */
+#mv-popupbook .pb-pages {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+#mv-popupbook .pb-page {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 3px,
+      rgba(120,80,40,.045) 4px
+    ),
+    var(--paper);
+  border: 1px solid #d7bd95;
+  box-shadow:
+    inset 0 0 12px rgba(100,65,30,.08),
+    0 3px 5px rgba(0,0,0,.12);
+  transform-style: preserve-3d;
+  transition: transform 1.3s cubic-bezier(.2,.75,.25,1);
+  overflow: hidden;
+}
+#mv-popupbook .pb-page::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(185,145,85,.3);
+  pointer-events: none;
+}
+#mv-popupbook .pb-page-left {
+  left: 0;
+  transform-origin: right center;
+  transform: rotateY(var(--left-page-angle, 65deg));
+  border-radius: 5px 0 0 5px;
+}
+#mv-popupbook .pb-page-right {
+  right: 0;
+  transform-origin: left center;
+  transform: rotateY(var(--right-page-angle, -65deg));
+  border-radius: 0 5px 5px 0;
+}
+/* Paper thickness */
+#mv-popupbook .pb-page-left::before,
+#mv-popupbook .pb-page-right::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    #e7d5b6 0 2px,
+    #fff6e6 2px 4px
+  );
+  transform: translateZ(-4px);
+}
+/* POPUP PAPER ENGINE */
+#mv-popupbook .pb-popup-engine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  z-index: 15;
+}
+/* Each popup is a separate paper construction */
+#mv-popupbook .pb-layer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  transition: transform 1.1s cubic-bezier(.2,.8,.2,1);
+}
+/* 0 = folded flat, -90deg = standing up */
+#mv-popupbook .pb-layer-back {
+  transform: translateY(-34px) translateZ(-26px) rotateX(var(--popup-angle, -90deg));
+  transition-delay: .08s;
+}
+#mv-popupbook .pb-layer-middle {
+  transform: translateY(6px) translateZ(0px) rotateX(var(--popup-angle, -90deg));
+  transition-delay: .16s;
+}
+#mv-popupbook .pb-layer-front {
+  transform: translateY(46px) translateZ(24px) rotateX(var(--popup-angle, -90deg));
+  transition-delay: .24s;
+}
+/* All popups originate at the spine fold */
+#mv-popupbook .pb-paper-art {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-style: preserve-3d;
+  transform-origin: center bottom;
+}
+/* BACKGROUND: FOREST */
+#mv-popupbook .pb-forest {
+  position: absolute;
+  width: 280px;
+  height: 170px;
+  left: -140px;
+  bottom: 0;
+  transform: translateY(0);
+  transform-style: preserve-3d;
+}
+#mv-popupbook .pb-tree {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-left: 30px solid transparent;
+  border-right: 30px solid transparent;
+  border-bottom: 112px solid #49634d;
+  filter: drop-shadow(2px 3px 2px rgba(0,0,0,.15));
+}
+#mv-popupbook .pb-tree::after {
+  content: "";
+  position: absolute;
+  top: 48px;
+  left: -22px;
+  border-left: 22px solid transparent;
+  border-right: 22px solid transparent;
+  border-bottom: 76px solid #344e3b;
+}
+#mv-popupbook .pb-tree.t1 { left: 18px; transform: scale(.8); }
+#mv-popupbook .pb-tree.t2 { left: 95px; transform: scale(1.2); border-bottom-color: #526b50; }
+#mv-popupbook .pb-tree.t3 { left: 185px; transform: scale(.9); }
+#mv-popupbook .pb-tree.t4 { left: 235px; transform: scale(.65); border-bottom-color: #71836a; }
+#mv-popupbook .pb-star {
+  position: absolute;
+  color: #d8ad5d;
+  font-size: 25px;
+  text-shadow: 0 0 8px rgba(255,220,150,.3);
+}
+#mv-popupbook .pb-star.s1 { left: 48px; top: 8px; }
+#mv-popupbook .pb-star.s2 { left: 153px; top: -14px; }
+#mv-popupbook .pb-star.s3 { left: 225px; top: 33px; }
+#mv-popupbook .pb-moon {
+  position: absolute;
+  right: 28px;
+  top: 5px;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  box-shadow: -9px 4px 0 0 #e6bd72;
+  transform: rotate(-25deg);
+}
+/* MIDDLE: ARCH PHOTO FRAME */
+#mv-popupbook .pb-arch {
+  position: absolute;
+  left: -65px;
+  bottom: 0;
+  width: 130px;
+  height: 195px;
+  border: 7px solid #d7b77c;
+  border-bottom: 0;
+  border-radius: 75px 75px 0 0;
+  background: #e9d5b2;
+  padding: 7px 7px 0;
+  box-shadow:
+    0 0 0 3px #fff1d5,
+    0 8px 15px rgba(0,0,0,.22);
+  transform-style: preserve-3d;
+}
+#mv-popupbook .pb-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 60px 60px 0 0;
+  background: #d8c4a7;
+}
+#mv-popupbook .pb-photo-empty {
+  background:
+    radial-gradient(circle at 50% 30%, #fff1d5 0 20%, transparent 21%),
+    linear-gradient(145deg,#c4a27a,#805c50);
+}
+/* Photo stand support wings */
+#mv-popupbook .pb-support {
+  display: none;
+  position: absolute;
+  left: -45px;
+  bottom: -2px;
+  width: 90px;
+  height: 112px;
+  background: linear-gradient(90deg,#d5b98d,#f5e5c7);
+  clip-path: polygon(50% 0,100% 100%,0 100%);
+  transform: translateZ(-22px);
+  transform-origin: top center;
+  border: 1px solid #b89b6c;
+}
+#mv-popupbook .pb-support-back {
+  transform: translateZ(-30px) rotateY(180deg);
+}
+/* FRONT: GIFT BOX + SNOW HILLS */
+#mv-popupbook .pb-front-art {
+  position: absolute;
+  left: -140px;
+  bottom: 0;
+  width: 280px;
+  height: 95px;
+}
+#mv-popupbook .pb-snow {
+  position: absolute;
+  bottom: 0;
+  width: 280px;
+  height: 55px;
+  background: #fffaf0;
+  clip-path: polygon(
+    0 65%, 16% 40%, 30% 58%,
+    48% 15%, 66% 55%, 82% 35%,
+    100% 60%, 100% 100%, 0 100%
+  );
+  filter: drop-shadow(0 -3px 2px #d9c8aa);
+}
+#mv-popupbook .pb-gift {
+  position: absolute;
+  bottom: 26px;
+  left: 26px;
+  width: 54px;
+  height: 47px;
+  background: #9c4351;
+  border: 2px solid #f0d18e;
+  box-shadow: 3px 4px 4px rgba(0,0,0,.2);
+}
+#mv-popupbook .pb-gift::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  background: #e6bd72;
+}
+#mv-popupbook .pb-gift::after {
+  content: "⌘";
+  position: absolute;
+  color: #e6bd72;
+  font-size: 25px;
+  left: 13px;
+  top: -24px;
+  transform: rotate(90deg);
+}
+/* Floor contact shadows */
+#mv-popupbook .pb-contact-shadow {
+  position: absolute;
+  left: -140px;
+  bottom: -2px;
+  width: 280px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(65,39,26,.22);
+  filter: blur(9px);
+  transform: translateZ(32px);
+}
+/* Book decoration */
+#mv-popupbook .pb-cover-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  backface-visibility: hidden;
+}
+/* CONTROLS */
+#mv-popupbook .pb-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  align-items: center;
+}
+#mv-popupbook .pb-slider {
+  width: 88%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+#mv-popupbook .pb-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+#mv-popupbook .pb-button {
+  min-width: 112px;
+  padding: 12px 20px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: var(--burgundy);
+  color: #fff6e6;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#mv-popupbook .pb-button:active { transform: scale(.97); }
+#mv-popupbook .pb-close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(230,189,114,.5);
+  border-radius: 50%;
+  color: var(--gold);
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+#mv-popupbook .pb-hint {
+  font-size: 10px;
+  color: rgba(255,246,230,.55);
+  letter-spacing: 1px;
+  text-align: center;
+}
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #mv-popupbook *,
+  #mv-popupbook *::before,
+  #mv-popupbook *::after {
+    transition-duration: .01ms !important;
+  }
+}

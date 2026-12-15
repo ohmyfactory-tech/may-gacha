@@ -256,6 +256,83 @@
       btnOrn.innerHTML = has ? '🌟 <span class="lbl">내 장식</span>' : '🌟 <span class="lbl">장식 달기</span>';
     }
     renderSnowman();
+    renderJihoon();
+  }
+
+  /* ---------- ★ 지훈이의 집 (광장 트리 옆 특별관 · 529채 카운트 제외) ---------- */
+  function jihoonSVG() {
+    return '' +
+      '<svg viewBox="0 0 172 190" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+      '<linearGradient id="jhRoof" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#ffe6a6"/><stop offset="52%" stop-color="#f2c463"/><stop offset="100%" stop-color="#c8942f"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="jhWall" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#fffaf0"/><stop offset="100%" stop-color="#f2dfc2"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="jhWin" cx="50%" cy="50%" r="60%">' +
+      '<stop offset="0%" stop-color="#fff3c8" stop-opacity=".98"/><stop offset="100%" stop-color="#ffcf7a" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '</defs>' +
+      // 그림자 · 눈 받침
+      '<ellipse cx="86" cy="181" rx="70" ry="13" fill="rgba(60,80,105,.18)"/>' +
+      '<ellipse cx="86" cy="174" rx="66" ry="15" fill="#fcfeff"/>' +
+      '<ellipse cx="70" cy="170" rx="40" ry="7" fill="#ffffff" opacity=".9"/>' +
+      // 몸체
+      '<rect x="28" y="84" width="116" height="88" rx="11" fill="url(#jhWall)" stroke="#e2cdb0" stroke-width="2"/>' +
+      '<path d="M28 100 H144" stroke="#ecdcbf" stroke-width="2.4"/>' +
+      // 창문 빛
+      '<circle cx="50" cy="128" r="19" fill="url(#jhWin)"/>' +
+      '<circle cx="122" cy="128" r="19" fill="url(#jhWin)"/>' +
+      // 지붕
+      '<path d="M86 26 L158 92 Q162 96 156 96 L16 96 Q10 96 14 92 Z" fill="url(#jhRoof)" stroke="#a87c2c" stroke-width="2"/>' +
+      '<path d="M86 26 L130 68 Q110 58 96 64 Q80 58 62 66 Q44 70 34 68 Z" fill="#ffffff" opacity=".95"/>' +
+      '<path d="M14 92 Q22 98 32 93 Q44 99 56 94 Q68 100 80 94 Q92 100 104 94 Q116 100 128 94 Q140 99 150 93 Q158 98 158 92 L160 96 L12 96 Z" fill="#ffffff" opacity=".92"/>' +
+      // 금색 글자 별
+      '<path d="M86 26 V8" stroke="#e6bd72" stroke-width="2.6"/>' +
+      '<path d="M86 2 l3.6 7.4 8.2 .9 -6 5.6 1.5 8 -7.3 -4 -7.3 4 1.5 -8 -6 -5.6 8.2 -.9 Z" fill="#ffd24d" stroke="#c99a22" stroke-width="1.1"/>' +
+      // 굴뚝
+      '<rect x="132" y="46" width="14" height="24" rx="3" fill="#c98f68"/>' +
+      '<rect x="129" y="40" width="20" height="8" rx="4" fill="#ffffff"/>' +
+      // 창
+      '<circle cx="50" cy="126" r="13" fill="#ffd98a"/>' +
+      '<path d="M50 113 v26 M37 126 h26" stroke="#fff6e2" stroke-width="2.2"/>' +
+      '<circle cx="122" cy="126" r="13" fill="#ffd98a"/>' +
+      '<path d="M122 113 v26 M109 126 h26" stroke="#fff6e2" stroke-width="2.2"/>' +
+      // 문
+      '<path d="M74 172 V134 Q74 120 86 120 Q98 120 98 134 V172 Z" fill="#b04a44" stroke="#7d2f2b" stroke-width="2"/>' +
+      '<path d="M86 120 V172" stroke="#8c342f" stroke-width="1.6" opacity=".7"/>' +
+      '<circle cx="93" cy="149" r="2.4" fill="#ffe08a"/>' +
+      // 리스
+      '<circle cx="86" cy="134" r="8.4" fill="none" stroke="#2f6b4b" stroke-width="4.2"/>' +
+      '<circle cx="86" cy="134" r="8.4" fill="none" stroke="#8fd3b4" stroke-width="1.4"/>' +
+      '<path d="M80.5 132 Q86 136.4 91.5 132" stroke="#d9555a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      // 이름판
+      '<rect x="56" y="101" width="60" height="15" rx="7.5" fill="#fff8e6" stroke="#d4b483" stroke-width="1.4"/>' +
+      '<text x="86" y="111.6" text-anchor="middle" font-size="8.6" font-weight="900" fill="#8a5a2a" font-family="system-ui">JIHOON HOUSE</text>' +
+      '</svg>';
+  }
+
+  var JH = { x: 1152, y: 1258 };
+  function renderJihoon() {
+    var old = U.$('#vJihoon'); if (old) old.remove();
+    var layer = U.$('#houseLayer'); if (!layer) return;
+    var b = U.el('button', 'jhouse');
+    b.id = 'vJihoon';
+    b.type = 'button';
+    b.style.left = JH.x + 'px';
+    b.style.top = JH.y + 'px';
+    b.innerHTML =
+      '<span class="j-halo"></span>' +
+      '<span class="j-fig">' + jihoonSVG() + '</span>' +
+      '<span class="j-label">★ 지훈이의 집</span>';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      U.sfx.open();
+      if (pz) pz.centerOn(JH.x, JH.y - 110, Math.max(pz.s, 0.74), true);
+      setTimeout(function () { MV.app.openCabin('J'); }, 280);
+    });
+    layer.appendChild(b);
   }
 
   /* ---------- 눈사람 ---------- */
@@ -439,6 +516,9 @@
     };
     U.$('#btnHelpV').onclick = function () { U.sfx.tap(); MV.flow.openHelp('village'); };
     U.$('#btnShop').onclick = function () { U.sfx.open(); MV.flow.openShop(); };
+    U.$('#btnTree3D').onclick = function () { U.sfx.tap(); openTree3D(); };
+    var tt = U.$('#btnTreeTap');
+    if (tt) tt.onclick = function (e) { e.stopPropagation(); openTree3D(); };
     U.$('#btnAdvent').onclick = function () { U.sfx.open(); MV.flow.openAdvent(); };
     U.$('#btnSoundV').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.$('#btnSoundC').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
@@ -454,10 +534,16 @@
 
   function refresh() { if (built) render(); }
 
+  function openTree3D() {
+    U.sfx.open();
+    if (MV.tree3d) MV.tree3d.open();
+  }
+
   MV.village = {
     init: init, render: render, refresh: refresh,
     jumpTo: jumpTo, focusHouse: focusHouse, flySleigh: flySleigh,
-    houseSVG: houseSVG,
+    houseSVG: houseSVG, jihoonSVG: jihoonSVG, openTree3D: openTree3D,
+    jihoonPos: JH,
     centerHome: function () {
       var me = S.me(); if (!me) return;
       var p = plots[me.no - 1]; if (!p) return;

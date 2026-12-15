@@ -9,6 +9,19 @@
   var U = MV.util;
   var CONFIG = MV.data.CONFIG;
 
+  /* 광장 트리 옆 특별관 '지훈이의 집' — 529채 카운트에는 들어가지 않는 가상 집 */
+  function specialHouse() {
+    var J = MV.data.JIHOON;
+    if (!J.house) {
+      J.house = {
+        no: 'J', nick: J.nick, special: true, threads: '',
+        roof: J.roof, door: J.door, bgm: J.bgm, frame: J.frame,
+        book: J.book, createdAt: Date.UTC(2026, 11, 1, 0, 0, 0), mine: false
+      };
+    }
+    return J.house;
+  }
+
   /* ---------------- 어댑터 ---------------- */
   var LocalStorageAdapter = {
     name: 'localStorage',
@@ -135,7 +148,10 @@
       Object.keys(s.houses).forEach(function (k) { out.push(s.houses[k]); });
       return out.sort(function (a, b) { return a.no - b.no; });
     },
-    house: function (no) { return this.state.houses[String(no)] || null; },
+    house: function (no) {
+      if (no === 'J' || no === 'j') return specialHouse();
+      return this.state.houses[String(no)] || null;
+    },
     count: function () { return Object.keys(this.state.houses).length; },
     ornaments: function () { return this.state.ornaments.slice(); },
     ornament: function (id) { return this.state.ornaments.filter(function (o) { return o.id === id; })[0] || null; },
@@ -165,7 +181,7 @@
         no: no, nickname: info.nickname, threads: info.threads || '',
         roof: info.roof, door: info.door, movedAt: Date.now(),
         coins: 20, inventory: [], equipped: ['wreath'],
-        flags: { drawers: [false, false, false], safe: false, stocking: false, snowman: false, golden: false, tree: [], lights: true }
+        flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
       };
       this.save();
       return house;

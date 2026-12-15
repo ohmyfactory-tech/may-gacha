@@ -182,6 +182,7 @@
   function compressImage(file, opt) {
     opt = opt || {};
     var maxW = opt.w || 256, maxH = opt.h || 256, q = opt.q || 0.72;
+    var mime = opt.type || 'image/jpeg';
     return new Promise(function (resolve, reject) {
       if (!file || !/^image\//.test(file.type)) return reject(new Error('이미지 파일이 아니에요'));
       var fr = new FileReader();
@@ -198,7 +199,10 @@
           var cx = cv.getContext('2d');
           cx.imageSmoothingQuality = 'high';
           cx.drawImage(img, (maxW - cw) / 2, (maxH - ch) / 2, cw, ch);
-          resolve({ dataURL: cv.toDataURL('image/jpeg', q), w: maxW, h: maxH });
+          // WebP 를 요청했는데 브라우저가 못 만들면 JPEG 로 대체
+          var url = cv.toDataURL(mime, q);
+          if (mime !== 'image/jpeg' && url.indexOf('data:' + mime) !== 0) url = cv.toDataURL('image/jpeg', q);
+          resolve({ dataURL: url, w: maxW, h: maxH, mime: url.slice(5, url.indexOf(';')) });
         };
         img.src = fr.result;
       };

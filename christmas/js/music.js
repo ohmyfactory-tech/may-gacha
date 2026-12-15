@@ -32,7 +32,7 @@
   var desired = null;         // 재생하고 싶은 트랙 id (제스처 전에도 기억)
   var playing = null;         // 현재 트랙 객체
   var timer = null, events = [], beats = 0, idx = 0, loopStart = 0, spb = 0.6;
-  var fadeT = null;
+  var fadeT = null, paused = false;
 
   function makeIR(seconds, decay) {
     var rate = ctx.sampleRate, len = Math.floor(rate * seconds);
@@ -184,6 +184,7 @@
   /* ---------- 공개 API ---------- */
   function play(id) {
     desired = id;
+    paused = false;
     if (!soundOn()) { stopNow(); return; }
     var track = MV.data.BGM[id] || MV.data.BGM.carol;
     if (!ensure()) return;
@@ -204,9 +205,23 @@
     fadeTo(0.0001, 0.35);
   }
 
-  function stop() { desired = null; stopNow(); }
+  function stop() { desired = null; paused = false; stopNow(); }
 
   function dim(on) { if (playing) fadeTo(on ? 0.07 : 0.2, 0.6); }
+
+  /* 영상·TV 처럼 다른 소리를 들어야 할 때 : 오르곤만 잠시 멈춤 (기억은 유지) */
+  function pause() {
+    if (!playing) return;
+    paused = true;
+    stopNow();
+  }
+  /* TV 를 끄면 이어서 다시 연주 (음소거 상태면 침묵 유지) */
+  function resume() {
+    if (!paused) return;
+    paused = false;
+    if (!soundOn()) return;
+    if (desired) play(desired);
+  }
 
   function setEnabled(on) {
     if (!on) { stopNow(); return; }
@@ -222,7 +237,7 @@
   }
 
   MV.music = {
-    play: play, stop: stop, dim: dim, unlock: unlock,
+    play: play, stop: stop, dim: dim, unlock: unlock, pause: pause, resume: resume,
     setEnabled: setEnabled,
     current: function () { return playing ? playing.id : null; },
     desired: function () { return desired; }

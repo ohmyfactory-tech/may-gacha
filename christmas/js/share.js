@@ -58,7 +58,7 @@
     if (o) items.push({ k: 'orn', t: '유리구슬 장식' });
     if (o && o.gold) items.push({ k: 'gold', t: '황금 소심이' });
     if (mine && me.book) items.push({ k: 'book', t: '입체 팝업북' });
-    if (mine && me.flags && me.flags.safe) items.push({ k: 'safe', t: '금고 0529' });
+    if (mine && me.frameImg) items.push({ k: 'frame', t: '벽 액자 사진' });
     if (mine && me.flags && typeof me.flags.fortune === 'number') {
       var f = MV.data.FORTUNES[me.flags.fortune];
       if (f) items.push({ k: 'fortune', t: f.t });
@@ -233,7 +233,7 @@
 
     // 획득 아이템 칩
     var chips = (info.items || []).slice(0, 4);
-    var emo = { orn: '🎄', gold: '🏅', book: '📖', safe: '🔐', fortune: '💌', snow: '⛄' };
+    var emo = { orn: '🎄', gold: '🏅', book: '📖', frame: '🖼️', fortune: '💌', snow: '⛄' };
     if (chips.length) {
       c.font = '800 19px ' + F;
       var widths = chips.map(function (it) { return c.measureText(it.t).width + 58; });

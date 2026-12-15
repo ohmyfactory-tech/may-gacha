@@ -155,6 +155,34 @@
     }
   };
 
+  /* ---- 지훈 TV 유튜브 목록 (오두막 레트로 TV) ---- */
+  var TV_PLAYLIST = {
+    title: '지훈 TV',
+    list: [
+      { yt: '4VRrQf_BSxQ', t: 'L.O.V.E', sub: '박지훈 · O’CLOCK', em: '💛' },
+      { yt: 'ZM1ymtVHqzM', t: '360', sub: '박지훈', em: '🎡' },
+      { yt: '_Gn-bfrembY', t: 'Wing', sub: '박지훈', em: '🕊' },
+      { yt: '_n_wnZVSOYQ', t: 'Gallery', sub: '박지훈', em: '🖼️' },
+      { yt: '5U9_FjHELnY', t: 'Blank Effect', sub: '박지훈', em: '🌫' },
+      { yt: 'b7n1VN0a1rI', t: '지훈이와 함께 들어요 Playlist', sub: '연속 재생 플레이리스트', em: '🎧' }
+    ]
+  };
+
+  /* ---- 광장 트리 옆 '지훈이의 집' (529채 카운트 제외 · 특별관) ---- */
+  var JIHOON = {
+    no: 'J',
+    nick: '지훈이',
+    special: true,
+    roof: 'gold',
+    door: 'berry',
+    bgm: 'love',
+    threads: '',
+    frame: 'assets/santa_photo.webp',
+    book: { title: '지훈이의 겨울 기록', img: 'assets/santa_photo.webp' },
+    pos: { x: 1152, y: 1258 },
+    house: null   // store.js 에서 정의 시 채움
+  };
+
   /* ---- 마을 상점 아이템 (눈송이 코인으로 구매) ---- */
   var SHOP = [
     { id: 'roofsnow', n: '지붕 눈뭉치', e: '❄️', p: 30, d: '내 집 지붕에 폭신한 눈을 한 겹 더' },
@@ -169,10 +197,12 @@
   var SEED_NOTES = [
     { no: 3,   nick: '단짠단짠',   text: '와 드디어 입주했네! 1호 자리 최고다 🎄' },
     { no: 3,   nick: '눈꽃송이',   text: '창문 밖 눈이 예뻐서 한참 봤어요 ❄️' },
-    { no: 7,   nick: '메이1호',    text: '금고 번호는 서랍에 있다던데… 찾았어? 🔐' },
+    { no: 7,   nick: '메이1호',    text: '오두막 벽에 사진 걸어두는 거 너무 좋다 🖼️' },
     { no: 29,  nick: '솜사탕',     text: '라디오 오르골 너무 좋아요. 오늘은 이 곡으로 🎶' },
     { no: 88,  nick: '별똥별',     text: '코코아 한 잔 하러 놀러왔어요 ☕' },
-    { no: 529, nick: '겨울숲',     text: '마지막 529호! 마을 완성 축하해요 🎉' }
+    { no: 529, nick: '겨울숲',     text: '마지막 529호! 마을 완성 축하해요 🎉' },
+    { no: 'J', nick: '메이1호',    text: '지훈이의 집 액자에 걸린 사진이 너무 예뻐요 😍' },
+    { no: 'J', nick: '눈꽃송이',   text: 'TV 틀어서 L.O.V.E 듣고 갑니다 🎶 메리 크리스마스!' }
   ];
 
   /* ---- 어드벤트 캘린더 보상 (12월 1~31일) ---- */
@@ -185,17 +215,20 @@
   /* 시계 위치(오두막 배경 대비 %) */
   var CLOCK = { cx: 35.8, cy: 25.8, d: 8.9 };
 
+  /* 벽 액자 위치(오두막 배경 대비 %) — 시계 옆 · 책상 위 벽면 */
+  var FRAME = { left: 56.2, top: 11.4, w: 10.6, h: 12.6 };
+
   /* 둥근 창문(오두막 배경 1402x1122 기준 %) — 창문 눈 애니메이션 마스크 */
   var WINDOW = { cx: 80.45, cy: 30.5, r: 7.55, barW: 1.6, barH: 1.55, barCx: 78.9, barCy: 30.1 };
 
-  /* 금고 위치(오두막 배경 대비 %) */
-  var SAFE = { left: 20.5, top: 57.5, w: 11.8 };
+  /* 금고 위치(오두막 배경 대비 %) — v3에서 제거(3단 서랍장·금고 삭제) */
 
   w.MV = w.MV || {};
   w.MV.data = {
     CONFIG: CONFIG, TITLES: TITLES, QUIZ_WORKS: QUIZ_WORKS, ROOFS: ROOFS, DOORS: DOORS,
     SEED_HOUSES: SEED_HOUSES, SEED_ORNAMENTS: SEED_ORNAMENTS,
     FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
-    WINDOW: WINDOW, SAFE: SAFE, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT
+    WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT,
+    TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, FRAME: FRAME
   };
 })(window);
