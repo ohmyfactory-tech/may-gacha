@@ -52,20 +52,20 @@
 
     // 팝업북 자리
     var bs = U.$('#bookSpot');
-    bs.style.left = '56.5%'; bs.style.top = '43.2%';
-    bs.style.width = '12.5%'; bs.style.height = '7%';
+    bs.style.left = '56.5%'; bs.style.top = '45.8%';
+    bs.style.width = '12.5%'; bs.style.height = '6.5%';
     bs.addEventListener('click', function (e) { e.stopPropagation(); onBookTap(); });
 
     // 트리
     var ct = U.$('#cabinTree');
-    ct.style.left = '89.5%'; ct.style.top = '82%';
-    ct.style.width = '15.5%';
+    ct.style.left = '89.5%'; ct.style.top = '69%';
+    ct.style.width = '12%';
 
     // 시계
     var cf = U.$('#clockFace');
     cf.style.left = MV.data.CLOCK.cx + '%';
     cf.style.top = MV.data.CLOCK.cy + '%';
-    cf.style.width = (MV.data.CLOCK.r * 2) + '%';
+    cf.style.width = MV.data.CLOCK.d + '%';
     cf.style.aspectRatio = '1';
 
     U.$('#btnBackV').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };

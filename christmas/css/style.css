@@ -273,11 +273,18 @@ img{-webkit-user-drag:none;}
 .cabin-tree .lights.off{opacity:0;}
 .cabin-tree .mini{position:absolute;font-size:17px;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));}
 
-/* 벽시계 오버레이(움직이는 바늘) */
-.clockface{position:absolute;border-radius:50%;pointer-events:none;}
-.clockface .hand{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;background:#3a2f2b;border-radius:2px;}
-.clockface .hh{width:3px;height:26%;margin-left:-1.5px;}
-.clockface .mh{width:2px;height:36%;margin-left:-1px;}
+/* 벽시계 다이얼 (그려진 시계 위에 덮어 시간을 보여준다) */
+.clockface{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
+  background:
+    radial-gradient(circle, #f9efd9 0 63%, rgba(249,239,217,0) 63.5%),
+    repeating-conic-gradient(from -0.5deg, #b08a5f 0 1.1deg, #f0e2c8 1.1deg 30deg);
+  border:3px solid #a9713f;
+  box-shadow:inset 0 0 10px rgba(120,80,40,.28), 0 3px 8px rgba(0,0,0,.35);}
+.clockface:after{content:"";position:absolute;left:50%;top:50%;width:8%;height:8%;margin:-4% 0 0 -4%;
+  border-radius:50%;background:#7a5231;box-shadow:0 1px 2px rgba(0,0,0,.4);z-index:2;}
+.clockface .hand{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;background:#4a3524;border-radius:3px;}
+.clockface .hh{width:4.5%;height:23%;margin-left:-2.25%;}
+.clockface .mh{width:3%;height:31%;margin-left:-1.5%;}
 
 /* ---------- 모달 ---------- */
 .overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;
