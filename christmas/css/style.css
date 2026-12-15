@@ -410,6 +410,12 @@ img{-webkit-user-drag:none;}
 
 /* 넓은 화면 */
 @media (min-width:700px){
-  .intro-btns{flex-direction:row;}
-  .santa-intro{width:22vw;}
+  .intro-btns{flex-direction:row;justify-content:center;}
+}
+@media (min-width:900px){
+  .intro-wrap{padding-bottom:calc(var(--safe-b) + 12dvh);}
+  .sign{width:min(520px,46vw);}
+  .santa-intro{width:300px;right:calc(50% - 640px);bottom:5%;}
+  .sleigh-glide{width:210px;}
+  .moon{right:12%;top:9%;width:120px;height:120px;}
 }

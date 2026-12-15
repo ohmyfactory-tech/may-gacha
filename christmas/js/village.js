@@ -213,31 +213,33 @@
   }
 
   function snowmanSVG(done) {
-    var head = done
-      ? '<circle cx="36" cy="26" r="15" fill="#fff"/>' +
-        '<ellipse cx="30" cy="24" rx="2" ry="2.6" fill="#3a2f2b"/>' +
-        '<path d="M38 24 q3.5 -2.4 6.5 0" stroke="#3a2f2b" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-        '<path d="M33 33 q4 3 8 0" stroke="#c9555a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-        '<circle cx="27" cy="30" r="2.4" fill="#f7b8b8" opacity=".85"/>' +
-        '<circle cx="45" cy="30" r="2.4" fill="#f7b8b8" opacity=".85"/>' +
-        '<path d="M20 16 L36 6 L52 16 Z" fill="#d96969"/>' +
-        '<circle cx="36" cy="5" r="4" fill="#fff"/>'
-      : '<circle cx="36" cy="27" r="14" fill="rgba(255,255,255,.75)" stroke="#cfe0ee" stroke-dasharray="3 3"/>' +
-        '<text x="36" y="32" text-anchor="middle" font-size="12" fill="#9ab">?</text>';
-    return '<svg viewBox="0 0 72 80" xmlns="http://www.w3.org/2000/svg">' +
+    var body =
       '<ellipse cx="36" cy="72" rx="24" ry="6" fill="rgba(60,80,105,.16)"/>' +
-      '<circle cx="36" cy="55" r="18" fill="#fdfdff" stroke="#e3eef8" stroke-width="1.5"/>' +
-      '<circle cx="36" cy="40" r="14" fill="#fdfdff" stroke="#e3eef8" stroke-width="1.5"/>' +
+      '<circle cx="36" cy="57" r="18" fill="#fdfdff" stroke="#e3eef8" stroke-width="1.5"/>' +
+      '<circle cx="36" cy="41" r="14" fill="#fdfdff" stroke="#e3eef8" stroke-width="1.5"/>' +
       '<circle cx="36" cy="52" r="1.8" fill="#3a2f2b"/><circle cx="36" cy="59" r="1.8" fill="#3a2f2b"/>' +
-      '<path d="M28 44 q8 5 16 0" stroke="#c9555a" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      head +
+      '<path d="M29 44 q7 5 14 0" stroke="#c9555a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    if (!done) {
+      return '<svg viewBox="0 0 72 80" xmlns="http://www.w3.org/2000/svg">' + body +
+        '<circle cx="36" cy="24" r="11" fill="#ffffff" stroke="#cfe0ee" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+        '<text x="36" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="#a9bfd2">?</text>' +
+        '</svg>';
+    }
+    return '<svg viewBox="0 0 72 80" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><clipPath id="smHead"><circle cx="36" cy="24" r="14"/></clipPath></defs>' +
+      body +
+      '<circle cx="36" cy="24" r="14" fill="#fff8ee"/>' +
+      '<image href="assets/santa_cut.webp" x="13" y="-4" width="46" height="62" clip-path="url(#smHead)" preserveAspectRatio="xMidYMin slice"/>' +
+      '<circle cx="36" cy="24" r="14" fill="none" stroke="#ffffff" stroke-width="2.2"/>' +
       '</svg>';
   }
 
   /* ---------- 카메라 ---------- */
   function defaultScale() {
     var st = U.$('#villageStage').getBoundingClientRect();
-    return U.clamp(Math.min(st.width / 860, st.height / 1120), 0.24, 1.1);
+    var fit = Math.min(st.width / 900, st.height / 1150);
+    var cover = Math.max(st.width / MAP, st.height / MAP);
+    return U.clamp(Math.max(fit, cover * 0.999), 0.24, 1.2);
   }
 
   function focusHouse(no, open, scale) {
