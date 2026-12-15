@@ -418,6 +418,7 @@
     var nowCard = st.i >= 0
       ? '<div class="tv-now on">📺 <b>' + U.esc(PL.list[st.i].t) + '</b> 방 안 TV에서 나오는 중</div>' +
         '<div class="mrow" style="margin:0 0 10px">' +
+          '<button class="cbtn light sm" id="tvAgain" style="flex:1">▶ 다시 재생</button>' +
           '<button class="cbtn light sm" id="tvStop" style="flex:1">📴 TV 끄기</button>' +
         '</div>'
       : '<div class="tv-now">📺 방 안 TV 화면에서 채널이 바로 나와요</div>';
@@ -454,6 +455,13 @@
           U.sfx.tap();
           MV.cabin.stopTv(false);
           MV.ui.close();
+        };
+        var again = U.$('#tvAgain');
+        if (again) again.onclick = function () {
+          var idx = MV.cabin.tvState().i;
+          U.sfx.tap();
+          MV.ui.close();
+          if (idx >= 0) setTimeout(function () { MV.cabin.playChannel(idx); }, 160);
         };
       },
       onClose: function () {}
