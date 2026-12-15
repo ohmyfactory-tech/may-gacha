@@ -215,8 +215,10 @@
     scene.add(topLight);
 
     /* 카메라를 따라다니는 은은한 앞조명 — 어느 각도에서 돌려도 구슬이 살아 있게 */
-    fillLight = new THREE.DirectionalLight(0xfff0dc, 1.02);
+    fillLight = new THREE.DirectionalLight(0xfff0dc, 1.15);
+    fillLight.target.position.set(0, CAM_Y, 0);
     scene.add(fillLight);
+    scene.add(fillLight.target);
 
     buildTree();
     buildSnow();
@@ -478,8 +480,6 @@
     camera.lookAt(0, CAM_Y + 0.04, 0);
     if (fillLight) {
       fillLight.position.copy(camera.position);
-      fillLight.target.position.set(0, CAM_Y, 0);
-      fillLight.target.updateMatrixWorld();
     }
   }
 
