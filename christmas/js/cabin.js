@@ -52,8 +52,8 @@
 
     // 팝업북 자리
     var bs = U.$('#bookSpot');
-    bs.style.left = '56.5%'; bs.style.top = '45.8%';
-    bs.style.width = '12.5%'; bs.style.height = '6.5%';
+    bs.style.left = '55.8%'; bs.style.top = '45.4%';
+    bs.style.width = '14%'; bs.style.height = '7.4%';
     bs.addEventListener('click', function (e) { e.stopPropagation(); onBookTap(); });
 
     // 트리
