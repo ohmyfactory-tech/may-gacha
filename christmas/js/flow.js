@@ -1,4 +1,4 @@
-/* 메이마을 v3 — 모든 모달 플로우 (입주·장식·카드·액자·지훈TV·시계·팝업북 등) */
+/* 메이마을 v4 — 모든 모달 플로우 (입주·장식·카드·포스터·지훈TV·시계·팝업북 등) */
 (function (w, d) {
   'use strict';
   var MV = w.MV = w.MV || {};
@@ -29,10 +29,10 @@
     var body =
       '<div class="quiz" id="quizBox">' +
       '<div class="q">🎬 박지훈 작품 3개를 적어주세요 <span class="req">*</span></div>' +
-      '<div class="field" style="margin-bottom:8px"><input type="text" id="q1" placeholder="예) 약한영웅" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
-      '<div class="field" style="margin-bottom:8px"><input type="text" id="q2" placeholder="예) 연애혁명" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
-      '<div class="field" style="margin-bottom:2px"><input type="text" id="q3" placeholder="예) 멀푸봄" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
-      '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말·작품 속 인물 이름도 OK (멀푸봄, 약영2, 강성재 …)</div>' +
+      '<div class="field" style="margin-bottom:8px"><input type="text" id="q1" placeholder="첫 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
+      '<div class="field" style="margin-bottom:8px"><input type="text" id="q2" placeholder="두 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
+      '<div class="field" style="margin-bottom:2px"><input type="text" id="q3" placeholder="세 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
+      '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말이나 캐릭터 이름도 가능해요.</div>' +
       '</div>' +
       '<div class="field"><label>닉네임 <span class="req">*</span></label>' +
       '<input type="text" id="nick" placeholder="나의 닉네임" maxlength="12" autocomplete="off">' +
@@ -68,7 +68,7 @@
       var badAt = -1;
       works.forEach(function (w, i) { if (!w && badAt < 0) badAt = i; });
       if (badAt >= 0)
-        return fail('‘' + U.esc(qs[badAt]) + '’ 은(는) 박지훈 작품이 아니에요. 예: 약한영웅 / 연애혁명 / 환상연가');
+        return fail('‘' + U.esc(qs[badAt]) + '’ 은(는) 박지훈 작품이 아니에요. 다시 확인해 주세요.');
       var titles = works.map(function (w) { return w.title; });
       var uniq = titles.filter(function (t, i) { return titles.indexOf(t) === i; });
       if (uniq.length < 3)
@@ -101,7 +101,7 @@
         '<p class="sub" style="margin:0 0 4px">이제 할 수 있는 것들 🎄</p>' +
         '<ul style="font-size:12.5px;line-height:1.85;color:#5a4636;padding-left:18px;margin:0 0 10px">' +
         '<li>큰 트리에 <b>내 사진 장식</b> 달기 (1회)</li>' +
-        '<li>오두막 벽 <b>액자</b>에 내 사진 걸기 · <b>포스터</b> 붙이기 · <b>TV</b>로 지훈 노래 듣기</li>' +
+        '<li>오두막 벽 <b>포스터 4칸</b>에 내 사진 붙이기 · <b>TV</b>로 지훈 노래 듣기 · <b>🪑 가구 배치</b>로 방 꾸미기</li>' +
         '<li><b>5시 29분</b>에 창밖을 보면…?</li>' +
         '<li>‘📸 추억 카드’로 사진첩 저장 & 스레드 공유</li></ul>' +
         '<button class="cbtn gold" id="goHome" style="width:100%">🏡 내 집 보러 가기</button>',
@@ -255,7 +255,7 @@
         body:
           '<div style="display:flex;justify-content:center;padding:0 0 8px">' +
           '<div style="width:172px;height:190px">' + (MV.village.jihoonSVG ? MV.village.jihoonSVG() : '') + '</div></div>' +
-          '<p class="sub" style="margin:0 0 10px">지훈이 사진이 걸린 <b>벽 액자</b>, <b>방명록</b>, 오르곤과 <b>지훈 TV</b>가 있는 집이에요.<br>529채 입주민 집과는 별개인 특별관이라 누구나 놀러올 수 있어요.</p>' +
+          '<p class="sub" style="margin:0 0 10px">지훈이 사진이 붙은 <b>벽 포스터</b>, <b>방명록</b>, 오르골과 <b>지훈 TV</b>가 있는 집이에요.<br>529채 입주민 집과는 별개인 특별관이라 누구나 놀러올 수 있어요.</p>' +
           '<button class="cbtn gold" id="goJ" style="width:100%">🏡 지훈이의 집에 놀러가기</button>',
         onOpen: function () {
           U.$('#goJ').onclick = function () { MV.ui.close(); MV.app.openCabin('J'); };
@@ -468,105 +468,16 @@
     });
   }
 
-  /* ============ 벽 액자 ============ */
-  function openFrame() {
-    var special = MV.cabin.isSpecial();
-    var host = MV.cabin.host;
-    var me = S.me();
-    var src = MV.cabin.frameFor(host);
-
-    if (special) {
-      MV.ui.modal({
-        title: '🖼️ 지훈이의 집 액자',
-        sub: '이 집 주인이 걸어둔 사진',
-        body: (src ? '<div class="frame-view"><img src="' + src + '" alt="지훈이 사진"></div>' : '<div class="frame-view empty"><span>🖼️</span></div>') +
-          '<p class="note">지훈이의 집 액자는 언제나 지훈이 사진이 걸려 있어요.<br>내 오두막 액자에는 내 사진을 걸 수 있어요.</p>'
-      });
-      return;
-    }
-    if (!me || !MV.cabin.isMine()) {
-      MV.ui.modal({
-        title: '🖼️ 벽 액자',
-        sub: '이웃집 액자',
-        body: src
-          ? '<div class="frame-view"><img src="' + src + '" alt="액자 사진"></div>' +
-            '<p class="note">이 집 주인이 걸어둔 사진이에요. 내 오두막에서도 나만의 사진을 걸 수 있어요.</p>'
-          : '<div class="frame-view empty"><span>🖼️</span><p>아직 사진이 걸리지 않은 빈 액자예요</p></div>' +
-            '<p class="note">내 오두막 벽 액자를 누르면 좋아하는 사진을 걸 수 있어요.</p>'
-      });
-      return;
-    }
-
-    var picked = null;
-    var body =
-      '<div class="frame-view' + (src ? '' : ' empty') + '" id="frView">' +
-        (src ? '<img src="' + src + '" alt="액자 사진">' : '<span>🖼️</span><p>아직 빈 액자예요</p>') +
-      '</div>' +
-      '<input type="file" id="frFile" accept="image/*" style="display:none">' +
-      '<button class="cbtn" id="frPick" style="width:100%">📷 사진 고르기</button>' +
-      '<button class="cbtn gold" id="frGo" style="width:100%;margin-top:8px" disabled>🖼️ 벽에 걸기</button>' +
-      (src ? '<button class="cbtn light" id="frClear" style="width:100%;margin-top:8px">액자 비우기</button>' : '') +
-      '<p class="note">사진은 4:5 로 자동 압축(WebP)돼요. 이웃이 놀러오면 걸린 사진을 볼 수 있어요.</p>';
-
-    MV.ui.modal({
-      title: '🖼️ 벽 액자', sub: '오두막 벽에 좋아하는 사진을 걸어보세요', body: body,
-      onOpen: function () {
-        var fi = U.$('#frFile'), go = U.$('#frGo'), view = U.$('#frView');
-        U.$('#frPick').onclick = function () { fi.click(); };
-        fi.onchange = function () {
-          var f = fi.files && fi.files[0];
-          if (!f) return;
-          U.toast('사진을 다듬는 중…', 1200);
-          U.compressImage(f, { w: 480, h: 600, q: 0.78, type: 'image/webp' }).then(function (r) {
-            if (U.dataURLSize(r.dataURL) > 140000) {
-              return U.compressImage(f, { w: 420, h: 525, q: 0.6, type: 'image/webp' });
-            }
-            return r;
-          }).then(function (r) {
-            picked = r.dataURL;
-            view.className = 'frame-view';
-            view.innerHTML = '<img src="' + picked + '" alt="액자 사진">';
-            go.disabled = false;
-            U.sfx.pop();
-            U.toast('약 ' + Math.round(U.dataURLSize(picked) / 1024) + 'KB · ' + (r.mime || 'image/webp'));
-          }).catch(function (err) { U.toast(err.message || '사진을 불러오지 못했어요'); });
-        };
-        go.onclick = function () {
-          if (!picked) { U.toast('사진을 먼저 골라 주세요'); return; }
-          var meNow = S.me();
-          if (!meNow) return;
-          meNow.frameImg = picked;
-          var hh = S.state.houses[String(meNow.no)];
-          if (hh) hh.frame = picked;
-          S.save();
-          MV.cabin.renderFrame();
-          U.sfx.good();
-          MV.ui.close();
-          U.toast('🖼️ 액자에 사진을 걸었어요!', 2400);
-        };
-        var clr = U.$('#frClear');
-        if (clr) clr.onclick = function () {
-          var meNow = S.me();
-          if (meNow) delete meNow.frameImg;
-          var hh = meNow ? S.state.houses[String(meNow.no)] : null;
-          if (hh) delete hh.frame;
-          S.save();
-          MV.cabin.renderFrame();
-          MV.ui.close();
-          U.sfx.pop();
-          U.toast('액자를 비웠어요');
-        };
-      }
-    });
-  }
-
   /* ============ 벽 포스터 ============ */
   function savePosters(list) {
     var me = S.me();
     if (!me) return;
-    me.posters = list.filter(Boolean);
+    var n = (MV.data.POSTERS || []).length || 4;
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(list[i] || null);   // 자리 번호를 유지한다
+    me.posters = out;
     var hh = S.state.houses[String(me.no)];
-    if (hh) hh.posters = me.posters.slice();
+    if (hh) hh.posters = out.slice();
     S.save();
     MV.cabin.renderPosters();
   }
@@ -745,7 +656,7 @@
       go.onclick = function () {
         var title = (U.$('#bookName').value || '').trim() || '나의 팝업북';
         if (!data) { U.toast('사진을 골라주세요'); return; }
-        me.book = { title: title, img: data, createdAt: Date.now() };
+        me.book = { title: title, img: data, createdAt: Date.now(), openPct: 100 };
         S.save();
         U.sfx.good();
         MV.ui.close();
@@ -834,7 +745,7 @@
     var cabinBody =
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
       '<li>🧦 벽난로 위 <b>양말</b> → 12월 운세 편지 (1회)</li>' +
-      '<li>🖼️ <b>벽 액자</b> → 내 사진 걸기 (이웃에게도 보여요)</li>' +
+      '<li>📰 <b>벽 포스터 4칸</b> → 내 사진 붙이기 (이웃에게도 보여요)</li>' +
       '<li>📺 <b>지훈 TV</b>를 누르면 리모컨 → 고른 채널이 방 안 TV 화면에서 바로 나와요 (오르골은 잠시 멈춤)</li>' +
       '<li>📰 <b>벽 포스터</b> 빈 자리를 눌러 좋아하는 포스터를 붙여요 (이웃에게도 보여요)</li>' +
       '<li>🕰️ <b>벽시계</b>를 5시 29분으로 맞춰보세요 (이스터에그!)</li>' +
@@ -974,9 +885,9 @@
         var b = e.target.closest('.adv-cell'); if (!b || b.disabled) return;
         var d = parseInt(b.dataset.d, 10);
         var pack = { sticker: A.stickers[(d - 1) % A.stickers.length], coins: A.coins[(d - 1) % A.coins.length], fortune: A.fortunes[(d - 1) % A.fortunes.length] };
-        if (!me) { U.toast('입주하면 눈송이 보상을 받을 수 있어요'); }
         var r = S.adventOpen(d, pack);
         if (!r) return;
+        MV.ui.syncCoins();
         U.sfx.good();
         U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8);
         MV.ui.close();
@@ -989,6 +900,7 @@
             '<div style="font-size:13.5px;font-weight:900;color:#2f5b46;margin:8px 0 4px">' + U.esc(f.t) + '</div>' +
             '<div style="font-size:12.5px;color:#5a4636;line-height:1.7;white-space:pre-wrap">' + U.esc(f.d) + '</div>' +
             '<div style="margin-top:12px;font-size:13px;font-weight:900;color:#8a5a12">❄️ 눈송이 +' + pack.coins + '</div>' +
+            (!me ? '<div style="margin-top:6px;font-size:11.5px;color:#a08d7c;line-height:1.6">입주하면 모아둔 눈송이가<br>내 오두막 코인으로 그대로 합쳐져요 🏡</div>' : '') +
             '</div>' +
             '<div class="mrow"><button class="cbtn gold" id="advOk" style="width:100%">확인</button></div>',
           onOpen: function () { U.$('#advOk').onclick = function () { MV.ui.close(); }; }
@@ -1001,7 +913,7 @@
     openApply: openApply, openOrnamentForm: openOrnamentForm, openCard: openCard,
     openHouse: openHouse, openFind: openFind, openGolden: openGolden, openSnowman: openSnowman,
     openClock: openClock, openTree: openTree, openBookShop: openBookShop,
-    openTv: openTv, openFrame: openFrame, openPoster: openPoster,
+    openTv: openTv, openPoster: openPoster,
     openJukebox: openJukebox, openHelp: openHelp, welcome: welcome,
     openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent
   };

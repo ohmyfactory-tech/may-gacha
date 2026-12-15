@@ -37,7 +37,17 @@
 
   function isOpen() { return !!current; }
 
+  /* 눈송이 HUD — 비입주자(pendingCoins)도 그대로 보여준다 */
+  function syncCoins() {
+    var n = 0;
+    try { n = MV.store.coins(); } catch (e) { n = 0; }
+    ['#coinN', '#sosimiCoinN'].forEach(function (s) {
+      var el = U.$(s);
+      if (el) el.textContent = n;
+    });
+  }
+
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  MV.ui = { modal: modal, close: close, isOpen: isOpen };
+  MV.ui = { modal: modal, close: close, isOpen: isOpen, syncCoins: syncCoins };
 })(window, document);

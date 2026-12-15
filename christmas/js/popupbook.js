@@ -15,6 +15,7 @@
   var slider = null;
   var isInitialized = false;
   var currentOpen = 0;
+  var hooks = { onChange: null, onClose: null };
 
   var clamp = function (value, min, max) {
     return Math.min(max, Math.max(min, value));
@@ -100,12 +101,20 @@
     root.classList.toggle("is-open", currentOpen >= 99);
   }
 
+  function notify() {
+    if (typeof hooks.onChange === "function") {
+      try { hooks.onChange(currentOpen); } catch (e) {}
+    }
+  }
+
   function bindEvents() {
     slider.addEventListener("input", function () {
       setOpen(this.value);
+      notify();
     });
     root.querySelector(".pb-toggle").addEventListener("click", function () {
       setOpen(currentOpen >= 99 ? 0 : 100);
+      notify();
     });
     root.querySelector(".pb-close").addEventListener("click", close);
     root.addEventListener("click", function (event) {
@@ -131,13 +140,16 @@
       photo.classList.add("pb-photo-empty");
     }
     photo.style.display = "block";
+    hooks.onChange = typeof bookObj.onChange === "function" ? bookObj.onChange : null;
+    hooks.onClose = typeof bookObj.onClose === "function" ? bookObj.onClose : null;
+    var target = (bookObj.openPct == null) ? 100 : clamp(Number(bookObj.openPct) || 0, 0, 100);
     root.classList.add("is-visible");
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () {
       setOpen(0);
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          setOpen(100);
+          setOpen(target);
         });
       });
     });
@@ -145,9 +157,15 @@
 
   function close() {
     if (!root) return;
+    var keep = currentOpen;                 // 닫을 때의 펼침 정도를 저장
     setOpen(0);
     root.classList.remove("is-visible");
     document.body.style.overflow = "";
+    if (typeof hooks.onClose === "function") {
+      try { hooks.onClose(keep); } catch (e) {}
+    }
+    hooks.onChange = null;
+    hooks.onClose = null;
   }
 
   function isOpen() {
@@ -158,6 +176,7 @@
     open: open,
     close: close,
     isOpen: isOpen,
-    setOpen: function (v) { if (root) setOpen(v); }
+    openPct: function () { return currentOpen; },
+    setOpen: function (v) { if (root) { setOpen(v); notify(); } }
   };
 })();

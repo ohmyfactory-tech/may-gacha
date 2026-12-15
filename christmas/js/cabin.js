@@ -1,22 +1,51 @@
-/* 메이마을 v3 — 오두막 (3D 팝업북 + 오르골 라디오 + 창문 눈 + 벽 액자 + 지훈 TV)
-   v3 변경: 3단 서랍장·미니 금고 오버레이 제거 → 벽 액자(사진 걸기)와 레트로 TV 추가 */
+/* 메이마을 v4 — 오두막 (파노라마 방 + 오른쪽 침대 구역 + 가구 배치 편집 + 팝업북 연동)
+   v4 변경
+   · 배경 1993×1122 파노라마(오른쪽 침대·협탁·러그·'지훈존' 2단 진열대)
+   · < > 화살표·스와이프로 침대 구역까지 이동
+   · 벽 액자 제거 → 벽 포스터 4칸(2×2)
+   · 하단 독 🎵 라디오 → 🦌 옷입히기
+   · 슬롯 스왑형 가구 배치 편집(지훈 TV · 팝업북 · 소심이 · 미니 트리 · 스노우볼)
+   · 책상 위 팝업북이 저장된 openPct 만큼 펼쳐진 모습으로 동기화 */
 (function (w, d) {
   'use strict';
   var MV = w.MV = w.MV || {};
   var U = MV.util, S = MV.store;
 
-  var IW = 1402, IH = 1122;
+  var IW = 1993, IH = 1122;
   var pz = null, inited = false, hostNo = null, snowBuilt = false;
   var TREE_POS = [
     [42, 26], [58, 34], [34, 42], [50, 48], [66, 44],
     [40, 58], [58, 62], [30, 68], [70, 70], [48, 78]
   ];
 
+  /* 가구 슬롯 ↔ DOM 래퍼 */
+  var FURN_EL = { tv: '#fTv', book: '#fBook', globe: '#fGlobe', tree: '#fTree' };
+  var editMode = false, editSel = null;
+
   function isMine() {
     var me = S.me();
     return !!(me && hostNo === me.no);
   }
   function isSpecial() { return hostNo === 'J'; }
+
+  function furnItem(id) {
+    var F = MV.data.FURN;
+    if (!F) return null;
+    for (var i = 0; i < F.items.length; i++) if (F.items[i].id === id) return F.items[i];
+    return null;
+  }
+  function slotOf(id) {
+    var it = furnItem(id);
+    var me = S.me();
+    var map = (me && me.cabinLayout) || {};
+    var k = map[id];
+    if (k && MV.data.FURN.slots[k]) return k;
+    return it ? it.slot : null;
+  }
+  function slotBox(id) {
+    var k = slotOf(id);
+    return (k && MV.data.FURN.slots[k]) || null;
+  }
 
   function setup() {
     var plane = U.$('#cabinPlane');
@@ -30,59 +59,30 @@
       minScale: 0.2, maxScale: 3,
       onTap: null
     });
-    pz.centerOn(IW * 0.47, IH * 0.5, 0.48, false);
+    pz.centerOn(IW * 0.245, IH * 0.52, 0.48, false);
     applyCover();
+    if (U.$('#panHint')) {
+      setTimeout(function () { var e = U.$('#panHint'); if (e) e.classList.add('hide'); }, 9000);
+    }
 
-    // 핫스팟 위치 (배경 대비 %)
-    pos('#hsFire', 2.5, 27, 20, 34);
-    pos('#hsClock', 32.2, 20.4, 11, 12);
-    pos('#hsDesk', 46.4, 41.5, 25.5, 20);
-    pos('#hsRadio', 73, 40, 14, 19);
-    pos('#hsTree', 61.8, 32, 10, 20.5);
+    // 핫스팟 위치 (배경 %)
+    pos('#hsFire', 3.6, 31, 14.5, 34);
+    pos('#hsClock', 21.6, 18.6, 7.2, 11);
+    pos('#hsDesk', 31.0, 41.0, 16.5, 24.5);
+    pos('#hsRadio', 48.6, 42.0, 10.2, 23.5);
 
-    // 벽 액자 — 책상 위 벽면
-    var FR = MV.data.FRAME;
-    var wf = U.$('#wallFrame');
-    wf.style.left = FR.left + '%';
-    wf.style.top = FR.top + '%';
-    wf.style.width = FR.w + '%';
-    wf.style.height = FR.h + '%';
-    wf.addEventListener('click', function (e) {
-      e.stopPropagation(); U.sfx.tap(); onFrameTap();
-    });
-
-    // 레트로 TV — 벽난로 옆 콘솔 위
-    var TVB = MV.data.TVBOX;
-    var tv = U.$('#retroTv');
-    tv.style.left = TVB.l + '%';
-    tv.style.top = TVB.t + '%';
-    tv.style.width = TVB.w + '%';
-    tv.addEventListener('click', function (e) {
-      e.stopPropagation(); U.sfx.open(); MV.flow.openTv();
-    });
-    var chb = U.$('#tvChBtn');
-    if (chb) chb.addEventListener('click', function (e) {
-      e.stopPropagation(); U.sfx.tap(); MV.flow.openTv();
-    });
-
-    // 팝업북 (책상 가운데 닫힌 책)
-    var BK = MV.data.BOOKBOX;
+    // 팝업북 닫기 / 뷰어
     var bs = U.$('#bookSpot');
-    bs.style.left = BK.l + '%'; bs.style.top = BK.t + '%';
-    bs.style.width = BK.w + '%'; bs.style.height = BK.h + '%';
-    bs.addEventListener('click', function (e) { e.stopPropagation(); onBookTap(); });
+    if (bs) bs.addEventListener('click', function (e) {
+      if (editMode) return;
+      e.stopPropagation(); onBookTap();
+    });
     U.$('#bvClose').addEventListener('click', function (e) {
       e.stopPropagation(); U.sfx.pop(); closeBook();
     });
     U.$('#bookViewer').addEventListener('click', function (e) {
       if (e.target.id === 'bookViewer') closeBook();
     });
-
-    // 오두막 트리 — 책상 오른쪽 위
-    var CT = MV.data.CABIN_TREE;
-    var ct = U.$('#cabinTree');
-    ct.style.left = CT.l + '%'; ct.style.top = CT.t + '%';
-    ct.style.width = CT.w + '%';
 
     // 시계
     var cf = U.$('#clockFace');
@@ -94,15 +94,29 @@
     // 창문 눈
     buildWindowSnow();
 
+    // 가구 래퍼 — 편집 모드 탭 가로채기
+    Object.keys(FURN_EL).forEach(function (id) {
+      var wrap = U.$(FURN_EL[id]);
+      if (!wrap) return;
+      wrap.addEventListener('click', function (e) {
+        if (!editMode) return;
+        e.stopPropagation(); e.preventDefault();
+        U.sfx.tap();
+        pickFurn(id);
+      }, true);
+    });
+
     // 좌우 이동 버튼
-    U.$('#panL').onclick = function () { U.sfx.tap(); panBy(-0.55); };
-    U.$('#panR').onclick = function () { U.sfx.tap(); panBy(0.55); };
+    U.$('#panL').onclick = function () { U.sfx.tap(); panBy(-0.8); };
+    U.$('#panR').onclick = function () { U.sfx.tap(); panBy(0.8); };
 
     U.$('#btnBackV').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
     U.$('#btnCabinVillage').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
     U.$('#btnGuest').onclick = function () { U.sfx.open(); MV.flow.openGuestbook(hostNo); };
-    U.$('#btnJukebox').onclick = function () { U.sfx.open(); MV.flow.openJukebox(); };
+    U.$('#btnDress').onclick = function () { onDress(); };
     U.$('#btnHelpC').onclick = function () { U.sfx.tap(); MV.flow.openHelp('cabin'); };
+    U.$('#btnEdit').onclick = function () { U.sfx.tap(); toggleEdit(!editMode); };
+    U.$('#btnEditDone').onclick = function () { U.sfx.tap(); toggleEdit(false); };
 
     U.$('#hsFire').onclick = function () { U.sfx.tap(); onStocking(); };
     U.$('#hsClock').onclick = function () { U.sfx.tap(); MV.flow.openClock(); };
@@ -110,12 +124,20 @@
     U.$('#hsRadio').onclick = function () { U.sfx.open(); MV.flow.openJukebox(); };
     U.$('#hsTree').onclick = function () { U.sfx.tap(); onTreeTap(); };
 
+    // '지훈존' 진열대 (빈 칸 그대로) — 칸 좌표를 미리 잡아 둔다
+    renderZone();
+
     w.addEventListener('resize', function () { if (pz) { applyCover(true); } });
     inited = true;
   }
 
+  /* 카메라 — 방 전체(1993px)가 화면보다 넓다 → 기본은 왼쪽 절반(벽난로·책상) */
   function applyCover(keep) {
     var r = U.$('#cabinStage').getBoundingClientRect();
+    if (!r.width || !r.height) {                       // 화면이 아직 안 잡혔으면 다음 프레임에
+      setTimeout(function () { if (pz) applyCover(keep); }, 60);
+      return;
+    }
     var cover = Math.max(0.40, Math.min(Math.max(r.width / IW, r.height / IH) * 0.64, 0.54));
     var before = pz.s;
     pz.minScale = cover * 0.985;
@@ -123,12 +145,12 @@
     if (!keep || !before) {
       pz.s = cover;
       pz.resize(true);
-      pz.centerOn(IW * 0.45, IH * 0.5, cover, false);
+      pz.centerOn(IW * 0.245, IH * 0.52, cover, false);
     } else {
       pz.vw = r.width; pz.vh = r.height;
       pz.s = Math.max(pz.minScale, Math.min(before, pz.maxScale));
       pz.clampPan(); pz.apply();
-      if (before < pz.minScale) pz.centerOn(IW * 0.45, IH * 0.5, cover, false);
+      if (before < pz.minScale) pz.centerOn(IW * 0.30, IH * 0.52, cover, false);
     }
   }
 
@@ -139,11 +161,48 @@
     e.dataset.l = l; e.dataset.t = t; e.dataset.w = ww; e.dataset.h = hh;
   }
 
+  function panHintOff() {
+    var e = U.$('#panHint');
+    if (e) e.classList.add('hide');
+  }
+
   function panBy(frac) {
     if (!pz) return;
+    panHintOff();
     var cx = (pz.vw / 2 - pz.x) / pz.s;
     var cy = (pz.vh / 2 - pz.y) / pz.s;
     pz.centerOn(cx + (pz.vw * frac) / pz.s, cy, pz.s, true);
+  }
+
+  /* ---------- '지훈존' 진열대 ---------- */
+  function renderZone() {
+    var Z = MV.data.JIHOON_ZONE, sh = U.$('#zoneShelf'), cells = U.$('#zoneCells');
+    if (!Z || !sh || !cells) return;
+    sh.style.left = Z.l + '%';
+    sh.style.top = Z.t + '%';
+    sh.style.width = Z.w + '%';
+    sh.style.height = Z.h + '%';
+    cells.innerHTML = '';
+    Z.cells.forEach(function (c, i) {
+      var el = U.el('span', 'zone-cell');
+      el.dataset.cell = i;
+      el.style.left = (c.l * 100) + '%';
+      el.style.top = (c.t * 100) + '%';
+      el.style.width = (c.w * 100) + '%';
+      el.style.height = (c.h * 100) + '%';
+      cells.appendChild(el);
+    });
+  }
+
+  /* 칸 좌표(배경 %) — 나중에 굿즈를 올릴 때 사용 */
+  function zoneCell(i) {
+    var Z = MV.data.JIHOON_ZONE;
+    if (!Z || !Z.cells[i]) return null;
+    var c = Z.cells[i];
+    return {
+      l: Z.l + Z.w * c.l, t: Z.t + Z.h * c.t,
+      w: Z.w * c.w, h: Z.h * c.h
+    };
   }
 
   /* ---------- 창문 밖 눈 ---------- */
@@ -151,7 +210,7 @@
     var el = U.$('#winSnow'); if (!el) return;
     var W = MV.data.WINDOW;
     var rPx = (W.r / 100) * IW;
-    var rPy = rPx / IH * 100;      // 창문은 픽셀 기준 원 — 세로는 높이 %로 환산
+    var rPy = rPx / IH * 100;
     el.style.left = (((W.cx / 100) * IW - rPx) / IW * 100) + '%';
     el.style.top = (((W.cy / 100) * IH - rPx) / IH * 100) + '%';
     el.style.width = ((2 * rPx) / IW * 100) + '%';
@@ -202,54 +261,124 @@
     });
   }
 
-  /* ---------- 벽 액자 ---------- */
-  function frameFor(no) {
-    if (no === 'J') return MV.data.JIHOON.frame;
-    var h = S.house(no);
-    var me = S.me();
-    if (me && me.no === no) return me.frameImg || (h && h.frame) || null;
-    return (h && h.frame) || null;
-  }
-
-  function renderFrame() {
-    var img = U.$('#wfImg'), empty = U.$('#wfEmpty'), plate = U.$('#wfPlate');
-    if (!img) return;
-    var src = frameFor(hostNo);
-    var wf = U.$('#wallFrame');
-    if (src) {
-      img.src = src;
-      img.hidden = false;
-      img.style.display = 'block';
-      empty.style.display = 'none';
-      wf.classList.add('has');
-    } else {
-      img.removeAttribute('src');
-      img.hidden = true;
-      img.style.display = 'none';
-      empty.style.display = 'grid';
-      wf.classList.remove('has');
-    }
-    var label = isSpecial() ? '지훈이' : (isMine() ? '내 사진' : (S.house(hostNo) ? S.house(hostNo).nick : ''));
-    if (plate) plate.textContent = src ? (label + '의 액자') : '액자';
-  }
-
-  function onFrameTap() {
-    if (isMine() || isSpecial()) {
-      U.sfx.open();
-      MV.flow.openFrame();
+  /* ---------- 옷입히기 (하단 독) ---------- */
+  function onDress() {
+    if (!isMine()) {
+      U.sfx.error();
+      U.toast(isSpecial()
+        ? '지훈이의 소심이는 착장 구경만 할 수 있어요 🦌'
+        : '이웃집 소심이는 착장 구경만 할 수 있어요 · 내 오두막에서 옷을 입혀보세요 🦌', 2600);
       return;
     }
-    var h = S.house(hostNo);
-    var src = frameFor(hostNo);
-    MV.ui.modal({
-      title: '🖼️ 벽 액자',
-      sub: h ? (U.esc(h.nick) + ' 님의 오두막') : '이웃집 오두막',
-      body: src
-        ? '<div class="frame-view">' + '<img src="' + src + '" alt="액자 사진">' + '</div>' +
-          '<p class="note">이 집 주인이 걸어둔 사진이에요. 내 오두막에서도 나만의 사진을 걸 수 있어요.</p>'
-        : '<div class="frame-view empty"><span>🖼️</span><p>아직 사진이 걸리지 않은 빈 액자예요</p></div>' +
-          '<p class="note">내 오두막 벽 액자를 누르면 좋아하는 사진을 걸 수 있어요.</p>'
+    U.sfx.open();
+    if (MV.sosimi && MV.sosimi.openModal) MV.sosimi.openModal();
+  }
+
+  /* ---------- 가구 배치 편집 (슬롯 스왑) ---------- */
+  function layout() {
+    var me = S.me();
+    if (!me) return {};
+    if (!me.cabinLayout || typeof me.cabinLayout !== 'object') me.cabinLayout = {};
+    return me.cabinLayout;
+  }
+
+  function applyFurn() {
+    var F = MV.data.FURN;
+    var me = S.me();
+    F.items.forEach(function (it) {
+      var wrap = U.$(FURN_EL[it.id]);
+      if (!wrap) return;
+      var s = slotBox(it.id);
+      if (!s) return;
+      wrap.style.left = s.l + '%';
+      wrap.style.top = s.t + '%';
+      wrap.style.width = it.w + '%';
+      wrap.style.height = it.h + '%';
+      wrap.dataset.name = it.n;
+      wrap.classList.toggle('sel', editSel === it.id);
+      wrap.classList.toggle('moved', !!(layout()[it.id]));
     });
+    // 스노우볼은 상점에서 사서 착용 중일 때만
+    var globe = U.$('#fGlobe');
+    if (globe) {
+      var owned = !!me && (me.equipped || []).indexOf('snowglobe') >= 0;
+      globe.hidden = !owned;
+    }
+    // 소심이 인형 — 래퍼 없이 방 판 위에 직접 배치 (필터·변형 아티팩트 회피)
+    var sos = U.$('#cabinSosimi');
+    if (sos) {
+      var sIt = furnItem('sosimi'), sBox = slotBox('sosimi');
+      if (sIt && sBox) {
+        sos.style.left = sBox.l + '%';
+        sos.style.top = sBox.t + '%';
+        sos.style.width = sIt.w + '%';
+        sos.style.height = sIt.h + '%';
+        sos.classList.add('slot');
+        sos.classList.toggle('sel', editSel === 'sosimi');
+      }
+    }
+
+    // 트리 핫스팟은 트리를 따라간다
+    var ts = slotBox('tree');
+    if (ts) {
+      var hs = U.$('#hsTree');
+      if (hs) {
+        var it = furnItem('tree');
+        var h = it ? it.h : 22;
+        hs.style.left = (ts.l - it.w / 2) + '%';
+        hs.style.top = (ts.t - h) + '%';
+        hs.style.width = it.w + '%';
+        hs.style.height = h + '%';
+      }
+    }
+    // 책 없는 방은 팝업북 자리 숨김
+    var bw = U.$('#fBook');
+    if (bw) {
+      var book = isMine() ? (me && me.book) : hostBook();
+      bw.hidden = !book;
+    }
+  }
+
+  function pickFurn(id) {
+    if (!isMine()) return;
+    var me = S.me();
+    if (!me) return;
+    var map = layout();
+    if (!editSel) {
+      editSel = id;
+      applyFurn();
+      U.toast('🪑 ' + (furnItem(id) || {}).n + ' 선택 · 바꿀 가구를 하나 더 눌러요', 2200);
+      return;
+    }
+    if (editSel === id) { editSel = null; applyFurn(); return; }
+    var a = editSel, b = id;
+    editSel = null;
+    if (!map[a]) map[a] = (furnItem(a) || {}).slot;
+    if (!map[b]) map[b] = (furnItem(b) || {}).slot;
+    var tmp = map[a]; map[a] = map[b]; map[b] = tmp;
+    me.cabinLayout = map;
+    S.save();
+    applyFurn();
+    U.sfx.good();
+    U.toast('🪑 ' + (furnItem(a) || {}).n + ' ↔ ' + (furnItem(b) || {}).n + ' 자리를 바꿨어요', 2400);
+  }
+
+  function toggleEdit(on) {
+    if (!isMine()) return;
+    editMode = !!on;
+    editSel = null;
+    var c = U.$('#cabin');
+    c.classList.toggle('furn-edit', editMode);
+    var bar = U.$('#editBar');
+    if (bar) bar.hidden = !editMode;
+    var btn = U.$('#btnEdit');
+    if (btn) btn.classList.toggle('on', editMode);
+    applyFurn();
+    if (editMode) {
+      U.toast('🪑 편집 모드 · 옮길 가구 두 개를 차례로 눌러요', 2600);
+      if (MV.cabin.stopTv) stopTv(true);
+      panHintOff();
+    }
   }
 
   /* ---------- 트리 ---------- */
@@ -261,8 +390,10 @@
   function renderTree() {
     var me = S.me();
     var on = isMine() ? !(me && me.flags && me.flags.lights === false) : true;
-    U.$('#cabinTreeLights').classList.toggle('off', !on);
+    var lights = U.$('#cabinTreeLights');
+    if (lights) lights.classList.toggle('off', !on);
     var box = U.$('#cabinTreeOrns');
+    if (!box) return;
     box.innerHTML = '';
     if (!isMine() || !me || !me.flags || !me.flags.tree) return;
     me.flags.tree.forEach(function (em, i) {
@@ -274,34 +405,46 @@
   }
 
   /* ---------- 팝업북 ---------- */
-  function onBookTap() {
-    var me = S.me();
-    var book = isMine() ? (me && me.book) : hostBook();
-    if (!book) {
-      if (isMine()) { U.sfx.open(); MV.flow.openBookShop(); }
-      else { U.toast('이 오두막엔 아직 팝업북이 없어요 📖'); }
-      return;
+  function bookOf(no) {
+    if (isMine()) {
+      var me = S.me();
+      return (me && me.book) || null;
     }
-    openBook(true);
+    if (no === 'J') return MV.data.JIHOON.book;
+    var h = no ? S.house(no) : null;
+    return (h && h.book) || null;
   }
-
-  function hostBook() {
-    var h = hostNo ? S.house(hostNo) : null;
-    return (h && h.book) || (isMine() && S.me() ? S.me().book : null);
-  }
+  function hostBook() { return bookOf(hostNo); }
 
   function openBook(cheer) {
-    var me = S.me();
-    var book = isMine() ? (me && me.book) : hostBook();
+    var book = bookOf(hostNo);
     if (!book) return;
     U.sfx.open();
     if (cheer) {
       U.sfx.sparkle();
       setTimeout(function () { U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8); }, 520);
     }
-    // 진짜 종이 3D 팝업북 (MV.popupBook)
+    var mine = isMine();
+    var pct = book.openPct;
     if (MV.popupBook) {
-      MV.popupBook.open({ title: book.title, img: book.img });
+      MV.popupBook.open({
+        title: book.title, img: book.img,
+        openPct: (pct == null ? 100 : pct),
+        onChange: function (v) {
+          if (!mine) return;
+          var me = S.me();
+          if (me && me.book) me.book.openPct = Math.round(v);
+        },
+        onClose: function (v) {
+          if (!mine) return;
+          var me = S.me();
+          if (me && me.book) {
+            me.book.openPct = Math.round(v);
+            S.save();
+          }
+          renderBook();
+        }
+      });
       return;
     }
     // 폴백: 기존 뷰어
@@ -321,15 +464,30 @@
     v.setAttribute('aria-hidden', 'true');
   }
 
+  function bookState(book) {
+    var pct = book && book.openPct;
+    if (pct == null) pct = 100;
+    pct = Math.max(0, Math.min(100, pct));
+    if (pct < 15) return 'closed';
+    if (pct < 85) return 'half';
+    return 'open';
+  }
+
   function renderBook() {
-    var me = S.me();
-    var book = isMine() ? (me && me.book) : hostBook();
+    var book = bookOf(hostNo);
     var bs = U.$('#bookSpot');
     if (!bs) return;
     var v = U.$('#bookViewer');
     if (v) { v.classList.remove('on'); v.setAttribute('aria-hidden', 'true'); }
     bs.style.display = book ? '' : 'none';
-    U.$('#bookTitle').textContent = book ? '『' + book.title + '』' : '';
+    if (book) {
+      bs.dataset.state = bookState(book);
+      var img = U.$('#bkPhotoImg');
+      if (img) { if (book.img) img.src = book.img; else img.removeAttribute('src'); }
+    }
+    var t = U.$('#bookTitle');
+    if (t) t.textContent = book ? '『' + book.title + '』' : '';
+    applyFurn();
   }
 
   /* ---------- 시계 ---------- */
@@ -356,22 +514,21 @@
     }
   }
 
-  /* ---------- 산 소품(상점 아이템) ---------- */
+  /* ---------- 산 소품(상점 아이템) — 벽난로 주변 고정 소품 ---------- */
   var DECOR_POS = {
-    garland:  { l: 18.0, t: 32.4, w: 130 },
-    wreath:   { l: 22.5, t: 30.0, w: 88 },
-    firewood: { l: 26.0, t: 62.0, w: 110 },
-    snowglobe:{ l: 47.6, t: 42.6, w: 68 },
-    lamp:     { l: 88.5, t: 47.0, w: 88 }
+    garland:  { l: 6.2,  t: 24.0, w: 150 },
+    wreath:   { l: 15.0, t: 31.0, w: 92 },
+    firewood: { l: 16.8, t: 52.0, w: 120 },
+    lamp:     { l: 59.5, t: 10.5, w: 84 }
   };
-  var DECOR_EMO = { garland: '🎊', wreath: '🌿', firewood: '🪵', snowglobe: '🔮', lamp: '🏮' };
+  var DECOR_EMO = { garland: '🎊', wreath: '🌿', firewood: '🪵', lamp: '🏮' };
   function renderDecor() {
     var box = U.$('#cabinDecor'); if (!box) return;
     box.innerHTML = '';
     var list = hostNo ? S.equippedOf(hostNo) : [];
     list.forEach(function (id) {
       var p = DECOR_POS[id];
-      if (!p) return;
+      if (!p) return;                       // 스노우볼은 가구 슬롯이 담당
       var s = U.el('span', 'cdecor cdecor-' + id, DECOR_EMO[id] || '✨');
       s.style.left = p.l + '%';
       s.style.top = p.t + '%';
@@ -380,11 +537,12 @@
       s.style.fontSize = Math.round(p.w * 0.62) + 'px';
       box.appendChild(s);
     });
+    applyFurn();
   }
 
-  /* ---------- 방 벽 포스터 (최대 2장) ---------- */
+  /* ---------- 방 벽 포스터 4칸 ---------- */
   function postersFor(no) {
-    if (no === 'J') return ['assets/santa_photo.webp', null];
+    if (no === 'J') return ['assets/santa_photo.webp', null, 'assets/santa_cut.webp', null];
     var me = S.me();
     if (me && me.no === no) return me.posters || [];
     var h = S.house(no);
@@ -431,7 +589,7 @@
       MV.ui.modal({
         title: '📰 벽 포스터',
         sub: (isSpecial() ? '지훈이의 집' : ((S.house(hostNo) && S.house(hostNo).nick) || '이웃집')) + ' 오두막',
-        body: '<div class="frame-view"><img src="' + src + '" alt="벽 포스터"></div>' +
+        body: '<div class="poster-view"><img src="' + src + '" alt="벽 포스터"></div>' +
           '<p class="note">이 집 주인이 벽에 붙여둔 포스터예요.<br>내 오두막 빈 포스터 자리를 누르면 나만의 포스터를 붙일 수 있어요.</p>'
       });
     } else {
@@ -440,7 +598,7 @@
   }
 
   /* ---------- 방 안 TV (유튜브 직접 재생) ---------- */
-  var tvApiP = null, tvPlayer = null, tvNow = -1;
+  var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null;
 
   function loadYt() {
     if (tvApiP) return tvApiP;
@@ -473,6 +631,14 @@
     };
   }
 
+  function standbyText(main, sub) {
+    var e = tvScreenEls();
+    if (!e.stand) return;
+    var b = e.stand.querySelector('b'), sm = e.stand.querySelector('small');
+    if (b && main) b.innerHTML = main;
+    if (sm) sm.textContent = sub;
+  }
+
   function playChannel(i) {
     var PL = MV.data.TV_PLAYLIST.list;
     var item = PL[i];
@@ -480,75 +646,113 @@
     var e = tvScreenEls();
     if (!e.live) return;
     tvNow = i;
-    if (MV.music) MV.music.pause();          // 오르골은 잠시 멈춤
-    if (e.stand) e.stand.classList.add('hide');
-    if (e.tv) { e.tv.classList.add('has-video', 'tv-on'); }
-    if (e.poster) {
-      e.poster.hidden = false;
-      e.poster.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg)';
-      e.poster.innerHTML = '<span>▶</span>';
-    }
+    if (MV.music) MV.music.pause();
+    // 영상이 실제로 재생되기 전까지는 '신호 잡는 중' 화면을 유지한다
+    if (e.stand) { e.stand.classList.remove('hide'); e.stand.classList.add('loading'); }
+    standbyText('JIHOON<br>TV', '신호 잡는 중…');
+    if (e.poster) { e.poster.hidden = true; e.poster.style.backgroundImage = ''; e.poster.innerHTML = ''; }
+    if (e.tv) e.tv.classList.add('tv-on');
     killPlayer();
     U.sfx.good();
+    if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+
+    // 썸네일이 실제로 받아질 때만 화면 배경으로 쓴다 (실패하면 까만 화면 대신 대기 화면 유지)
+    var thumb = 'https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg';
+    try {
+      var im = new Image();
+      im.onload = function () {
+        var p = U.$('#tvRoomPoster');
+        if (!p || tvNow !== i) return;
+        p.style.backgroundImage = 'url(' + thumb + ')';
+        p.innerHTML = '<span>▶</span>';
+      };
+      im.src = thumb;
+    } catch (err) {}
+
+    tvWatch = setTimeout(function () {
+      if (tvNow !== i) return;
+      if (tvState().playing) return;
+      if (e.tv) e.tv.classList.remove('tv-on');
+      standbyText('JIHOON<br>TV', '영상을 못 불러왔어요 · 다른 채널');
+    }, 9000);
 
     loadYt().then(function (YT) {
       if (!YT || !YT.Player) {
-        if (e.poster) { e.poster.hidden = false; e.poster.innerHTML = '<span>⚠️</span>'; }
+        standbyText('JIHOON<br>TV', '지금은 TV 신호가 약해요');
         U.toast('TV 신호를 못 잡았어요 · 잠시 뒤 다시 눌러 주세요', 2600);
+        tvNow = -1;
+        if (MV.music) MV.music.resume();
         return;
       }
       var slot = U.$('#tvRoomPlayer');
       if (!slot) return;
-      slot.innerHTML = '<div id="tvRoomPlayer"></div>';
-      tvPlayer = new YT.Player('tvRoomPlayer', {
-        videoId: item.yt,
-        playerVars: {
-          autoplay: 1, playsinline: 1, controls: 0, rel: 0, fs: 0,
-          modestbranding: 1, iv_load_policy: 3, disablekb: 1
-        },
-        events: {
-          onReady: function (ev) {
-            try { ev.target.setVolume(100); ev.target.playVideo(); } catch (err) {}
+      slot.innerHTML = '<div id="tvYtHost"></div>';
+      try {
+        tvPlayer = new YT.Player('tvYtHost', {
+          videoId: item.yt,
+          playerVars: {
+            autoplay: 1, playsinline: 1, controls: 0, rel: 0, fs: 0,
+            modestbranding: 1, iv_load_policy: 3, disablekb: 1
           },
-          onStateChange: function (ev) {
-            if (ev.data === 1) {                  // 실제 재생 시작
-              var p = U.$('#tvRoomPoster');
-              if (p) p.hidden = true;
+          events: {
+            onReady: function (ev) {
+              try { ev.target.setVolume(100); ev.target.playVideo(); } catch (err) {}
+            },
+            onStateChange: function (ev) {
+              if (ev.data === 1) {
+                // 실제로 재생이 흐르고 있는지 확인한 뒤에만 대기 화면을 걷는다
+                setTimeout(function () {
+                  var ok = false;
+                  try { ok = ev.target.getCurrentTime() > 0.15; } catch (e3) { ok = false; }
+                  if (!ok) return;
+                  var st = U.$('#tvStandby');
+                  if (st) { st.classList.add('hide'); st.classList.remove('loading'); }
+                  var p = U.$('#tvRoomPoster');
+                  if (p) p.hidden = true;
+                  if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+                }, 800);
+              }
+              if (ev.data === 0) {
+                standbyText('JIHOON<br>TV', '다음 채널을 골라 주세요');
+                var sd = U.$('#tvStandby');
+                if (sd) sd.classList.remove('hide');
+                var p2 = U.$('#tvRoomPoster');
+                if (p2) { p2.hidden = false; p2.innerHTML = '<span>▶</span>'; }
+              }
+            },
+            onError: function (ev) {
+              try { console.warn('[tv] yt error', ev.data); } catch (e2) {}
+              var blocked = (ev.data === 101 || ev.data === 150);
+              var st2 = U.$('#tvStandby');
+              if (st2) { st2.classList.remove('hide', 'loading'); }
+              standbyText('JIHOON<br>TV', blocked ? '원본 채널에서만 재생돼요' : '다른 채널을 골라 주세요');
+              U.toast(blocked
+                ? '이 영상은 원본 채널에서만 재생돼요 · 다른 채널을 골라 주세요'
+                : '영상을 틀지 못했어요 · 다른 채널을 골라 주세요', 3000);
+              if (MV.music) MV.music.resume();
+              tvNow = -1;
+              if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+              var tv = U.$('#retroTv');
+              if (tv) tv.classList.remove('tv-on', 'has-video');
             }
-            if (ev.data === 0) {                  // 끝나면 포스터로 복귀
-              var p2 = U.$('#tvRoomPoster');
-              if (p2) { p2.hidden = false; p2.innerHTML = '<span>▶</span>'; }
-            }
-          },
-          onError: function (ev) {
-            try { console.warn('[tv] yt error', ev.data); } catch (e2) {}
-            var blocked = (ev.data === 101 || ev.data === 150);
-            var p = U.$('#tvRoomPoster');
-            if (p) {
-              p.hidden = false;
-              p.innerHTML = '<span>' + (blocked ? '🔒' : '⚠️') + '</span>';
-            }
-            U.toast(blocked
-              ? '이 영상은 원본 채널에서만 재생돼요 · 다른 채널을 골라 주세요'
-              : '영상을 틀지 못했어요 · 다른 채널을 골라 주세요', 3000);
-            if (MV.music) MV.music.resume();
-            tvNow = -1;
-            var tv = U.$('#retroTv');
-            if (tv) tv.classList.remove('tv-on', 'has-video');
           }
-        }
-      });
+        });
+      } catch (err) {
+        standbyText('JIHOON<br>TV', '다른 채널을 골라 주세요');
+      }
     });
   }
 
   function stopTv(silent) {
     killPlayer();
     tvNow = -1;
+    if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+    standbyText('JIHOON<br>TV', '눌러서 채널');
     var e = tvScreenEls();
-    if (e.stand) e.stand.classList.remove('hide');
-    if (e.poster) { e.poster.hidden = true; e.poster.style.backgroundImage = ''; }
+    if (e.stand) e.stand.classList.remove('hide', 'loading');
+    if (e.poster) { e.poster.hidden = true; e.poster.style.backgroundImage = ''; e.poster.innerHTML = ''; }
     if (e.tv) e.tv.classList.remove('has-video', 'tv-on');
-    if (MV.music) MV.music.resume();        // 오르골 다시
+    if (MV.music) MV.music.resume();
     if (!silent) U.toast('TV를 껐어요 📺');
   }
 
@@ -557,7 +761,8 @@
   /* ---------- 홈 ---------- */
   function setHost(no) {
     if (hostNo !== no) stopTv(true);
-    hostNo = no;    var h = S.house(no);
+    hostNo = no;
+    var h = S.house(no);
     var nm = U.$('#cabinName');
     if (isSpecial()) {
       nm.innerHTML = '★ 지훈이의 집';
@@ -571,17 +776,33 @@
 
     if (!inited) setup();
     else applyCover(false);
+    editMode = false; editSel = null;
+    U.$('#cabin').classList.remove('furn-edit');
+    var bar = U.$('#editBar'); if (bar) bar.hidden = true;
+    var eb = U.$('#btnEdit');
+    if (eb) { eb.hidden = !isMine(); eb.classList.remove('on'); }
+
     renderBook();
     renderTree();
     renderDecor();
-    renderFrame();
     renderPosters();
+    applyFurn();
     var cs = clockState();
     setClockHands(cs.h, cs.m);
 
     // 방 안 소심이 인형 (내 방이면 옷입히기, 이웃집이면 착장 구경)
     if (MV.sosimi && typeof MV.sosimi.mountCabin === 'function') {
       MV.sosimi.mountCabin(U.$('#cabinPlane'), hostNo, isMine());
+      var cont = U.$('#cabinSosimi');
+      if (cont && !cont.dataset.editBound) {
+        cont.dataset.editBound = '1';
+        cont.addEventListener('click', function (e) {
+          if (!editMode) return;
+          e.stopPropagation(); e.preventDefault();
+          U.sfx.tap();
+          pickFurn('sosimi');
+        }, true);
+      }
     }
 
     // 이 집 주인이 고른 오르골 BGM
@@ -589,8 +810,13 @@
     MV.music.play(bgm);
 
     var hint = U.$('#cHint');
-    hint.classList.remove('hide');
-    setTimeout(function () { hint.classList.add('hide'); }, 7000);
+    if (hint) {
+      hint.innerHTML = isMine()
+        ? '↔ 화살표로 방 둘러보기 · 📰 포스터 · 📺 지훈 TV · 🪑 가구 배치'
+        : '↔ 화살표로 방 둘러보기 · 📰 포스터 · 📺 지훈 TV';
+      hint.classList.remove('hide');
+      setTimeout(function () { hint.classList.add('hide'); }, 7000);
+    }
   }
 
   MV.cabin = {
@@ -598,9 +824,12 @@
     clockState: clockState, renderBook: renderBook, renderTree: renderTree,
     isMine: isMine, isSpecial: isSpecial, applyCover: applyCover,
     openBook: openBook, closeBook: closeBook,
-    renderDecor: renderDecor, renderFrame: renderFrame, frameFor: frameFor,
+    renderDecor: renderDecor,
     renderPosters: renderPosters, postersFor: postersFor,
     playChannel: playChannel, stopTv: stopTv, tvState: tvState,
-    get host() { return hostNo; }
+    applyFurn: applyFurn, toggleEdit: toggleEdit,
+    zoneCell: zoneCell,
+    get host() { return hostNo; },
+    get editing() { return editMode; }
   };
 })(window, document);

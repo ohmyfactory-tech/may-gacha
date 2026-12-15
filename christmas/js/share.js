@@ -58,7 +58,7 @@
     if (o) items.push({ k: 'orn', t: '유리구슬 장식' });
     if (o && o.gold) items.push({ k: 'gold', t: '황금 소심이' });
     if (mine && me.book) items.push({ k: 'book', t: '입체 팝업북' });
-    if (mine && me.frameImg) items.push({ k: 'frame', t: '벽 액자 사진' });
+    if (mine && me.posters && me.posters.filter(Boolean).length) items.push({ k: 'frame', t: '벽 포스터' });
     if (mine && me.flags && typeof me.flags.fortune === 'number') {
       var f = MV.data.FORTUNES[me.flags.fortune];
       if (f) items.push({ k: 'fortune', t: f.t });

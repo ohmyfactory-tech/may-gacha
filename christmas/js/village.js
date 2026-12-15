@@ -12,6 +12,25 @@
   var pz = null, plots = [], slots = [], built = false, sleighBusy = false;
 
   /* ---------- 좌표 계산 ---------- */
+  /* 큰 트리(전나무) 실루엣 — 집이 트리를 살짝이라도 가리지 않도록
+     높이(t)에 따른 나무 반폭을 근사해 두고, 걸리는 집은 바깥으로 밀어낸다. */
+  function canopyHW(y) {
+    var t = (y - treeTop) / TH;
+    if (t < 0.03 || t > 0.94) return 0;
+    return Math.min(256, 18 + 268 * t);
+  }
+  var HOUSE_W = 96, HOUSE_H = 106, HOUSE_ANCH = 0.88, TREE_PAD = 8;
+  function hitsTree(x, y) {
+    var top = y - HOUSE_H * HOUSE_ANCH, bot = top + HOUSE_H;
+    for (var k = 0; k <= 8; k++) {
+      var yy = top + (bot - top) * k / 8;
+      var hw = canopyHW(yy);
+      if (!hw) continue;
+      if (x + HOUSE_W / 2 > CX - hw - TREE_PAD && x - HOUSE_W / 2 < CX + hw + TREE_PAD) return true;
+    }
+    return false;
+  }
+
   function ringPlan() {
     // 8개 고리, 합계 529채 (안쪽 → 바깥쪽) — 지도 그림 안쪽에만 놓는다
     var radii = [300, 360, 420, 480, 540, 600, 660, 720];
@@ -21,10 +40,13 @@
       var n = counts[r], rad = radii[r];
       for (var i = 0; i < n; i++) {
         var ang = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI / n) + r * 0.19;
+        // 트리에 걸리면 같은 각도로 바깥쪽 여백까지 밀어낸다
+        var rad2 = rad;
+        while (rad2 < 980 && hitsTree(CX + Math.cos(ang) * rad2, CY + Math.sin(ang) * rad2)) rad2 += 5;
         out.push({
-          x: CX + Math.cos(ang) * rad,
-          y: CY + Math.sin(ang) * rad,
-          ring: r, ang: ang
+          x: CX + Math.cos(ang) * rad2,
+          y: CY + Math.sin(ang) * rad2,
+          ring: r, ang: ang, push: rad2 - rad
         });
       }
     }
@@ -420,7 +442,8 @@
       '</svg>';
   }
 
-  var JH = { x: 1152, y: 1258 };
+  /* 지훈이의 집 — 트리 외곽을 가리지 않는 광장 오른쪽 여백 */
+  var JH = { x: 1352, y: 1288 };
   function renderJihoon() {
     var old = U.$('#vJihoon'); if (old) old.remove();
     var layer = U.$('#houseLayer'); if (!layer) return;
@@ -501,12 +524,30 @@
 
   function fitScale() {
     var st = U.$('#villageStage').getBoundingClientRect();
+    if (!st.width || !st.height) return 0.2;
     return Math.min(st.width / MAP, st.height / MAP);
   }
   function defaultScale() {
     var st = U.$('#villageStage').getBoundingClientRect();
+    if (!st.width || !st.height) return 0.42;
     var cover = Math.max(st.width / MAP, st.height / MAP);
     return U.clamp(cover * 0.999, 0.2, 1.2);
+  }
+
+  /* 트리를 화면 한가운데로 — 화면 크기가 아직 0이면 잠시 뒤 다시 */
+  function centerTree(animate) {
+    if (!pz) return;
+    var st = U.$('#villageStage').getBoundingClientRect();
+    if (!st.width || !st.height) {
+      setTimeout(function () { centerTree(animate); }, 80);
+      return;
+    }
+    if (pz.vw !== st.width || pz.vh !== st.height) {
+      pz.vw = st.width; pz.vh = st.height;
+      pz.minScale = Math.min(fitScale() * 1.05, defaultScale());
+    }
+    var s = pz.s < pz.minScale ? defaultScale() : pz.s;
+    pz.centerOn(CX, CY, s, !!animate);
   }
 
   function focusHouse(no, open, scale) {
@@ -576,6 +617,11 @@
 
   /* ---------- 초기화 ---------- */
   function init() {
+    var sr0 = U.$('#villageStage').getBoundingClientRect();
+    if (!sr0.width || !sr0.height) {          // 화면이 아직 레이아웃되지 않았다면 다음 프레임에
+      requestAnimationFrame(init);
+      return;
+    }
     plots = ringPlan();
     slots = slotPlan();
     var tw = U.$('#plazaTree');
@@ -603,12 +649,13 @@
     pz.minScale = Math.min(fitScale() * 1.05, defaultScale());
     pz.s = defaultScale();
     pz.centerOn(CX, CY, pz.s, false);
+    centerTree();
     buildLamps();
 
     // HUD
     U.$('#zoomIn').onclick = function () { U.sfx.tap(); pz.zoomBy(1.35); };
     U.$('#zoomOut').onclick = function () { U.sfx.tap(); pz.zoomBy(1 / 1.35); };
-    U.$('#centerBtn').onclick = function () { U.sfx.tap(); pz.centerOn(CX, CY, defaultScale(), true); };
+    U.$('#centerBtn').onclick = function () { U.sfx.tap(); pz.centerOn(CX, CY, Math.max(pz.s, defaultScale()), true); };
     U.$('#btnMine').onclick = function () {
       var me = S.me();
       if (me) { U.sfx.open(); focusHouse(me.no, true); }
@@ -653,10 +700,12 @@
     houseSVG: houseSVG, jihoonSVG: jihoonSVG, openTree3D: openTree3D,
     jihoonPos: JH,
     centerHome: function () {
+      centerTree(false);
       var me = S.me(); if (!me) return;
       var p = plots[me.no - 1]; if (!p) return;
       pz.centerOn(p.x, p.y, Math.max(defaultScale(), 0.5), true);
     },
+    centerTree: centerTree,
     get pz() { return pz; },
     center: function () { if (pz) pz.centerOn(CX, CY, defaultScale(), true); }
   };

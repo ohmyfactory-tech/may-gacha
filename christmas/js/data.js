@@ -179,7 +179,7 @@
     threads: '',
     frame: 'assets/santa_photo.webp',
     book: { title: '지훈이의 겨울 기록', img: 'assets/santa_photo.webp' },
-    pos: { x: 1152, y: 1258 },
+    pos: { x: 1352, y: 1288 },
     house: null   // store.js 에서 정의 시 채움
   };
 
@@ -201,7 +201,7 @@
     { no: 29,  nick: '솜사탕',     text: '라디오 오르골 너무 좋아요. 오늘은 이 곡으로 🎶' },
     { no: 88,  nick: '별똥별',     text: '코코아 한 잔 하러 놀러왔어요 ☕' },
     { no: 529, nick: '겨울숲',     text: '마지막 529호! 마을 완성 축하해요 🎉' },
-    { no: 'J', nick: '메이1호',    text: '지훈이의 집 액자에 걸린 사진이 너무 예뻐요 😍' },
+    { no: 'J', nick: '메이1호',    text: '지훈이의 집 벽에 붙은 사진이 너무 예뻐요 😍' },
     { no: 'J', nick: '눈꽃송이',   text: 'TV 틀어서 L.O.V.E 듣고 갑니다 🎶 메리 크리스마스!' }
   ];
 
@@ -212,25 +212,60 @@
     fortunes: [0, 1, 2, 3, 4, 5, 6, 7]
   };
 
-  /* 시계 위치(오두막 배경 대비 %) — 벽난로 오른쪽 벽 상단 */
-  var CLOCK = { cx: 36.3, cy: 26.2, d: 8.9 };
+  /* ==================================================================
+     오두막 배경 1993 × 1122 (v4 파노라마 · 오른쪽 침대 구역 확장)
+     아래 좌표는 모두 배경 이미지 대비 % — left/top 은 왼쪽·위 기준
+     ================================================================== */
 
-  /* 벽 액자 위치(오두막 배경 대비 %) — 책상 위 벽면 */
-  var FRAME = { left: 50.5, top: 29.6, w: 10.6, h: 12.6 };
+  /* 시계 바늘 위치(배경 % ) — 배경에 그려진 벽시계 얼굴 위에 바늘만 얹는다 */
+  var CLOCK = { cx: 24.85, cy: 23.7, d: 5.0 };
 
-  /* 벽 포스터 자리(오두막 배경 대비 %) — 넓어진 통나무 벽의 위쪽 두 자리 */
+  /* 벽 포스터 자리 4칸(2행 × 2열) — 시계와 둥근 창 사이 통나무 벽 */
   var POSTERS = [
-    { l: 43.6, t: 8.6, w: 7.5, h: 12.6, rot: -1.8 },
-    { l: 52.2, t: 8.6, w: 7.5, h: 12.6, rot: 1.5 }
+    { l: 30.2, t: 5.2, w: 6.0, h: 14.2, rot: -1.8 },
+    { l: 37.4, t: 5.2, w: 6.0, h: 14.2, rot: 1.5 },
+    { l: 30.2, t: 20.4, w: 6.0, h: 14.2, rot: 1.2 },
+    { l: 37.4, t: 20.4, w: 6.0, h: 14.2, rot: -1.4 }
   ];
 
-  /* 레트로 TV(콘솔 위) · 팝업북(책상 가운데) · 오두막 트리(책상 오른쪽) */
-  var TVBOX = { l: 30.4, t: 33.2, w: 18.0 };
-  var BOOKBOX = { l: 55.0, t: 44.3, w: 11.0, h: 4.6 };
-  var CABIN_TREE = { l: 66.0, t: 42.0, w: 8.0 };
+  /* '지훈존' 빈 원목 2단 진열대 (창문 오른쪽 · 침대 위 벽) — 칸을 비워 둔 굿즈 자리
+     l/t/w/h = 배경 % (좌상단 기준). cells = 진열대 상자 안에서의 비율(0~1)
+     → 나중에 응원봉·보이스 키링·잡지를 이 6칸에 그대로 올린다. */
+  var JIHOON_ZONE = {
+    l: 68.0, t: 21.6, w: 15.0, h: 17.7,
+    cells: [
+      { l: 0.110, t: 0.107, w: 0.225, h: 0.340, n: '왼쪽 위' },
+      { l: 0.390, t: 0.107, w: 0.226, h: 0.340, n: '가운데 위' },
+      { l: 0.670, t: 0.107, w: 0.235, h: 0.340, n: '오른쪽 위' },
+      { l: 0.110, t: 0.520, w: 0.225, h: 0.350, n: '왼쪽 아래' },
+      { l: 0.390, t: 0.520, w: 0.226, h: 0.350, n: '가운데 아래' },
+      { l: 0.670, t: 0.520, w: 0.235, h: 0.350, n: '오른쪽 아래' }
+    ]
+  };
 
-  /* 둥근 창문(오두막 배경 1402x1122 기준 %) — 창문 눈 애니메이션 마스크 */
-  var WINDOW = { cx: 78.8, cy: 30.45, r: 7.13, barW: 1.4, barH: 1.75, barCx: 78.8, barCy: 30.45 };
+  /* 둥근 창문(배경 %) — 창문 눈 애니메이션 마스크 */
+  var WINDOW = { cx: 52.3, cy: 27.0, r: 4.6, barW: 1.15, barH: 1.7, barCx: 52.3, barCy: 27.0 };
+
+  /* ---------------- 가구 배치 편집(슬롯 스왑) ----------------
+     slots : 가구가 놓이는 자리 (l, t = 바닥 기준점 / 배경 %)
+     items : 옮길 수 있는 가구 (w, h = 배경 % 크기, slot = 처음 놓이는 자리)
+     → 사용자가 두 가구를 고르면 서로의 slot 이 맞바뀐다. */
+  var FURN = {
+    slots: {
+      bench:    { l: 25.3, t: 50.2, n: '벤치 위' },
+      desk:     { l: 38.2, t: 44.5, n: '책상 위' },
+      deskR:    { l: 44.6, t: 44.5, n: '책상 오른쪽' },
+      floorMid: { l: 52.0, t: 66.0, n: '방 가운데 바닥' },
+      floorR:   { l: 60.5, t: 67.5, n: '침대 앞 바닥' }
+    },
+    items: [
+      { id: 'tv',     n: '지훈 TV',      w: 11.0, h: 16.1, slot: 'bench' },
+      { id: 'book',   n: '팝업북',       w: 9.6,  h: 5.7,  slot: 'desk' },
+      { id: 'globe',  n: '스노우볼',     w: 3.6,  h: 6.4,  slot: 'deskR' },
+      { id: 'sosimi', n: '소심이 인형',  w: 8.6,  h: 20.3, slot: 'floorMid' },
+      { id: 'tree',   n: '오두막 미니 트리', w: 7.4, h: 22.9, slot: 'floorR' }
+    ]
+  };
 
   /* 금고 위치(오두막 배경 대비 %) — v3에서 제거(3단 서랍장·금고 삭제) */
 
@@ -240,7 +275,7 @@
     SEED_HOUSES: SEED_HOUSES, SEED_ORNAMENTS: SEED_ORNAMENTS,
     FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
     WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT,
-    TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, FRAME: FRAME, POSTERS: POSTERS,
-    TVBOX: TVBOX, BOOKBOX: BOOKBOX, CABIN_TREE: CABIN_TREE
+    TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, POSTERS: POSTERS, FURN: FURN,
+    JIHOON_ZONE: JIHOON_ZONE
   };
 })(window);

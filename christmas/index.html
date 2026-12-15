@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=9">
-<link rel="stylesheet" href="css/sosimi.css?v=9">
-<link rel="stylesheet" href="css/popupbook.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/sosimi.css?v=10">
+<link rel="stylesheet" href="css/popupbook.css?v=10">
 </head>
 <body>
 <div id="app">
@@ -144,22 +144,17 @@
         <!-- 내가 산 꾸미기 소품 -->
         <div id="cabinDecor"></div>
 
-        <!-- 벽 포스터 — 마스킹테이프로 붙인 세로 포스터 (최대 2장) -->
+        <!-- 벽 포스터 — 마스킹테이프로 붙인 세로 포스터 4칸 -->
         <div class="poster-wall" id="posterWall"></div>
 
-        <!-- 벽 액자 — 원하는 사진 걸기 -->
-        <div class="wall-frame" id="wallFrame" role="button" aria-label="벽 액자">
-          <span class="wf-hook"></span>
-          <div class="wf-body">
-            <div class="wf-mat">
-              <img id="wfImg" alt="벽 액자 사진" hidden>
-              <div class="wf-empty" id="wfEmpty"><span>🖼️</span></div>
-            </div>
-          </div>
-          <span class="wf-plate" id="wfPlate">액자</span>
+        <!-- '지훈존' 빈 원목 2단 진열대 (굿즈 진열 자리 · 칸을 비워 둔다) -->
+        <div class="zone-shelf" id="zoneShelf" aria-label="지훈존 진열대">
+          <img src="assets/shelf_jihoon.webp" alt="">
+          <div class="zone-cells" id="zoneCells"></div>
         </div>
 
-        <!-- 레트로 클레이 TV — 지훈 TV -->
+        <!-- 레트로 클레이 TV — 지훈 TV (가구 슬롯) -->
+        <div class="furn" id="fTv" data-item="tv">
         <div class="retro-tv" id="retroTv" role="button" aria-label="지훈 TV 켜기">
           <span class="tv-halo"></span>
           <svg class="tv-svg" viewBox="0 0 170 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -221,19 +216,32 @@
           </div>
           <button class="tv-chbtn" id="tvChBtn" aria-label="채널 바꾸기">채널 ▾</button>
         </div>
-
-        <!-- 3D 동화 팝업북 (책상 위 닫힌 책 · 누르면 펼쳐진다) -->        <div class="book-spot" id="bookSpot">
-          <span class="bk-pages"></span>
-          <span class="bk-cover"><span>POP-UP</span></span>
-          <span class="bk-glint"></span>
-          <div class="book-title" id="bookTitle"></div>
         </div>
 
-        <!-- 오두막 트리 -->
-        <div class="cabin-tree" id="cabinTree">
-          <img src="assets/tree_cut.webp" alt="">
-          <div class="lights" id="cabinTreeLights"></div>
-          <div id="cabinTreeOrns"></div>
+        <!-- 3D 동화 팝업북 (책상 위 책 · openPct 만큼 펼쳐진 모습) -->
+        <div class="furn" id="fBook" data-item="book">
+          <div class="book-spot" id="bookSpot" data-open="0">
+            <span class="bk-pages"></span>
+            <span class="bk-cover"><span>POP-UP</span></span>
+            <span class="bk-open"><span class="bk-leaf"></span><span class="bk-leaf r"></span></span>
+            <span class="bk-photo"><img id="bkPhotoImg" alt="팝업북 사진"></span>
+            <span class="bk-glint"></span>
+            <div class="book-title" id="bookTitle"></div>
+          </div>
+        </div>
+
+        <!-- 미니 스노우볼 (상점 소품 · 가구 슬롯) -->
+        <div class="furn" id="fGlobe" data-item="globe" hidden>
+          <span class="globe" id="globeItem">🔮</span>
+        </div>
+
+        <!-- 오두막 트리 (가구 슬롯) -->
+        <div class="furn" id="fTree" data-item="tree">
+          <div class="cabin-tree" id="cabinTree">
+            <img src="assets/tree_cut.webp" alt="">
+            <div class="lights" id="cabinTreeLights"></div>
+            <div id="cabinTreeOrns"></div>
+          </div>
         </div>
 
         <!-- 벽시계 바늘 -->
@@ -258,16 +266,24 @@
       <button class="chip tap" id="btnBackV">← 마을</button>
       <div class="chip" id="cabinName">🏡 내 오두막</div>
       <div style="display:flex;gap:8px">
+        <button class="iconbtn" id="btnEdit" aria-label="가구 배치" hidden>🪑</button>
         <button class="iconbtn" id="btnHelpC" aria-label="도움말">?</button>
         <button class="iconbtn" id="btnSoundC" aria-label="소리">🔊</button>
       </div>
     </div>
 
-    <div class="hint-line" id="cHint">🖼️ 액자 · 📰 포스터 · 📺 지훈 TV · 🧦 양말을 눌러보세요</div>
+    <div class="pan-hint" id="panHint">→ 오른쪽 끝에 아늑한 침대 · 지훈존 진열대</div>
+
+    <div class="hint-line" id="cHint">↔ 화살표로 방 둘러보기 · 📰 포스터 · 📺 지훈 TV</div>
+
+    <div class="edit-bar" id="editBar" hidden>
+      <span id="editTip">🪑 옮길 가구 두 개를 차례로 눌러요</span>
+      <button class="dockbtn primary mini" id="btnEditDone">완료</button>
+    </div>
 
     <div class="hud bottom" style="gap:8px">
       <button class="dockbtn" id="btnGuest">📖 방명록</button>
-      <button class="dockbtn" id="btnJukebox">🎵 라디오</button>
+      <button class="dockbtn" id="btnDress">🦌 옷입히기</button>
       <button class="dockbtn primary" id="btnCabinVillage">🏘 마을로</button>
     </div>
   </section>
@@ -316,20 +332,20 @@
   </div>
 </div>
 
-<script src="js/data.js?v=9"></script>
-<script src="js/util.js?v=9"></script>
-<script src="js/store.js?v=9"></script>
-<script src="js/music.js?v=9"></script>
-<script src="js/ui.js?v=9"></script>
-<script src="js/sosimi.js?v=9"></script>
-<script src="js/share.js?v=9"></script>
-<script src="js/pz.js?v=9"></script>
-<script src="js/intro.js?v=9"></script>
-<script src="js/flow.js?v=9"></script>
-<script src="js/village.js?v=9"></script>
-<script src="js/cabin.js?v=9"></script>
-<script src="js/popupbook.js?v=9" defer></script>
-<script src="js/admin.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/util.js?v=10"></script>
+<script src="js/store.js?v=10"></script>
+<script src="js/music.js?v=10"></script>
+<script src="js/ui.js?v=10"></script>
+<script src="js/sosimi.js?v=10"></script>
+<script src="js/share.js?v=10"></script>
+<script src="js/pz.js?v=10"></script>
+<script src="js/intro.js?v=10"></script>
+<script src="js/flow.js?v=10"></script>
+<script src="js/village.js?v=10"></script>
+<script src="js/cabin.js?v=10"></script>
+<script src="js/popupbook.js?v=10" defer></script>
+<script src="js/admin.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

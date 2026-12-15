@@ -58,6 +58,7 @@
       guestbooks: {},    // { "7": [ {id, nick, no, text, at} ] }
       advent: {},        // { "15": {sticker, coins, fortune, at} }
       lastAttend: '',    // 마지막 출석일 (YYYY-MM-DD)
+      pendingCoins: 0,   // 비입주자가 모아둔 눈송이 (입주할 때 합산)
       lockPreview: false,
       updatedAt: 0
     };
@@ -104,10 +105,18 @@
     if (!s.flags || typeof s.flags !== 'object') s.flags = {};
     if (!s.guestbooks || typeof s.guestbooks !== 'object') s.guestbooks = {};
     if (!s.advent || typeof s.advent !== 'object') s.advent = {};
+    if (typeof s.pendingCoins !== 'number' || !isFinite(s.pendingCoins)) s.pendingCoins = 0;
     if (s.me) {
       if (typeof s.me.coins !== 'number') s.me.coins = 0;
       if (!Array.isArray(s.me.inventory)) s.me.inventory = [];
       if (!Array.isArray(s.me.equipped)) s.me.equipped = [];
+      // 벽 포스터는 항상 4칸(자리 번호 유지)
+      var pc = (MV.data.POSTERS || []).length || 4;
+      if (!Array.isArray(s.me.posters)) s.me.posters = [];
+      while (s.me.posters.length < pc) s.me.posters.push(null);
+      s.me.posters = s.me.posters.slice(0, pc);
+      if (!s.me.cabinLayout || typeof s.me.cabinLayout !== 'object') s.me.cabinLayout = {};
+      if (s.me.book && s.me.book.openPct == null) s.me.book.openPct = 100;
     }
     return s;
   }
@@ -177,10 +186,13 @@
         roof: info.roof, door: info.door, createdAt: Date.now(), mine: true
       };
       s.houses[String(no)] = house;
+      var carry = Math.max(0, s.pendingCoins || 0);   // 비입주자로 모아둔 눈송이 합산
+      s.pendingCoins = 0;
       s.me = {
         no: no, nickname: info.nickname, threads: info.threads || '',
         roof: info.roof, door: info.door, movedAt: Date.now(),
-        coins: 20, inventory: [], equipped: ['wreath'],
+        coins: 20 + carry, inventory: [], equipped: ['wreath'],
+        posters: [null, null, null, null], cabinLayout: {},
         flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
       };
       this.save();
@@ -238,14 +250,19 @@
       return !!(me && me.flags && me.flags[k]);
     },
 
-    /* ---------- 눈송이 코인 ---------- */
+    /* ---------- 눈송이 코인 (비입주자는 pendingCoins 에 쌓는다) ---------- */
     coins: function () {
       var me = this.state.me;
-      return me && typeof me.coins === 'number' ? me.coins : 0;
+      if (me) return typeof me.coins === 'number' ? me.coins : 0;
+      return Math.max(0, this.state.pendingCoins || 0);
     },
     addCoins: function (n) {
       var me = this.state.me;
-      if (!me) return 0;
+      if (!me) {
+        this.state.pendingCoins = Math.max(0, (this.state.pendingCoins || 0) + n);
+        this.save();
+        return this.state.pendingCoins;
+      }
       me.coins = Math.max(0, (me.coins || 0) + n);
       this.save();
       return me.coins;
@@ -334,6 +351,7 @@
       if (this.state.advent[key]) return null;
       this.state.advent[key] = { sticker: pack.sticker, coins: pack.coins, fortune: pack.fortune, at: Date.now() };
       if (me) me.coins = (me.coins || 0) + pack.coins;
+      else this.state.pendingCoins = Math.max(0, (this.state.pendingCoins || 0) + pack.coins);
       this.save();
       return this.state.advent[key];
     },
@@ -342,11 +360,11 @@
     /* ---------- 출석 ---------- */
     attend: function () {
       var me = this.state.me;
-      if (!me) return 0;
       var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
       if (this.state.lastAttend === today) return 0;
       this.state.lastAttend = today;
-      me.coins = (me.coins || 0) + 3;
+      if (me) me.coins = (me.coins || 0) + 3;
+      else this.state.pendingCoins = Math.max(0, (this.state.pendingCoins || 0) + 3);
       this.save();
       return 3;
     },

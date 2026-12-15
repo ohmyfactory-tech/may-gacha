@@ -32,21 +32,26 @@
     MV.music.play('carol');
     applyTod();
     var got = S.attend();
+    if (MV.ui && MV.ui.syncCoins) MV.ui.syncCoins();
     if (got) setTimeout(function () { U.toast('오늘의 출석 ❄️ 눈송이 +' + got, 2400); }, 700);
     if (!villageReady) {
-      // 레이아웃이 잡힌 뒤 초기화
+      // 레이아웃이 잡힌 뒤 초기화 (두 프레임 뒤 — display 직후 크기 0 방지)
       requestAnimationFrame(function () {
-        try {
-          MV.village.init();
-          villageReady = true;
-          if (focusMine) setTimeout(function () {
-            var me = S.me(); if (me) MV.village.centerHome();
-          }, 260);
-        } catch (e) { console.error(e); }
+        requestAnimationFrame(function () {
+          try {
+            MV.village.init();
+            villageReady = true;
+            setTimeout(function () { MV.village.centerTree(false); }, 60);
+            if (focusMine) setTimeout(function () {
+              var me = S.me(); if (me) MV.village.centerHome();
+            }, 260);
+          } catch (e) { console.error(e); }
+        });
       });
     } else {
       MV.village.refresh();
       if (MV.village.pz) { MV.village.pz.resize(true); }
+      MV.village.centerTree(false);
       if (focusMine) {
         var me = S.me();
         if (me) setTimeout(function () { MV.village.centerHome(); }, 120);
