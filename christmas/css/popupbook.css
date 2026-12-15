@@ -221,7 +221,7 @@
   transition-delay: .16s;
 }
 #mv-popupbook .pb-layer-front {
-  transform: translateY(46px) translateZ(24px) rotateX(var(--popup-angle, -90deg));
+  transform: translateY(58px) translateZ(26px) rotateX(var(--popup-angle, -90deg));
   transition-delay: .24s;
 }
 /* All popups originate at the spine fold */
@@ -287,10 +287,10 @@
 /* MIDDLE: ARCH PHOTO FRAME */
 #mv-popupbook .pb-arch {
   position: absolute;
-  left: -65px;
+  left: -58px;
   bottom: 0;
-  width: 130px;
-  height: 195px;
+  width: 116px;
+  height: 172px;
   border: 7px solid #d7b77c;
   border-bottom: 0;
   border-radius: 75px 75px 0 0;

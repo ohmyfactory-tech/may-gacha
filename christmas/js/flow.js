@@ -405,7 +405,25 @@
   }
 
   /* ============ 지훈 TV (유튜브) ============ */
-  var tvPlaying = false;
+  var tvPlaying = false, ytApi = null, ytPlayer = null;
+
+  /* YouTube IFrame API 는 TV 를 처음 열 때만 지연 로드 */
+  function loadYtApi() {
+    if (ytApi) return ytApi;
+    ytApi = new Promise(function (resolve) {
+      if (w.YT && w.YT.Player) { resolve(w.YT); return; }
+      var prev = w.onYouTubeIframeAPIReady;
+      w.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+        resolve(w.YT);
+      };
+      var sc = d.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api';
+      d.head.appendChild(sc);
+      setTimeout(function () { if (w.YT && w.YT.Player) resolve(w.YT); }, 8000);
+    });
+    return ytApi;
+  }
 
   function openTv() {
     var PL = MV.data.TV_PLAYLIST;
@@ -435,44 +453,84 @@
         '</div>' +
         '<div class="tv-now" id="tvNow">📻 지금은 오르골이 흐르고 있어요 — 곡을 고르면 잠시 멈춰요</div>' +
         '<div class="tv-list" id="tvList">' + rows + '</div>' +
-        '<p class="note">박지훈 공식 YouTube 영상이 TV 화면 안에서 재생돼요.<br>TV를 닫으면 오르골이 다시 이어집니다.</p>' +
+        '<p class="note">박지훈 공식 YouTube 영상이 TV 화면 안에서 재생돼요.<br>일부 영상은 채널 설정상 재생이 막혀 있어요 · TV를 닫으면 오르골이 이어져요.</p>' +
       '</div>';
 
     MV.ui.modal({
       title: '📺 지훈 TV', sub: '오두막 TV로 박지훈 노래를 골라 들어요', body: body, wide: true,
       onOpen: function () {
+        loadYtApi();
         var list = U.$('#tvList');
         list.onclick = function (e) {
           var btn = e.target.closest('.tv-item');
           if (!btn) return;
           var item = PL.list[parseInt(btn.dataset.i, 10)];
           if (!item) return;
-          playTv(item);
           Array.prototype.forEach.call(list.children, function (c) { c.classList.remove('on'); });
           btn.classList.add('on');
+          playTv(item);
         };
       },
       onClose: function () {
+        if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
+        ytPlayer = null;
         if (!tvPlaying) return;
         tvPlaying = false;
-        U.$('#tvNow') && null;
         if (MV.music && U.getSound()) MV.music.resume();
       }
     });
   }
 
   function playTv(item) {
-    var slot = U.$('#tvSlot'), st = U.$('#tvStandby');
+    var slot = U.$('#tvSlot'), st = U.$('#tvStandby'), now = U.$('#tvNow');
     if (!slot) return;
-    slot.innerHTML = '<iframe class="tv-iframe" src="https://www.youtube.com/embed/' + item.yt +
-      '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="' + U.esc(item.t) +
-      '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen frameborder="0"></iframe>';
-    if (st) st.style.display = 'none';
+    st.style.display = 'none';
+    if (now) now.innerHTML = '▶ <b>' + U.esc(item.t) + '</b> 재생 중 · 오르골은 잠시 멈췄어요';
     if (MV.music) MV.music.pause();
     tvPlaying = true;
-    var now = U.$('#tvNow');
-    if (now) now.innerHTML = '▶ <b>' + U.esc(item.t) + '</b> 재생 중 · 오르골은 잠시 멈췄어요';
-    U.sfx.good();
+
+    /* 곡을 바꾸면 이전 플레이어는 버리고 새로 만든다 (차단 영상 뒤 재생 대비) */
+    if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
+    ytPlayer = null;
+    slot.innerHTML = '<div id="tvPlayer"></div>' +
+      '<div class="tv-poster" id="tvPoster" style="background-image:url(https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg)">' +
+        '<span>▶</span><small>' + U.esc(item.t) + '</small></div>';
+
+    loadYtApi().then(function (YT) {
+      if (!YT || !U.$('#tvSlot')) return;
+      ytPlayer = new YT.Player('tvPlayer', {
+        videoId: item.yt,
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, origin: w.location.origin },
+        events: {
+          onReady: function (ev) {
+            try { ev.target.setVolume(100); ev.target.playVideo(); } catch (e) {}
+          },
+          onStateChange: function (ev) {
+            if (ev.data === 1) {   // PLAYING — 영상이 실제로 시작되면 포스터를 걷는다
+              var po = U.$('#tvPoster');
+              if (po) po.classList.add('hide');
+            }
+          },
+          onError: function (ev) {
+            /* 101·150 = 원본 채널이 '퍼가기'를 막아둔 영상 */
+            var blocked = (ev.data === 101 || ev.data === 150);
+            var box = U.$('#tvSlot');
+            if (!box) return;
+            ytPlayer = null;
+            box.innerHTML =
+              '<div class="tv-blocked">' +
+                '<span>' + (blocked ? '🔒' : '⚠️') + '</span>' +
+                '<p>' + (blocked ? '이 영상은 원본 채널에서만 재생할 수 있어요' : '이 영상을 재생하지 못했어요') + '</p>' +
+                '<a class="tv-open" href="https://www.youtube.com/watch?v=' + item.yt + '" target="_blank" rel="noopener">YouTube에서 보기 ↗</a>' +
+              '</div>';
+            if (now) now.innerHTML = (blocked ? '🔒 ' : '⚠️ ') + '<b>' + U.esc(item.t) + '</b> · 다른 곡을 골라보세요';
+            tvPlaying = false;
+            if (MV.music && U.getSound()) MV.music.resume();
+          }
+        }
+      });
+      U.sfx.good();
+    });
   }
 
   /* ============ 벽 액자 ============ */
