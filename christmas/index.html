@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>메이마을 크리스마스 대작전 🎄</title>
+<meta name="description" content="메이마을 크리스마스 대작전 — 마을을 돌아다니고, 오두막의 비밀 금고를 열고, 나만의 트리를 꾸며보세요!">
+<meta property="og:title" content="메이마을 크리스마스 대작전 🎄">
+<meta property="og:description" content="눈 내리는 메이마을에서 트리 꾸미기 대작전! 서랍장 단서로 비밀 금고를 열어라 ⭐">
+<meta name="theme-color" content="#2E5D3E">
+<style>
+:root{
+  --spring:#6EC574; --lemon:#F9E547; --peach:#FA9A85;
+  --cream:#FFF6E9; --pine:#2E5D3E; --berry:#C94F4F; --gold:#FFD98E;
+  --ink:#3B2F2A; --soft:#8A6F5C;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background:linear-gradient(180deg,#1d3a4f 0%,#2E5D3E 55%,#3d5a45 100%);
+  color:var(--ink); min-height:100vh; overflow-x:hidden;
+  -webkit-user-select:none; user-select:none;
+}
+#snowfield{position:fixed;inset:0;pointer-events:none;z-index:5;}
+.flake{position:absolute;top:-5vh;color:#fff;opacity:.85;animation:fall linear infinite;}
+@keyframes fall{to{transform:translateY(110vh) rotate(240deg);}}
+#app{max-width:520px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom));position:relative;z-index:10;}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 6px;}
+h1{font-size:19px;margin:0;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);letter-spacing:-.3px;}
+h1 small{display:block;font-size:11px;font-weight:500;color:var(--gold);letter-spacing:0;}
+.iconbtn{
+  border:none;background:rgba(255,255,255,.16);color:#fff;width:40px;height:40px;border-radius:14px;
+  font-size:18px;cursor:pointer;backdrop-filter:blur(4px);transition:transform .15s;
+}
+.iconbtn:active{transform:scale(.9);}
+
+/* scene tabs */
+.tabs{display:flex;gap:8px;margin:10px 0 12px;}
+.tab{
+  flex:1;border:none;padding:11px 6px;border-radius:16px;font-size:14px;font-weight:700;cursor:pointer;
+  background:rgba(255,255,255,.14);color:#fff;transition:all .2s;
+}
+.tab.on{background:var(--cream);color:var(--pine);box-shadow:0 4px 14px rgba(0,0,0,.25);}
+
+/* stage */
+.stage{border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#e8f2f7;border:3px solid rgba(255,255,255,.5);}
+.stage svg{display:block;width:100%;height:auto;}
+.scene{display:none;}
+.scene.on{display:block;animation:pop .35s ease;}
+@keyframes pop{0%{opacity:0;transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+
+.hotspot{cursor:pointer;transition:transform .2s;transform-origin:center;transform-box:fill-box;}
+.hotspot:hover{transform:scale(1.06);}
+.hotspot.wiggle{animation:wig .5s ease;}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.char{cursor:pointer;transition:transform .15s;transform-origin:center bottom;transform-box:fill-box;}
+.char.bounce{animation:bnc .5s ease;}
+@keyframes bnc{0%{transform:translateY(0)}35%{transform:translateY(-10px) scale(1.05)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
+.drawer-face{cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:center;}
+.drawer-face.open{transform:translateY(34px) rotateX(28deg);}
+.hintpulse{animation:hpt 1.6s ease infinite;}
+@keyframes hpt{0%,100%{opacity:.35}50%{opacity:1}}
+.twinkle{animation:twk 2.2s ease infinite;}
+@keyframes twk{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* action rows */
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.btn{
+  flex:1;min-width:120px;border:none;border-radius:16px;padding:13px 10px;font-size:13.5px;font-weight:700;
+  cursor:pointer;color:#fff;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);transition:transform .15s;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.94);}
+.btn.green{background:var(--spring);box-shadow:0 4px 12px rgba(110,197,116,.4);}
+.btn.peach{background:var(--peach);box-shadow:0 4px 12px rgba(250,154,133,.4);}
+.btn.gold{background:#E8B54A;box-shadow:0 4px 12px rgba(232,181,74,.4);}
+.btn.ghost{background:rgba(255,255,255,.14);}
+
+/* tray */
+.tray{
+  margin-top:12px;background:var(--cream);border-radius:20px;padding:10px 12px 12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.3);
+}
+.tray h3{margin:0 0 2px;font-size:13px;color:var(--pine);}
+.tray p{margin:0 0 8px;font-size:11px;color:var(--soft);}
+.tray-items{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;min-height:58px;align-items:center;}
+.orn{
+  flex:0 0 52px;width:52px;height:52px;border-radius:14px;border:2px solid transparent;background:#fff;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;transition:transform .15s;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+.orn svg{width:100%;height:100%;}
+.orn.sel{border-color:var(--spring);transform:translateY(-4px) scale(1.08);}
+.orn:active{transform:scale(.9);}
+.tray-empty{font-size:12px;color:var(--soft);}
+
+/* modals */
+.overlay{
+  position:fixed;inset:0;background:rgba(20,25,20,.55);z-index:60;display:none;
+  align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);
+}
+.overlay.on{display:flex;}
+.modal{
+  background:var(--cream);border-radius:24px;max-width:400px;width:100%;max-height:86vh;overflow-y:auto;
+  padding:20px;animation:pop .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.modal h2{margin:0 0 4px;font-size:18px;color:var(--pine);}
+.modal .sub{margin:0 0 14px;font-size:12.5px;color:var(--soft);line-height:1.55;}
+.close-x{float:right;border:none;background:#efe6d6;color:var(--soft);width:30px;height:30px;border-radius:10px;font-size:14px;cursor:pointer;}
+
+/* songs */
+.song{border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:10px;padding:10px 12px;}
+.song .top{display:flex;align-items:center;gap:10px;}
+.song .play{
+  border:none;background:var(--spring);color:#fff;width:42px;height:42px;border-radius:50%;font-size:15px;cursor:pointer;flex:0 0 42px;
+}
+.song .meta{flex:1;min-width:0;}
+.song .meta b{display:block;font-size:14px;color:var(--ink);}
+.song .meta span{font-size:11.5px;color:var(--soft);}
+.song .yt{display:block;margin-top:8px;font-size:12px;color:#c0392b;font-weight:700;text-decoration:none;}
+.player{margin-top:10px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;}
+.player iframe{width:100%;height:100%;border:0;display:block;}
+
+/* safe keypad */
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:240px;margin:12px auto 4px;}
+.key{
+  border:none;background:#fff;border-radius:14px;padding:13px 0;font-size:18px;font-weight:700;color:var(--ink);
+  cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .1s;
+}
+.key:active{transform:scale(.92);}
+.safe-display{
+  text-align:center;font-size:26px;letter-spacing:10px;color:var(--pine);background:#fff;border-radius:14px;
+  padding:10px 0;margin:4px auto 8px;max-width:240px;font-weight:800;box-shadow:inset 0 2px 5px rgba(0,0,0,.1);
+}
+.shake{animation:shk .4s;}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* wish + house forms */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--pine);margin-bottom:6px;}
+.field input[type=text],.field textarea{
+  width:100%;border:2px solid #e7dcc6;border-radius:14px;padding:11px 12px;font-size:14px;font-family:inherit;
+  background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;
+}
+.field textarea{resize:none;height:70px;}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;}
+.sw{width:40px;height:40px;border-radius:12px;border:3px solid transparent;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .15s;}
+.sw.sel{border-color:var(--ink);transform:scale(1.1);}
+.swatch-label{font-size:11px;color:var(--soft);margin-top:4px;}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:rgba(46,93,62,.95);color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:16px;
+  opacity:0;transition:all .3s;z-index:90;pointer-events:none;max-width:88vw;text-align:center;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* speech bubble */
+#bubble{
+  position:fixed;z-index:80;background:#fff;border-radius:16px;padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--ink);
+  box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:240px;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+#bubble.on{opacity:1;}
+#bubble:after{content:"";position:absolute;bottom:-8px;left:24px;border:8px solid transparent;border-top-color:#fff;border-bottom:0;}
+
+/* visit banner */
+#visitbar{
+  display:none;margin:10px 0 2px;background:linear-gradient(90deg,var(--peach),var(--lemon));border-radius:18px;
+  padding:12px 14px;color:#5b3327;font-weight:700;font-size:13.5px;box-shadow:0 6px 16px rgba(0,0,0,.25);
+  align-items:center;gap:8px;animation:pop .4s;
+}
+#visitbar.on{display:flex;}
+.heartfx{position:fixed;z-index:85;font-size:26px;pointer-events:none;animation:rise 1.4s ease forwards;}
+@keyframes rise{0%{opacity:1;transform:translateY(0) scale(.6)}20%{transform:translateY(-30px) scale(1.15) rotate(-8deg)}100%{opacity:0;transform:translateY(-140px) scale(1) rotate(10deg)}}
+
+.note{font-size:11px;color:var(--soft);line-height:1.5;margin-top:8px;text-align:center;}
+.footer{margin-top:18px;text-align:center;color:rgba(255,255,255,.65);font-size:11px;line-height:1.6;}
+.count-badge{position:absolute;top:-6px;right:-6px;background:var(--berry);color:#fff;border-radius:10px;font-size:9.5px;padding:1px 5px;font-weight:800;}
+</style>
+</head>
+<body>
+<div id="snowfield"></div>
+<div id="app">
+  <header>
+    <h1>메이마을 크리스마스 대작전<small>🎄 숨은 장식을 찾아 트리를 빛내줘!</small></h1>
+    <button class="iconbtn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
+  </header>
+
+  <div id="visitbar">🏡 <span id="visitbarText"></span></div>
+
+  <div class="tabs">
+    <button class="tab on" id="tabVillage">🏘️ 마을 광장</button>
+    <button class="tab" id="tabCabin">🏡 산타의 오두막</button>
+  </div>
+
+  <!-- ============ VILLAGE ============ -->
+  <div class="stage scene on" id="sceneVillage">
+    <svg viewBox="0 0 800 520" aria-label="마을 광장">
+      <defs>
+        <linearGradient id="vsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#173049"/><stop offset=".6" stop-color="#2c5064"/><stop offset="1" stop-color="#7fa8b8"/>
+        </linearGradient>
+        <linearGradient id="vsnow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ddeaf0"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="520" fill="url(#vsky)"/>
+      <circle cx="680" cy="80" r="34" fill="#FFF3C9" opacity=".9"/>
+      <circle cx="668" cy="72" r="30" fill="url(#vsky)"/>
+      <g fill="#fff" class="twinkle">
+        <circle cx="80" cy="60" r="2.4"/><circle cx="180" cy="110" r="2"/><circle cx="300" cy="50" r="2.4"/>
+        <circle cx="430" cy="90" r="2"/><circle cx="540" cy="55" r="2.4"/><circle cx="740" cy="150" r="2"/>
+      </g>
+      <!-- distant hills -->
+      <path d="M0 340 Q200 260 420 330 T800 320 V520 H0 Z" fill="#cfe0e8" opacity=".8"/>
+      <!-- ground snow -->
+      <path d="M0 370 Q250 330 520 365 T800 355 V520 H0 Z" fill="url(#vsnow)"/>
+      <rect y="400" width="800" height="120" fill="#f2f8fa"/>
+
+      <!-- ============ GIANT CENTERPIECE TREE ============ -->
+      <g id="giantTree" class="hotspot" data-spot="gianttree">
+        <ellipse cx="400" cy="470" rx="120" ry="18" fill="#d8e6ec"/>
+        <rect x="388" y="398" width="24" height="42" rx="6" fill="#7A4E2D"/>
+        <path d="M400 120 L470 230 L330 230 Z" fill="#2E5D3E"/>
+        <path d="M400 170 L488 285 L312 285 Z" fill="#356B46"/>
+        <path d="M400 225 L508 350 L292 350 Z" fill="#3D7A4E"/>
+        <path d="M400 285 L525 405 L275 405 Z" fill="#468a57"/>
+        <!-- golden lights -->
+        <g id="giantLights" fill="#FFD98E">
+          <circle cx="360" cy="215" r="5" class="twinkle"/><circle cx="440" cy="222" r="5" class="twinkle" style="animation-delay:.4s"/>
+          <circle cx="345" cy="278" r="5" class="twinkle" style="animation-delay:.8s"/><circle cx="402" cy="262" r="5" class="twinkle" style="animation-delay:.2s"/>
+          <circle cx="458" cy="280" r="5" class="twinkle" style="animation-delay:1s"/><circle cx="330" cy="338" r="5" class="twinkle" style="animation-delay:.6s"/>
+          <circle cx="400" cy="325" r="5" class="twinkle" style="animation-delay:1.2s"/><circle cx="470" cy="340" r="5" class="twinkle" style="animation-delay:.3s"/>
+          <circle cx="315" cy="392" r="5" class="twinkle" style="animation-delay:.9s"/><circle cx="398" cy="378" r="5" class="twinkle" style="animation-delay:.5s"/>
+          <circle cx="482" cy="395" r="5" class="twinkle" style="animation-delay:1.1s"/>
+        </g>
+        <!-- big star topper -->
+        <path d="M400 70 l14 32 35 3 -27 23 8 34 -30 -19 -30 19 8 -34 -27 -23 35 -3 Z" fill="#F9E547" stroke="#E8B54A" stroke-width="3" class="twinkle"/>
+        <!-- wish tag appears here -->
+        <g id="wishTag" style="display:none">
+          <rect x="342" y="300" width="116" height="34" rx="17" fill="#fff" opacity=".96"/>
+          <text id="wishTagText" x="400" y="322" text-anchor="middle" font-size="14" fill="#C94F4F" font-weight="700">🌟 나의 소망</text>
+        </g>
+        <text x="400" y="497" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">✨ 마을의 거대 트리 — 탭해서 소망 걸기</text>
+      </g>
+
+      <!-- ============ MAILBOX 우체통 ============ -->
+      <g id="mailbox" class="hotspot" data-spot="mailbox">
+        <ellipse cx="130" cy="452" rx="55" ry="10" fill="#d8e6ec"/>
+        <rect x="108" y="392" width="10" height="52" fill="#6d4c33"/>
+        <g id="mailboxLid">
+          <path d="M85 392 v-34 a35 26 0 0 1 70 0 v34 Z" fill="#C94F4F"/>
+          <rect x="80" y="388" width="80" height="12" rx="6" fill="#a83c3c"/>
+          <rect x="93" y="360" width="54" height="7" rx="3.5" fill="#f4e3c8"/>
+        </g>
+        <path d="M78 352 a42 30 0 0 1 84 0" fill="none" stroke="#a83c3c" stroke-width="10" stroke-linecap="round"/>
+        <text x="120" y="342" text-anchor="middle" font-size="15">📮</text>
+        <text x="120" y="480" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">우체통</text>
+      </g>
+
+      <!-- ============ GIFT SHOP 선물 가게 ============ -->
+      <g id="giftshop" class="hotspot" data-spot="giftshop">
+        <ellipse cx="620" cy="446" rx="110" ry="14" fill="#d8e6ec"/>
+        <rect x="540" y="300" width="160" height="140" rx="10" fill="#FFF0DB" stroke="#E0CBA4" stroke-width="3"/>
+        <path d="M528 302 L620 240 L712 302 Z" fill="#C94F4F"/>
+        <path d="M528 302 h184 v14 h-184 Z" fill="#a83c3c"/>
+        <rect x="560" y="340" width="46" height="52" rx="6" fill="#9fd3f0" stroke="#7fb8d8" stroke-width="3" id="shopWindow"/>
+        <line x1="583" y1="340" x2="583" y2="392" stroke="#7fb8d8" stroke-width="3"/>
+        <rect x="556" y="336" width="54" height="8" rx="4" fill="#C94F4F" opacity=".8"/>
+        <rect x="640" y="356" width="42" height="84" rx="8" fill="#8B5A3C"/>
+        <circle cx="671" cy="400" r="4" fill="#F9E547"/>
+        <text x="620" y="272" text-anchor="middle" font-size="15">🎁</text>
+        <text x="620" y="478" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">선물 가게</text>
+        <!-- window gift peek -->
+        <g id="shopGift" style="display:none"><text x="583" y="378" text-anchor="middle" font-size="22">🎀</text></g>
+      </g>
+
+      <!-- ============ COCOA CART 코코아 마차 ============ -->
+      <g id="cocoaCart" class="hotspot" data-spot="cocoa">
+        <ellipse cx="280" cy="462" rx="80" ry="11" fill="#d8e6ec"/>
+        <rect x="215" y="390" width="130" height="58" rx="10" fill="#FA9A85"/>
+        <path d="M205 392 L280 348 L355 392 Z" fill="#FFF0DB" stroke="#E0CBA4" stroke-width="3"/>
+        <rect x="222" y="448" width="14" height="24" rx="4" fill="#5b4632"/>
+        <rect x="324" y="448" width="14" height="24" rx="4" fill="#5b4632"/>
+        <circle cx="229" cy="472" r="12" fill="#4a3a2c"/><circle cx="229" cy="472" r="5" fill="#8a7a66"/>
+        <circle cx="331" cy="472" r="12" fill="#4a3a2c"/><circle cx="331" cy="472" r="5" fill="#8a7a66"/>
+        <text x="280" y="428" text-anchor="middle" font-size="20">☕</text>
+        <g id="cocoaSteam" style="display:none" opacity=".7">
+          <path d="M268 340 q6 -12 0 -22 q-6 -10 0 -20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M292 340 q6 -12 0 -22 q-6 -10 0 -20" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <text x="280" y="496" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">코코아 마차</text>
+      </g>
+
+      <!-- ============ SNOWMAN 눈사람 지훈 ============ -->
+      <g class="char" data-char="snowman">
+        <ellipse cx="520" cy="472" rx="55" ry="9" fill="#d8e6ec"/>
+        <circle cx="520" cy="418" r="42" fill="#fff" stroke="#dfe9ee" stroke-width="2"/>
+        <circle cx="520" cy="356" r="30" fill="#fff" stroke="#dfe9ee" stroke-width="2"/>
+        <circle cx="511" cy="350" r="3.5" fill="#333"/><circle cx="529" cy="350" r="3.5" fill="#333"/>
+        <path d="M513 362 q7 6 14 0" stroke="#c96" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="504" cy="359" r="4.5" fill="#FA9A85" opacity=".6"/><circle cx="536" cy="359" r="4.5" fill="#FA9A85" opacity=".6"/>
+        <path d="M502 340 l10 -6 M530 334 l10 6" stroke="#5b4632" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M498 336 q22 -22 44 0 l-4 8 q-18 -16 -36 0 Z" fill="#C94F4F"/>
+        <circle cx="520" cy="330" r="4" fill="#fff"/>
+        <path d="M486 402 l-18 -14 M554 402 l18 -14" stroke="#7A4E2D" stroke-width="4" stroke-linecap="round"/>
+        <path d="M484 336 l-14 -10 M484 336 l-4 -16" stroke="#7A4E2D" stroke-width="3" stroke-linecap="round"/>
+        <text x="520" y="498" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">윙깅이 눈사람</text>
+      </g>
+
+      <!-- ============ SANTA SLEIGH 산타 썰매 ============ -->
+      <g id="sleigh" class="hotspot" data-spot="sleigh">
+        <ellipse cx="700" cy="492" rx="70" ry="8" fill="#d8e6ec"/>
+        <path d="M650 440 q0 -26 50 -26 q50 0 50 26 l-8 26 h-84 Z" fill="#C94F4F"/>
+        <path d="M642 468 q-14 2 -14 -10 l6 -4 q0 8 10 6 Z" fill="#E8B54A"/>
+        <path d="M640 466 h120 q10 0 10 -12" fill="none" stroke="#E8B54A" stroke-width="7" stroke-linecap="round"/>
+        <rect x="662" y="418" width="76" height="14" rx="7" fill="#a83c3c"/>
+        <text x="676" y="432" font-size="14">🎁</text><text x="700" y="430" font-size="14">🎀</text><text x="722" y="432" font-size="14">🧸</text>
+        <g id="sleighBell" style="display:none"><text x="746" y="420" font-size="18">🔔</text></g>
+        <text x="700" y="512" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">산타 썰매</text>
+      </g>
+
+      <!-- ============ CHARACTERS ============ -->
+      <!-- 박지훈 산타 -->
+      <g class="char" data-char="santa">
+        <ellipse cx="58" cy="478" rx="46" ry="8" fill="#d8e6ec"/>
+        <path d="M28 470 q-6 -60 30 -60 q36 0 30 60 q-30 10 -60 0 Z" fill="#C94F4F"/>
+        <circle cx="58" cy="392" r="30" fill="#ffe9d6"/>
+        <circle cx="48" cy="390" r="3.2" fill="#333"/><circle cx="68" cy="390" r="3.2" fill="#333"/>
+        <path d="M50 401 q8 7 16 0" stroke="#c96" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="41" cy="398" r="4.5" fill="#FA9A85" opacity=".65"/><circle cx="75" cy="398" r="4.5" fill="#FA9A85" opacity=".65"/>
+        <path d="M26 384 a32 26 0 0 1 64 0 l-4 6 q-28 -18 -56 0 Z" fill="#C94F4F"/>
+        <circle cx="86" cy="380" r="7" fill="#fff"/>
+        <path d="M30 384 q28 -30 56 0 q-4 10 -8 8 q-20 -20 -40 0 q-4 2 -8 -8 Z" fill="#fff"/>
+        <path d="M38 436 q20 -12 40 0 l-3 10 q-17 -9 -34 0 Z" fill="#2E5D3E"/>
+        <rect x="52" y="420" width="12" height="16" rx="4" fill="#F9E547"/>
+        <text x="58" y="500" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">산타 지훈</text>
+      </g>
+
+      <!-- 루돌프 지훈 -->
+      <g class="char" data-char="rudolf">
+        <ellipse cx="196" cy="480" rx="44" ry="8" fill="#d8e6ec"/>
+        <circle cx="196" cy="430" r="34" fill="#B5651D"/>
+        <circle cx="196" cy="462" r="26" fill="#C97B3D"/>
+        <circle cx="186" cy="424" r="3.2" fill="#333"/><circle cx="206" cy="424" r="3.2" fill="#333"/>
+        <circle cx="196" cy="442" r="7" fill="#FA9A85"/>
+        <circle cx="182" cy="432" r="4" fill="#FA9A85" opacity=".6"/><circle cx="210" cy="432" r="4" fill="#FA9A85" opacity=".6"/>
+        <path d="M172 404 l-8 -22 M180 402 l-2 -20 M220 404 l8 -22 M212 402 l2 -20" stroke="#7A4E2D" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="164" cy="378" r="4" fill="#9fd3f0"/><circle cx="228" cy="378" r="4" fill="#9fd3f0"/>
+        <path d="M178 452 q18 8 36 0" stroke="#7A4E2D" stroke-width="2.5" fill="none"/>
+        <path d="M172 456 l-16 6 M220 456 l16 6" stroke="#7A4E2D" stroke-width="3" stroke-linecap="round"/>
+        <text x="196" y="502" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">루돌프 지훈</text>
+      </g>
+
+      <!-- 베이커 요정 지훈 -->
+      <g class="char" data-char="baker">
+        <ellipse cx="440" cy="500" rx="40" ry="7" fill="#d8e6ec"/>
+        <circle cx="440" cy="470" r="24" fill="#ffe9d6"/>
+        <circle cx="432" cy="468" r="2.8" fill="#333"/><circle cx="448" cy="468" r="2.8" fill="#333"/>
+        <path d="M434 477 q6 5 12 0" stroke="#c96" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="426" cy="474" r="3.5" fill="#FA9A85" opacity=".65"/><circle cx="454" cy="474" r="3.5" fill="#FA9A85" opacity=".65"/>
+        <path d="M418 458 a24 18 0 0 1 44 0 l-2 5 q-20 -13 -40 0 Z" fill="#fff" stroke="#e7dcc6" stroke-width="2"/>
+        <circle cx="440" cy="446" r="5" fill="#F9E547"/>
+        <path d="M420 492 q20 -10 40 0 l-2 8 h-36 Z" fill="#fff" stroke="#e7dcc6" stroke-width="2"/>
+        <text x="464" y="486" font-size="16">🥐</text>
+        <text x="440" y="516" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">베이커 요정</text>
+      </g>
+
+      <!-- 뽑봉 응원단 지훈 -->
+      <g class="char" data-char="cheer">
+        <ellipse cx="322" cy="500" rx="40" ry="7" fill="#d8e6ec"/>
+        <circle cx="322" cy="472" r="22" fill="#ffe9d6"/>
+        <circle cx="314" cy="470" r="2.8" fill="#333"/><circle cx="330" cy="470" r="2.8" fill="#333"/>
+        <path d="M312 462 l6 2 M332 462 l-6 2" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M316 479 q6 5 12 0" stroke="#c96" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="308" cy="476" r="3.5" fill="#FA9A85" opacity=".65"/><circle cx="336" cy="476" r="3.5" fill="#FA9A85" opacity=".65"/>
+        <path d="M300 452 a22 16 0 0 1 44 0 l-2 5 q-20 -12 -40 0 Z" fill="#6EC574"/>
+        <path d="M296 496 q26 -12 52 0 l-2 8 h-48 Z" fill="#6EC574"/>
+        <text x="288" y="480" font-size="13" transform="rotate(-20 288 480)">💛</text>
+        <text x="356" y="478" font-size="13" transform="rotate(20 356 478)">💛</text>
+        <text x="322" y="516" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">뽑봉 응원단</text>
+      </g>
+
+      <!-- village radio on bench -->
+      <g id="vRadio" class="hotspot" data-spot="radio">
+        <rect x="712" y="336" width="70" height="42" rx="10" fill="#8B5A3C"/>
+        <rect x="718" y="342" width="58" height="30" rx="7" fill="#5b4632"/>
+        <circle cx="733" cy="357" r="8" fill="#F9E547"/><rect x="746" y="350" width="24" height="4" rx="2" fill="#F9E547"/><rect x="746" y="358" width="24" height="4" rx="2" fill="#FA9A85"/>
+        <path d="M770 340 q10 -14 0 -26 M778 344 q14 -18 0 -34" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/>
+        <text x="747" y="398" text-anchor="middle" font-size="12" fill="#5b7d6a" font-weight="700">📻 주크박스</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ============ CABIN ============ -->
+  <div class="stage scene" id="sceneCabin">
+    <svg viewBox="0 0 800 520" aria-label="산타의 오두막">
+      <defs>
+        <linearGradient id="cwall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8B5A3C"/><stop offset="1" stop-color="#6d4429"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="520" fill="url(#cwall)"/>
+      <g stroke="#5b3a22" stroke-width="3" opacity=".5">
+        <line x1="0" y1="86" x2="800" y2="86"/><line x1="0" y1="172" x2="800" y2="172"/>
+        <line x1="0" y1="258" x2="800" y2="258"/><line x1="0" y1="344" x2="800" y2="344"/>
+      </g>
+      <rect x="0" y="420" width="800" height="100" fill="#7A4E2D"/>
+      <rect x="0" y="416" width="800" height="8" fill="#93683f"/>
+
+      <!-- window -->
+      <g>
+        <rect x="300" y="70" width="120" height="110" rx="10" fill="#173049" stroke="#FFF0DB" stroke-width="8"/>
+        <line x1="360" y1="70" x2="360" y2="180" stroke="#FFF0DB" stroke-width="6"/>
+        <line x1="300" y1="125" x2="420" y2="125" stroke="#FFF0DB" stroke-width="6"/>
+        <circle cx="330" cy="100" r="3" fill="#fff" class="twinkle"/><circle cx="392" cy="150" r="3" fill="#fff" class="twinkle"/>
+        <g id="cabinGarland">
+          <path d="M290 62 q60 26 140 0" stroke="#2E5D3E" stroke-width="10" fill="none"/>
+          <circle cx="320" cy="72" r="4" fill="#C94F4F"/><circle cx="360" cy="80" r="4" fill="#F9E547"/><circle cx="400" cy="72" r="4" fill="#C94F4F"/>
+        </g>
+      </g>
+
+      <!-- ============ FIREPLACE ============ -->
+      <g id="fireplace" class="hotspot" data-spot="fireplace">
+        <rect x="40" y="200" width="150" height="220" rx="8" fill="#a8927c"/>
+        <rect x="58" y="240" width="114" height="150" rx="8" fill="#4a3a2c"/>
+        <rect x="30" y="190" width="170" height="16" rx="8" fill="#c4b2a0"/>
+        <path d="M30 190 q85 -22 170 0" fill="#c4b2a0"/>
+        <g id="fireFlames">
+          <path d="M115 380 q-18 -26 0 -48 q14 18 20 -6 q14 22 2 40 q-10 12 -22 14 Z" fill="#F9A03F" class="twinkle"/>
+          <path d="M115 378 q-9 -16 2 -30 q9 12 12 16 q6 12 -4 18 q-6 4 -10 -4 Z" fill="#F9E547" class="twinkle" style="animation-delay:.5s"/>
+        </g>
+        <g id="fireGlow" style="display:none"><ellipse cx="115" cy="352" rx="60" ry="30" fill="#F9A03F" opacity=".18"/></g>
+        <text x="115" y="446" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">🔥 벽난로</text>
+        <g id="fireStocking" style="display:none">
+          <path d="M150 250 v34 q0 12 12 12 q10 0 10 -10 v-36 Z" fill="#C94F4F"/>
+          <rect x="148" y="246" width="26" height="10" rx="5" fill="#fff"/>
+        </g>
+      </g>
+
+      <!-- ============ WALL CLOCK ============ -->
+      <g id="clock" class="hotspot" data-spot="clock">
+        <circle cx="620" cy="120" r="46" fill="#FFF0DB" stroke="#7A4E2D" stroke-width="6"/>
+        <circle cx="620" cy="120" r="5" fill="#7A4E2D"/>
+        <line id="hourHand" x1="620" y1="120" x2="620" y2="98" stroke="#3B2F2A" stroke-width="5" stroke-linecap="round"/>
+        <line id="minHand" x1="620" y1="120" x2="640" y2="120" stroke="#3B2F2A" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M614 74 l6 -14 6 14 Z" fill="#C94F4F"/>
+        <text x="620" y="186" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">🕰️ 벽시계</text>
+      </g>
+
+      <!-- ============ RADIO (jukebox prop) ============ -->
+      <g id="cRadio" class="hotspot" data-spot="radio">
+        <rect x="700" y="66" width="84" height="56" rx="12" fill="#8B5A3C"/>
+        <rect x="708" y="74" width="68" height="40" rx="8" fill="#5b4632"/>
+        <circle cx="726" cy="94" r="11" fill="#F9E547"/>
+        <rect x="742" y="82" width="28" height="5" rx="2.5" fill="#F9E547"/>
+        <rect x="742" y="92" width="28" height="5" rx="2.5" fill="#FA9A85"/>
+        <rect x="742" y="102" width="28" height="5" rx="2.5" fill="#6EC574"/>
+        <path d="M790 70 q12 -16 0 -30 M798 74 q16 -22 0 -40" stroke="#FFF0DB" stroke-width="3" fill="none" opacity=".7"/>
+        <text x="742" y="146" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">📻 빈티지 라디오</text>
+      </g>
+
+      <!-- ============ 3-TIER DRAWER CABINET ============ -->
+      <g>
+        <rect x="40" y="60" width="200" height="330" rx="14" fill="#93683f" stroke="#5b3a22" stroke-width="4"/>
+        <text x="140" y="46" text-anchor="middle" font-size="13" fill="#FFF0DB" font-weight="700">🗂️ 지훈이의 서랍장</text>
+        <!-- drawer 1 -->
+        <g>
+          <rect class="drawer-face hotspot" data-drawer="1" x="56" y="76" width="168" height="86" rx="10" fill="#B5651D" stroke="#8a4a12" stroke-width="3"/>
+          <rect x="112" y="112" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+          <text x="140" y="102" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="800">1단</text>
+        </g>
+        <!-- drawer 2 -->
+        <g>
+          <rect class="drawer-face hotspot" data-drawer="2" x="56" y="182" width="168" height="86" rx="10" fill="#B5651D" stroke="#8a4a12" stroke-width="3"/>
+          <rect x="112" y="218" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+          <text x="140" y="208" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="800">2단</text>
+        </g>
+        <!-- drawer 3 -->
+        <g>
+          <rect class="drawer-face hotspot" data-drawer="3" x="56" y="288" width="168" height="86" rx="10" fill="#B5651D" stroke="#8a4a12" stroke-width="3"/>
+          <rect x="112" y="324" width="56" height="10" rx="5" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+          <text x="140" y="314" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="800">3단</text>
+        </g>
+      </g>
+
+      <!-- ============ SECRET SAFE ============ -->
+      <g id="safe" class="hotspot" data-spot="safe">
+        <rect x="600" y="250" width="150" height="170" rx="14" fill="#4a5568" stroke="#2d3748" stroke-width="5"/>
+        <rect x="618" y="268" width="114" height="94" rx="10" fill="#5b6a80"/>
+        <g id="safeDoorGlow" style="display:none"><rect x="618" y="268" width="114" height="94" rx="10" fill="#F9E547" opacity=".35"/></g>
+        <circle cx="675" cy="315" r="16" fill="#E8B54A" stroke="#c9992f" stroke-width="3"/>
+        <line x1="675" y1="315" x2="675" y2="301" stroke="#8a6a1f" stroke-width="3"/>
+        <g id="safeStars" style="display:none"><text x="675" y="292" text-anchor="middle" font-size="20">⭐</text></g>
+        <text x="675" y="440" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">🔐 비밀 금고</text>
+        <g id="safeHint" class="hintpulse"><text x="675" y="240" text-anchor="middle" font-size="15">✨</text></g>
+      </g>
+
+      <!-- ============ GIFT BOX ============ -->
+      <g id="giftbox" class="hotspot" data-spot="giftbox">
+        <ellipse cx="420" cy="452" rx="52" ry="9" fill="#5b3a22"/>
+        <rect x="380" y="396" width="80" height="56" rx="8" fill="#6EC574"/>
+        <rect x="374" y="382" width="92" height="20" rx="9" fill="#57b061"/>
+        <rect x="414" y="382" width="12" height="70" fill="#F9E547"/>
+        <path d="M420 382 q-16 -18 -22 -6 q-4 10 22 6 Z M420 382 q16 -18 22 -6 q4 10 -22 6 Z" fill="#F9E547" stroke="#E8B54A" stroke-width="2"/>
+        <text x="420" y="482" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">🎁 깜짝 선물</text>
+      </g>
+
+      <!-- ============ CABIN CHRISTMAS TREE ============ -->
+      <g id="cabinTree">
+        <ellipse cx="260" cy="462" rx="90" ry="13" fill="#5b3a22"/>
+        <rect x="250" y="402" width="20" height="36" rx="5" fill="#7A4E2D"/>
+        <path d="M260 150 L318 236 L202 236 Z" fill="#2E5D3E"/>
+        <path d="M260 190 L332 288 L188 288 Z" fill="#356B46"/>
+        <path d="M260 240 L348 345 L172 345 Z" fill="#3D7A4E"/>
+        <path d="M260 296 L362 408 L158 408 Z" fill="#468a57"/>
+        <g id="cabinLights" fill="#FFD98E" style="display:none">
+          <circle cx="240" cy="222" r="4.5" class="twinkle"/><circle cx="282" cy="228" r="4.5" class="twinkle" style="animation-delay:.5s"/>
+          <circle cx="228" cy="278" r="4.5" class="twinkle" style="animation-delay:.9s"/><circle cx="262" cy="270" r="4.5" class="twinkle" style="animation-delay:.2s"/>
+          <circle cx="298" cy="280" r="4.5" class="twinkle" style="animation-delay:1.1s"/><circle cx="212" cy="332" r="4.5" class="twinkle" style="animation-delay:.7s"/>
+          <circle cx="262" cy="322" r="4.5" class="twinkle" style="animation-delay:1.3s"/><circle cx="308" cy="336" r="4.5" class="twinkle" style="animation-delay:.4s"/>
+          <circle cx="196" cy="388" r="4.5" class="twinkle" style="animation-delay:.8s"/><circle cx="260" cy="380" r="4.5" class="twinkle" style="animation-delay:.1s"/>
+          <circle cx="322" cy="390" r="4.5" class="twinkle" style="animation-delay:1.2s"/>
+        </g>
+        <path d="M260 118 l10 22 24 2 -18 16 5 24 -21 -13 -21 13 5 -24 -18 -16 24 -2 Z" fill="#F9E547" stroke="#E8B54A" stroke-width="2.5" class="twinkle"/>
+        <!-- 8 ornament spots -->
+        <g id="treeSpots"></g>
+        <text x="260" y="496" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">🎄 트리 꾸미기 — 아래 장식을 고르고 트리를 탭!</text>
+      </g>
+
+      <!-- 산타 지훈 in cabin -->
+      <g class="char" data-char="cabinSanta">
+        <ellipse cx="520" cy="470" rx="42" ry="8" fill="#5b3a22"/>
+        <path d="M494 464 q-5 -52 26 -52 q31 0 26 52 q-26 9 -52 0 Z" fill="#C94F4F"/>
+        <circle cx="520" cy="394" r="26" fill="#ffe9d6"/>
+        <circle cx="511" cy="392" r="2.8" fill="#333"/><circle cx="529" cy="392" r="2.8" fill="#333"/>
+        <path d="M513 402 q7 6 14 0" stroke="#c96" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="505" cy="399" r="4" fill="#FA9A85" opacity=".65"/><circle cx="535" cy="399" r="4" fill="#FA9A85" opacity=".65"/>
+        <path d="M492 386 a28 22 0 0 1 56 0 l-3 5 q-25 -16 -50 0 Z" fill="#C94F4F"/>
+        <circle cx="544" cy="382" r="6" fill="#fff"/>
+        <path d="M496 386 q24 -26 48 0 q-3 9 -7 7 q-17 -17 -34 0 q-4 2 -7 -7 Z" fill="#fff"/>
+        <text x="520" y="492" text-anchor="middle" font-size="12" fill="#FFF0DB" font-weight="700">산타 지훈</text>
+      </g>
+
+      <!-- 윙깅이 눈사람 mini in cabin window sill -->
+      <g class="char" data-char="cabinSnowman">
+        <circle cx="470" cy="152" r="17" fill="#fff" stroke="#dfe9ee" stroke-width="2"/>
+        <circle cx="465" cy="149" r="2" fill="#333"/><circle cx="475" cy="149" r="2" fill="#333"/>
+        <path d="M466 155 q4 4 8 0" stroke="#c96" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M458 136 q12 -12 24 0 l-2 5 q-10 -8 -20 0 Z" fill="#C94F4F"/>
+        <text x="470" y="196" text-anchor="middle" font-size="11" fill="#FFF0DB" font-weight="700">윙깅이</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- cabin action rows -->
+  <div class="row" id="cabinActions" style="display:none">
+    <button class="btn gold" id="cardBtn">📸 내 트리 카드 저장</button>
+    <button class="btn peach" id="shareBtn">🔗 내 집 초대 링크 복사</button>
+    <button class="btn ghost" id="houseBtn">🏠 내 집 꾸미기</button>
+    <button class="btn ghost" id="lightsBtn">✨ 전구 켜기</button>
+    <button class="btn ghost" id="resetDecoBtn">🧹 트리 리셋</button>
+  </div>
+
+  <!-- tray -->
+  <div class="tray" id="tray">
+    <h3>🎒 내 장식 모음 <span class="count-badge" id="ornCount">0/12</span></h3>
+    <p>장식을 탭해 선택하고, 오두막 트리의 반짝이는 자리를 탭해서 걸어 줘!</p>
+    <div class="tray-items" id="trayItems"></div>
+  </div>
+
+  <div class="footer">Made with 💛 in 메이마을 · 소리·진행상황은 이 기기에만 저장돼요<br>
+  <a href="#" id="resetAll" style="color:rgba(255,255,255,.6)">처음부터 다시 하기</a></div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="overlay" id="jukeboxOverlay">
+  <div class="modal">
+    <button class="close-x" data-close="jukeboxOverlay">✕</button>
+    <h2>📻 지훈이의 크리스마스 라디오</h2>
+    <p class="sub">메이마을 라디오 채널 — 지금 바로 플레이리스트 on air 🎶</p>
+    <div id="songList"></div>
+  </div>
+</div>
+
+<div class="overlay" id="safeOverlay">
+  <div class="modal" style="max-width:320px">
+    <button class="close-x" data-close="safeOverlay">✕</button>
+    <h2>🔐 비밀 금고</h2>
+    <p class="sub">4자리 암호를 맞춰 보세요. 힌트는 서랍장 어딘가에… 👀</p>
+    <div class="safe-display" id="safeDisplay">····</div>
+    <div class="pad">
+      <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+      <button class="key" data-k="c">지움</button><button class="key" data-k="0">0</button><button class="key" data-k="ok">✔</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="wishOverlay">
+  <div class="modal">
+    <button class="close-x" data-close="wishOverlay">✕</button>
+    <h2>🌟 마을 거대 트리에 소망 걸기</h2>
+    <p class="sub">이번 크리스마스, 나의 소망 한 가지를 이 트리에 걸어 두세요.</p>
+    <div class="field">
+      <textarea id="wishInput" maxlength="40" placeholder="소망을 한 줄로 적어 보세요 (예: 올해는 다 함께 즐거운 크리스마스!)"></textarea>
+    </div>
+    <button class="btn green" id="wishSave" style="width:100%">✨ 소망 걸기</button>
+    <p class="note">💛 지금은 내 소망 하나만 걸 수 있어요 — 나중에 친구들의 소망도 이 트리에 함께 켜지도록 이어 붙일 수 있어요!</p>
+  </div>
+</div>
+
+<div class="overlay" id="houseOverlay">
+  <div class="modal">
+    <button class="close-x" data-close="houseOverlay">✕</button>
+    <h2>🏠 내 집 만들기</h2>
+    <p class="sub">초대 링크와 트리 카드에 새겨질 나의 오두막이에요.</p>
+    <div class="field">
+      <label for="nickInput">집 이름 (닉네임)</label>
+      <input type="text" id="nickInput" maxlength="12" placeholder="나의 닉네임">
+    </div>
+    <div class="field">
+      <label>지붕 색</label>
+      <div class="swatches" id="roofSwatches"></div>
+    </div>
+    <div class="field">
+      <label>문 색</label>
+      <div class="swatches" id="doorSwatches"></div>
+    </div>
+    <button class="btn green" id="houseSave" style="width:100%">💾 저장하기</button>
+  </div>
+</div>
+
+<div id="bubble"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+const ORNAMENTS = {
+  bbangStar:{name:"뽑봉 별", emoji:"🌟", svg:`<svg viewBox="0 0 60 60"><path d="M30 6 l7 16 17 2 -13 11 4 17 -15 -9 -15 9 4 -17 -13 -11 17 -2 Z" fill="#F9E547" stroke="#E8B54A" stroke-width="2.5"/><circle cx="25" cy="27" r="1.8" fill="#3B2F2A"/><circle cx="35" cy="27" r="1.8" fill="#3B2F2A"/><path d="M26 32 q4 4 8 0" stroke="#c96" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="21" cy="31" r="2.4" fill="#FA9A85" opacity=".6"/><circle cx="39" cy="31" r="2.4" fill="#FA9A85" opacity=".6"/></svg>`},
+  winkCookie:{name:"윙크 쿠키", emoji:"🍪", svg:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#D9A05B"/><circle cx="30" cy="30" r="19" fill="#E8B878"/><circle cx="17" cy="20" r="2" fill="#a06a32"/><circle cx="42" cy="18" r="2" fill="#a06a32"/><circle cx="45" cy="38" r="2" fill="#a06a32"/><circle cx="24" cy="27" r="2" fill="#333"/><path d="M34 25 l8 3 -8 3 Z" fill="#333"/><path d="M25 37 q5 5 10 0" stroke="#7a4a20" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`},
+  bunny:{name:"토끼 인형", emoji:"🐰", svg:`<svg viewBox="0 0 60 60"><ellipse cx="22" cy="14" rx="5" ry="13" fill="#fff" stroke="#e3d5c8" stroke-width="2"/><ellipse cx="38" cy="14" rx="5" ry="13" fill="#fff" stroke="#e3d5c8" stroke-width="2"/><ellipse cx="22" cy="15" rx="2.4" ry="8" fill="#FA9A85" opacity=".5"/><ellipse cx="38" cy="15" rx="2.4" ry="8" fill="#FA9A85" opacity=".5"/><circle cx="30" cy="36" r="18" fill="#fff" stroke="#e3d5c8" stroke-width="2"/><circle cx="24" cy="34" r="2" fill="#333"/><circle cx="36" cy="34" r="2" fill="#333"/><ellipse cx="30" cy="40" rx="3" ry="2.2" fill="#FA9A85"/><circle cx="19" cy="40" r="3" fill="#FA9A85" opacity=".6"/><circle cx="41" cy="40" r="3" fill="#FA9A85" opacity=".6"/></svg>`},
+  santaHat:{name:"산타모자", emoji:"🎩", svg:`<svg viewBox="0 0 60 60"><path d="M14 42 q4 -28 26 -30 q-8 12 2 18 q10 6 4 14 Z" fill="#C94F4F"/><rect x="10" y="40" width="38" height="10" rx="5" fill="#fff"/><circle cx="47" cy="14" r="6" fill="#fff"/></svg>`},
+  heart:{name:"하트", emoji:"💖", svg:`<svg viewBox="0 0 60 60"><path d="M30 50 C10 36 8 22 18 16 q10 -5 12 8 q2 -13 12 -8 q10 6 -12 34 Z" fill="#FA6E6E" transform="translate(0,0)"/><path d="M18 20 q-4 6 2 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`},
+  snowflake:{name:"눈송이", emoji:"❄️", svg:`<svg viewBox="0 0 60 60"><g stroke="#9fd3f0" stroke-width="3.5" stroke-linecap="round"><line x1="30" y1="8" x2="30" y2="52"/><line x1="11" y1="19" x2="49" y2="41"/><line x1="49" y1="19" x2="11" y2="41"/></g><g stroke="#9fd3f0" stroke-width="2.6" stroke-linecap="round"><path d="M30 8 l-5 5 M30 8 l5 5 M30 52 l-5 -5 M30 52 l5 -5"/><path d="M11 19 l7 1 M11 19 l1 7 M49 41 l-7 -1 M49 41 l-1 -7"/><path d="M49 19 l-7 1 M49 19 l-1 7 M11 41 l7 -1 M11 41 l1 -7"/></g><circle cx="30" cy="30" r="5" fill="#cfeaf9"/></svg>`},
+  fishcake:{name:"붕어빵", emoji:"🐟", svg:`<svg viewBox="0 0 60 60"><path d="M8 30 q10 -16 26 -16 q14 0 18 10 l6 -4 -2 10 2 10 -6 -4 q-4 10 -18 10 q-16 0 -26 -16 Z" fill="#E8B878" stroke="#c9955a" stroke-width="2"/><circle cx="42" cy="27" r="1.8" fill="#333"/><circle cx="48" cy="27" r="1.8" fill="#333"/><circle cx="45" cy="33" r="2" fill="#333"/><path d="M20 26 q4 -3 8 0 M20 34 q4 3 8 0" stroke="#c9955a" stroke-width="2" fill="none"/></svg>`},
+  hotchoco:{name:"핫초코", emoji:"☕", svg:`<svg viewBox="0 0 60 60"><path d="M16 24 h24 v16 a10 10 0 0 1 -10 10 h-4 a10 10 0 0 1 -10 -10 Z" fill="#fff" stroke="#e3d5c8" stroke-width="2"/><ellipse cx="28" cy="24" rx="12" ry="4" fill="#8a5a3a"/><rect x="40" y="28" width="8" height="10" rx="4" fill="none" stroke="#e3d5c8" stroke-width="2.5"/><path d="M23 16 q4 -5 0 -9 M31 16 q4 -5 0 -9" stroke="#c9b8a8" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`},
+  bell:{name:"방울", emoji:"🔔", svg:`<svg viewBox="0 0 60 60"><path d="M18 38 q0 -20 12 -20 q12 0 12 20 l4 6 h-32 Z" fill="#F9E547" stroke="#E8B54A" stroke-width="2.5"/><circle cx="30" cy="47" r="4.5" fill="#E8B54A"/><rect x="26" y="12" width="8" height="7" rx="3" fill="#E8B54A"/></svg>`},
+  candy:{name:"캔디케인", emoji:"🍬", svg:`<svg viewBox="0 0 60 60"><path d="M22 52 v-26 a12 12 0 0 1 24 0 v4" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M22 52 v-26 a12 12 0 0 1 24 0 v4" fill="none" stroke="#C94F4F" stroke-width="10" stroke-linecap="round" stroke-dasharray="8 8"/></svg>`},
+  berry:{name:"베리", emoji:"🍒", svg:`<svg viewBox="0 0 60 60"><path d="M30 12 q6 8 4 18 M30 12 q-10 6 -8 20" stroke="#6EC574" stroke-width="3" fill="none"/><circle cx="22" cy="40" r="11" fill="#C94F4F"/><circle cx="40" cy="38" r="10" fill="#e05c5c"/><circle cx="18" cy="36" r="3" fill="#fff" opacity=".5"/><circle cx="36" cy="34" r="2.6" fill="#fff" opacity=".5"/></svg>`},
+  goldStar:{name:"황금 별", emoji:"✨", svg:`<svg viewBox="0 0 60 60"><path d="M30 4 l8 18 20 2 -15 13 5 19 -18 -11 -18 11 5 -19 -15 -13 20 -2 Z" fill="#FFD34D" stroke="#E8A400" stroke-width="2.5"/><circle cx="25" cy="26" r="1.8" fill="#7a5a00"/><circle cx="35" cy="26" r="1.8" fill="#7a5a00"/><path d="M26 31 q4 4 8 0" stroke="#7a5a00" stroke-width="1.8" fill="none" stroke-linecap="round"/><text x="47" y="14" font-size="10">✨</text></svg>`},
+};
+const ORN_ORDER = ["bbangStar","winkCookie","bunny","santaHat","heart","snowflake","fishcake","hotchoco","bell","candy","berry","goldStar"];
+const SPOTS = [
+  {x:242,y:222},{x:282,y:228},{x:228,y:278},{x:298,y:280},
+  {x:212,y:332},{x:308,y:336},{x:196,y:388},{x:322,y:390},
+];
+const CHARS = {
+  santa:["내 마음속에 저장~ 🎄","올해도 메이마을은 평화로워요 ✨","쉿… 오두막 서랍장에 비밀이 숨어 있대요 👀","크리스마스엔 다들 코코아 한 잔! ☕"],
+  rudolf:["코 옆에 하트 달고 다니는 게 자신 있어 😉","썰매는 내가 끌고, 선물은 산타 지훈이 챙겨!","오늘 밤 하늘 별이 엄청 반짝여 ⭐"],
+  snowman:["오늘도 윙크 발사 😉","눈사람한테 윙크하면 눈이 녹아요~","서랍장 2단… 뭔가 적힌 쪽지를 봤어!"],
+  baker:["오늘 구운 붕어빵, 크리스마스 한정판이에요 🐟","달콤한 냄새가 마을 가득~ 🥐","마차 코코아에 마시멜로 추가는 필수!"],
+  cheer:["메이야! 뽑봉봉! 👏","트리 꾸미기 최고의 한 해! 화이팅!","응원가 들려주면 장식 하나 팍 줄지도? 💛"],
+  cabinSanta:["트리가 반짝일수록 마을이 따뜻해져 ⭐","금고 암호는… 내 생일과 관련 있어! 🎂","내 트리 카드 저장해서 친구한테 자랑해봐 📸"],
+  cabinSnowman:["창가가 제일 따뜻해 ☀️","벽난로 불빛 좋아~ 🔥"],
+};
+const SONGS = [
+  {title:"L.O.V.E", sub:"Park Jihoon", id:"4VRrQf_BSxQ"},
+  {title:"360", sub:"Park Jihoon", id:"6Fibpj267H0"},
+  {title:"Wing", sub:"Park Jihoon", id:"_Gn-bfrembY"},
+  {title:"무표정 (Blank Effect)", sub:"Park Jihoon", id:"5U9_FjHELnY"},
+];
+const SAFE_CODE = "0529";
+const ROOF_COLORS = [
+  {c:"#C94F4F",n:"베리 레드"},{c:"#2E5D3E",n:"파인 그린"},{c:"#FA9A85",n:"피치 핑크"},
+  {c:"#E8B54A",n:"골든 옐로"},{c:"#8B5A3C",n:"따뜻한 브라운"},
+];
+const DOOR_COLORS = [
+  {c:"#6EC574",n:"스프링 그린"},{c:"#F9E547",n:"레몬 옐로"},{c:"#FA9A85",n:"피치 핑크"},
+  {c:"#9fd3f0",n:"하늘 블루"},{c:"#8B5A3C",n:"우드 브라운"},
+];
+const DRAWER_ITEMS = {
+  1:{orn:"heart", text:"1단 서랍에서 반짝이는 하트 장식을 발견했어! 💖"},
+  2:{note:true, text:"2단 서랍에서 작은 쪽지가! “금고 암호는 내 생일이지~ 5월의 봄, 29일의 하루 🎂”"},
+  3:{orn:"candy", text:"3단 서랍에서 캔디케인 장식이 쏙! 🍬"},
+};
+
+/* ================= state ================= */
+const DEFAULT_STATE = {
+  collected:{bbangStar:true, snowflake:true},
+  drawers:{}, safeUnlocked:false, placed:{}, lights:false,
+  wish:"", house:{n:"", r:ROOF_COLORS[0].c, d:DOOR_COLORS[0].c},
+  sound:true,
+};
+let S = loadState();
+let visitMode = null; // parsed visit payload
+function loadState(){
+  try{
+    const raw = localStorage.getItem("mayxmas_v1");
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    const p = JSON.parse(raw);
+    return Object.assign(structuredClone(DEFAULT_STATE), p, {house:Object.assign({},DEFAULT_STATE.house,p.house||{})});
+  }catch(e){ return structuredClone(DEFAULT_STATE); }
+}
+function save(){ try{ localStorage.setItem("mayxmas_v1", JSON.stringify(S)); }catch(e){} }
+
+/* ================= audio ================= */
+let AC = null;
+function ensureAC(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); }
+function tone(freq, dur, type, vol, when){
+  if(!S.sound || !AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type||"sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, AC.currentTime+(when||0));
+  g.gain.exponentialRampToValueAtTime(vol||0.15, AC.currentTime+(when||0)+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+(when||0)+(dur||0.15));
+  o.connect(g).connect(AC.destination);
+  o.start(AC.currentTime+(when||0)); o.stop(AC.currentTime+(when||0)+(dur||0.15)+0.05);
+}
+const sfx = {
+  click(){ tone(880,0.07,"triangle",0.12); },
+  slide(){ tone(300,0.14,"sine",0.12); tone(420,0.12,"sine",0.08,0.08); },
+  pop(){ tone(660,0.09,"triangle",0.14); tone(990,0.1,"triangle",0.1,0.06); },
+  chime(){ [523,659,784,1047].forEach((f,i)=>tone(f,0.22,"sine",0.12,i*0.09)); },
+  unlock(){ [392,523,659,784,1319].forEach((f,i)=>tone(f,0.25,"triangle",0.13,i*0.08)); },
+  toggle(){ tone(520,0.08,"square",0.07); },
+  err(){ tone(180,0.2,"sawtooth",0.1); },
+};
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("on"), 2200);
+}
+let bubbleTimer;
+function showBubble(text, clientX, clientY){
+  const b = $("#bubble");
+  b.textContent = text;
+  const x = Math.min(Math.max(10, clientX-30), window.innerWidth-260);
+  const y = Math.max(60, clientY-70);
+  b.style.left = x+"px"; b.style.top = y+"px";
+  b.classList.add("on");
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(()=>b.classList.remove("on"), 2600);
+}
+function grantOrn(id, spotName){
+  if(S.collected[id]) return false;
+  S.collected[id] = true; save();
+  renderTray(); sfx.pop();
+  toast(`✨ ${ORNAMENTS[id].name} 장식을 획득! ${ORNAMENTS[id].emoji}`);
+  return true;
+}
+function fixVH(){ /* reserved */ }
+
+/* ================= snow ================= */
+(function snow(){
+  const f = $("#snowfield");
+  for(let i=0;i<34;i++){
+    const d = document.createElement("div");
+    d.className = "flake";
+    d.textContent = ["❄","❅","❆","•"][i%4];
+    d.style.left = (Math.random()*100)+"vw";
+    d.style.fontSize = (7+Math.random()*12)+"px";
+    d.style.animationDuration = (7+Math.random()*10)+"s";
+    d.style.animationDelay = (-Math.random()*12)+"s";
+    d.style.opacity = 0.4+Math.random()*0.5;
+    f.appendChild(d);
+  }
+})();
+
+/* ================= scene tabs ================= */
+function switchScene(which){
+  $("#tabVillage").classList.toggle("on", which==="v");
+  $("#tabCabin").classList.toggle("on", which==="c");
+  $("#sceneVillage").classList.toggle("on", which==="v");
+  $("#sceneCabin").classList.toggle("on", which==="c");
+  $("#cabinActions").style.display = which==="c" ? "flex" : "none";
+  sfx.click();
+}
+$("#tabVillage").addEventListener("click", ()=>switchScene("v"));
+$("#tabCabin").addEventListener("click", ()=>switchScene("c"));
+
+/* ================= characters ================= */
+$$(".char").forEach(el=>{
+  el.addEventListener("click", e=>{
+    ensureAC(); sfx.pop();
+    el.classList.remove("bounce"); void el.getBoundingClientRect(); el.classList.add("bounce");
+    const list = CHARS[el.dataset.char] || ["안녕! 🎄"];
+    const msg = list[Math.floor(Math.random()*list.length)];
+    showBubble(msg, e.clientX, e.clientY);
+  });
+});
+
+/* ================= village spots ================= */
+const SPOT_MSG = {
+  mailbox:"📮 우체통 뚜껑이 펑! 산타 지훈이에게 편지가 도착했대요",
+  giftshop:"🎁 선물 가게 창문 안에서 반짝이는 무언가가…!",
+  cocoa:"☕ 코코아 마차에서 따뜻한 김이 모락모락~",
+  sleigh:"🛷 썰매 안을 살짝 뒤져봤더니…",
+};
+$("#mailbox").addEventListener("click", ()=>{
+  ensureAC(); sfx.slide();
+  $("#mailboxLid").style.transition="transform .3s"; $("#mailboxLid").style.transform="translateY(14px) rotate(-12deg)";
+  setTimeout(()=>{ $("#mailboxLid").style.transform=""; }, 1400);
+  toast(SPOT_MSG.mailbox);
+  grantOrn("santaHat");
+});
+$("#giftshop").addEventListener("click", ()=>{
+  ensureAC(); sfx.click();
+  const g = $("#shopGift"); g.style.display = g.style.display==="none" ? "" : "none";
+  toast(SPOT_MSG.giftshop);
+  grantOrn("winkCookie");
+});
+$("#cocoaCart").addEventListener("click", ()=>{
+  ensureAC(); sfx.pop();
+  const s = $("#cocoaSteam"); s.style.display = s.style.display==="none" ? "" : "none";
+  toast(SPOT_MSG.cocoa);
+  grantOrn("hotchoco");
+});
+$("#sleigh").addEventListener("click", ()=>{
+  ensureAC(); sfx.chime();
+  const b = $("#sleighBell"); b.style.display = b.style.display==="none" ? "" : "none";
+  toast(SPOT_MSG.sleigh);
+  grantOrn("bell");
+});
+$("#giantTree").addEventListener("click", ()=>{
+  ensureAC(); sfx.chime();
+  if(visitMode){ toast("🌟 이 트리에는 " + (visitMode.n||"친구") + "님의 소망이 걸려 있어요!"); return; }
+  openOverlay("wishOverlay");
+});
+$("#vRadio").addEventListener("click", openJukebox);
+
+/* wish */
+$("#wishSave").addEventListener("click", ()=>{
+  const v = $("#wishInput").value.trim();
+  if(!v){ toast("소망을 한 줄 적어 주세요 🌟"); sfx.err(); return; }
+  S.wish = v; save();
+  renderWish(); closeOverlay("wishOverlay"); sfx.unlock();
+  toast("🌟 소망이 거대 트리에 걸렸어요!");
+  grantOrn("berry");
+});
+function renderWish(){
+  if(S.wish){
+    $("#wishTag").style.display = "";
+    const t = S.wish.length>10 ? S.wish.slice(0,10)+"…" : S.wish;
+    $("#wishTagText").textContent = "🌟 " + t;
+    $("#wishInput").value = S.wish;
+  }
+}
+
+/* ================= cabin: drawers ================= */
+$$(".drawer-face").forEach(el=>{
+  el.addEventListener("click", ()=>{
+    ensureAC();
+    const n = el.dataset.drawer;
+    const isOpen = el.classList.toggle("open");
+    sfx.slide();
+    const item = DRAWER_ITEMS[n];
+    if(isOpen){
+      if(item.note && !S.drawers[n]){
+        S.drawers[n] = true; save();
+        toast(item.text); sfx.chime();
+      }else if(item.orn){
+        grantOrn(item.orn);
+        if(!S.drawers[n]){ S.drawers[n]=true; save(); toast(item.text); }
+      }else{
+        toast("서랍 안은 이미 훑었어요… 그래도 반짝반짝 ✨");
+      }
+    }
+  });
+});
+
+/* ================= cabin: safe ================= */
+let safeBuf = "";
+$("#safe").addEventListener("click", ()=>{
+  ensureAC(); sfx.click();
+  if(S.safeUnlocked){ toast("🔐 금고는 이미 열려 있어요! 황금 별은 트리에 걸어 줘 ✨"); return; }
+  safeBuf = ""; renderSafe(); openOverlay("safeOverlay");
+});
+function renderSafe(){
+  const d = $("#safeDisplay");
+  d.textContent = (safeBuf + "····".slice(safeBuf.length)).slice(0,4);
+}
+$$(".key").forEach(k=>{
+  k.addEventListener("click", ()=>{
+    ensureAC(); sfx.click();
+    const v = k.dataset.k;
+    if(v==="c"){ safeBuf=""; renderSafe(); return; }
+    if(v==="ok"){ checkSafe(); return; }
+    if(safeBuf.length<4){ safeBuf += v; renderSafe(); if(safeBuf.length===4) setTimeout(checkSafe, 250); }
+  });
+});
+function checkSafe(){
+  if(safeBuf===SAFE_CODE){
+    S.safeUnlocked = true; save();
+    closeOverlay("safeOverlay");
+    $("#safeDoorGlow").style.display=""; $("#safeStars").style.display="";
+    $("#safeHint").style.display="none";
+    sfx.unlock();
+    toast("🔓 비밀 금고 오픈! 황금 별 장식 획득 ✨");
+    grantOrn("goldStar");
+    safeBuf=""; renderSafe();
+  }else{
+    safeErr();
+  }
+}
+function safeErr(){
+  sfx.err();
+  const m = $("#safeOverlay .modal");
+  m.classList.remove("shake"); void m.getBoundingClientRect(); m.classList.add("shake");
+  safeBuf=""; renderSafe();
+}
+$("#fireplace").addEventListener("click", ()=>{
+  ensureAC(); sfx.pop();
+  const f = $("#fireGlow"); const on = f.style.display==="none";
+  f.style.display = on ? "" : "none";
+  $("#fireStocking").style.display = "";
+  toast(on ? "🔥 벽난로에 불이 팡! 따뜻해지세요~ 양말도 걸어 둡니다 🧦" : "🔥 벽난로가 은은하게 타오르는 중");
+});
+$("#clock").addEventListener("click", ()=>{
+  ensureAC(); sfx.chime();
+  const now = new Date();
+  const hh = now.getHours(), mm = String(now.getMinutes()).padStart(2,"0");
+  toast(`🕰️ 지금 메이마을 시계는 ${hh}시 ${mm}분! 크리스마스까지 함께 달려가요 🎄`);
+  drawClockHands(hh%12, now.getMinutes());
+});
+function drawClockHands(h, m){
+  const hourA = (h + m/60) * 30 * Math.PI/180, minA = m * 6 * Math.PI/180;
+  $("#hourHand").setAttribute("x2", 620 - 20*Math.sin(hourA));
+  $("#hourHand").setAttribute("y2", 120 - 20*Math.cos(hourA));
+  $("#minHand").setAttribute("x2", 620 - 28*Math.sin(minA));
+  $("#minHand").setAttribute("y2", 120 - 28*Math.cos(minA));
+}
+$("#cRadio").addEventListener("click", openJukebox);
+$("#giftbox").addEventListener("click", ()=>{
+  ensureAC(); sfx.pop();
+  const missing = ORN_ORDER.filter(id=>!S.collected[id]);
+  if(missing.length){
+    const pick = missing[Math.floor(Math.random()*missing.length)];
+    grantOrn(pick);
+    toast("🎁 깜짝 선물 상자에서 뭔가 쏙!");
+  }else{
+    sfx.chime();
+    toast("🎁 상자 안은 꽃가루뿐… 그래도 축하의 꽃가루! 🎉");
+  }
+});
+
+/* ================= jukebox ================= */
+function songRow(s, i){
+  const div = document.createElement("div");
+  div.className = "song";
+  div.innerHTML = `<div class="top">
+      <button class="play" data-i="${i}" aria-label="${s.title} 재생">▶</button>
+      <div class="meta"><b>${s.title}</b><span>${s.sub}</span></div>
+    </div>
+    <div class="player" data-player="${i}" style="display:none"></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=${s.id}" target="_blank" rel="noopener">📺 YouTube에서 열기</a>`;
+  return div;
+}
+function openJukebox(){
+  ensureAC(); sfx.click();
+  const list = $("#songList");
+  if(!list.childElementCount){
+    SONGS.forEach((s,i)=>list.appendChild(songRow(s,i)));
+    list.addEventListener("click", e=>{
+      const btn = e.target.closest(".play"); if(!btn) return;
+      const i = +btn.dataset.i;
+      const p = list.querySelector(`[data-player="${i}"]`);
+      const open = p.style.display !== "none";
+      list.querySelectorAll(".player").forEach(x=>{x.style.display="none";x.innerHTML="";});
+      list.querySelectorAll(".play").forEach(x=>x.textContent="▶");
+      if(!open){
+        p.style.display = "";
+        p.innerHTML = `<iframe src="https://www.youtube.com/embed/${SONGS[i].id}?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="${SONGS[i].title}"></iframe>`;
+        btn.textContent = "⏸";
+        sfx.chime();
+      }
+    });
+  }
+  openOverlay("jukeboxOverlay");
+}
+
+/* ================= tree decorating ================= */
+let selectedOrn = null;
+function renderTray(){
+  const tray = $("#trayItems");
+  tray.innerHTML = "";
+  const ids = ORN_ORDER.filter(id=>S.collected[id]);
+  $("#ornCount").textContent = ids.length + "/12";
+  if(visitMode){
+    tray.innerHTML = `<span class="tray-empty">친구의 오두막에 놀러 왔어요! 아래에서 하트를 흔들어 주세요 💖</span>`;
+    return;
+  }
+  if(!ids.length){
+    tray.innerHTML = `<span class="tray-empty">아직 장식이 없어요. 마을과 오두막을 탐험해 보세요! 🕵️</span>`;
+    return;
+  }
+  ids.forEach(id=>{
+    const b = document.createElement("button");
+    b.className = "orn" + (selectedOrn===id ? " sel" : "");
+    b.title = ORNAMENTS[id].name;
+    b.innerHTML = ORNAMENTS[id].svg;
+    b.addEventListener("click", ()=>{
+      ensureAC(); sfx.click();
+      selectedOrn = selectedOrn===id ? null : id;
+      renderTray();
+      if(selectedOrn) toast(`"${ORNAMENTS[id].name}" 선택! 트리의 반짝이는 자리를 탭하세요 🎄`);
+    });
+    tray.appendChild(b);
+  });
+  // count of placed
+}
+function renderTreeSpots(){
+  const g = $("#treeSpots");
+  g.innerHTML = "";
+  SPOTS.forEach((p, idx)=>{
+    const placedId = S.placed[idx];
+    if(placedId){
+      const foreign = document.createElementNS("http://www.w3.org/2000/svg","g");
+      foreign.setAttribute("class","hotspot"); foreign.setAttribute("data-spot-idx", idx);
+      const wrap = document.createElementNS("http://www.w3.org/2000/svg","g");
+      wrap.setAttribute("transform", `translate(${p.x-16},${p.y-16}) scale(0.55)`);
+      wrap.innerHTML = ORNAMENTS[placedId].svg.replace("<svg ", `<svg x="0" y="0" width="58" height="58" `);
+      foreign.appendChild(wrap);
+      foreign.addEventListener("click", e=>{
+        e.stopPropagation(); ensureAC();
+        if(visitMode) return;
+        sfx.slide();
+        delete S.placed[idx]; save();
+        renderTreeSpots(); renderTray();
+        toast(`"${ORNAMENTS[placedId].name}" 장식을 다시 가방에 넣었어요`);
+      });
+      g.appendChild(foreign);
+    }else{
+      const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", 9);
+      c.setAttribute("fill", "#FFF6E9"); c.setAttribute("opacity", selectedOrn ? "0.95" : "0.4");
+      c.setAttribute("class", "hotspot" + (selectedOrn ? " hintpulse" : ""));
+      c.setAttribute("data-spot-idx", idx);
+      c.addEventListener("click", e=>{
+        e.stopPropagation(); ensureAC();
+        if(visitMode){ toast("친구의 트리는 소중하니 그대로 둬요 💛"); return; }
+        if(!selectedOrn){ toast("먼저 아래 가방에서 장식을 선택해 주세요! 🎒"); return; }
+        S.placed[idx] = selectedOrn; save();
+        sfx.pop();
+        toast(`🎄 "${ORNAMENTS[selectedOrn].name}" 장식 완료!`);
+        selectedOrn = null;
+        renderTreeSpots(); renderTray();
+      });
+      g.appendChild(c);
+    }
+  });
+}
+$("#cabinTree").addEventListener("click", e=>{
+  // clicks on empty tree body: guide
+  if(e.target.closest("[data-spot-idx]")) return;
+  ensureAC();
+  if(!visitMode) toast("반짝이는 빈 자리를 노려 보세요 👀 장식을 고르고 탭!");
+});
+$("#lightsBtn").addEventListener("click", ()=>{
+  ensureAC(); sfx.toggle();
+  S.lights = !S.lights; save();
+  $("#cabinLights").style.display = S.lights ? "" : "none";
+  $("#lightsBtn").textContent = S.lights ? "💫 전구 끄기" : "✨ 전구 켜기";
+});
+$("#resetDecoBtn").addEventListener("click", ()=>{
+  ensureAC(); sfx.slide();
+  S.placed = {}; save();
+  renderTreeSpots(); renderTray();
+  toast("🧹 트리를 깨끗이 비웠어요. 다시 꾸며 보세요!");
+});
+
+/* ================= house settings ================= */
+function renderSwatches(){
+  const rs = $("#roofSwatches"), ds = $("#doorSwatches");
+  rs.innerHTML=""; ds.innerHTML="";
+  ROOF_COLORS.forEach(o=>{
+    const b = document.createElement("button");
+    b.className = "sw" + (S.house.r===o.c?" sel":""); b.style.background=o.c; b.title=o.n;
+    b.addEventListener("click", ()=>{ S.house.r=o.c; sfx.click(); renderSwatches(); });
+    rs.appendChild(b);
+  });
+  DOOR_COLORS.forEach(o=>{
+    const b = document.createElement("button");
+    b.className = "sw" + (S.house.d===o.c?" sel":""); b.style.background=o.c; b.title=o.n;
+    b.addEventListener("click", ()=>{ S.house.d=o.c; sfx.click(); renderSwatches(); });
+    ds.appendChild(b);
+  });
+}
+$("#houseBtn").addEventListener("click", ()=>{
+  ensureAC(); sfx.click();
+  $("#nickInput").value = S.house.n;
+  renderSwatches();
+  openOverlay("houseOverlay");
+});
+$("#houseSave").addEventListener("click", ()=>{
+  S.house.n = $("#nickInput").value.trim().slice(0,12);
+  save(); closeOverlay("houseOverlay"); sfx.pop();
+  toast(S.house.n ? `🏠 "${S.house.n}"의 오두막, 완성!` : "🏠 집 정보를 저장했어요!");
+});
+
+/* ================= share link ================= */
+$("#shareBtn").addEventListener("click", async ()=>{
+  ensureAC(); sfx.click();
+  if(!S.house.n){
+    toast("먼저 집 이름을 정해 주세요! 🏠");
+    $("#nickInput").value = S.house.n; renderSwatches(); openOverlay("houseOverlay");
+    return;
+  }
+  const payload = {n:S.house.n, r:S.house.r, d:S.house.d, o:Object.values(S.placed)};
+  let code;
+  try{ code = btoa(encodeURIComponent(JSON.stringify(payload))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+  catch(e){ toast("링크 만들기에 실패했어요 😢"); return; }
+  const url = location.origin + location.pathname + "?visit=" + code;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(url); ok = true; }
+  catch(e){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = url; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    }catch(e2){}
+  }
+  toast(ok ? "🔗 초대 링크를 복사했어요! 쓰레드에 붙여넣어 친구를 불러오세요" : "복사에 실패했어요 — 브라우저가 링크 복사를 막았을 수 있어요 😢");
+});
+
+/* ================= visit mode ================= */
+function parseVisit(){
+  const q = new URLSearchParams(location.search);
+  const code = q.get("visit");
+  if(!code) return null;
+  try{
+    let b = code.replace(/-/g,"+").replace(/_/g,"/");
+    while(b.length % 4) b += "=";
+    const p = JSON.parse(decodeURIComponent(atob(b)));
+    if(!p || !Array.isArray(p.o)) return null;
+    return p;
+  }catch(e){ return null; }
+}
+function applyVisit(){
+  visitMode = parseVisit();
+  if(!visitMode) return;
+  $("#visitbar").classList.add("on");
+  $("#visitbarText").textContent = `${visitMode.n||"익명의 메이"}님의 크리스마스 오두막에 놀러왔어요!`;
+  // show friend's tree in cabin
+  const g = $("#treeSpots");
+  const ids = visitMode.o.filter(id=>ORNAMENTS[id]);
+  SPOTS.forEach((p, idx)=>{
+    if(idx < ids.length){
+      const wrap = document.createElementNS("http://www.w3.org/2000/svg","g");
+      wrap.setAttribute("transform", `translate(${p.x-16},${p.y-16}) scale(0.55)`);
+      wrap.innerHTML = ORNAMENTS[ids[idx]].svg.replace("<svg ", `<svg x="0" y="0" width="58" height="58" `);
+      g.appendChild(wrap);
+    }
+  });
+  $("#cabinLights").style.display = "";
+  switchScene("c");
+  addHeartBtn();
+}
+function addHeartBtn(){
+  if($("#heartBtn")) return;
+  const bar = $("#visitbar");
+  const b = document.createElement("button");
+  b.id = "heartBtn"; b.className = "btn green"; b.style.flex = "0 0 auto";
+  b.textContent = "💖 하트 흔들기";
+  b.addEventListener("click", e=>{
+    ensureAC(); sfx.chime();
+    const rect = bar.getBoundingClientRect();
+    for(let i=0;i<6;i++){
+      const h = document.createElement("div");
+      h.className = "heartfx"; h.textContent = ["💖","💛","🤍","✨"][i%4];
+      h.style.left = (rect.left + 20 + Math.random()*(rect.width-40)) + "px";
+      h.style.top = (rect.top) + "px";
+      h.style.animationDelay = (i*0.08)+"s";
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 1600);
+    }
+    toast(`💖 ${(visitMode.n||"친구")}님의 오두막에 하트를 흔들었어요!`);
+  });
+  bar.appendChild(b);
+  const go = document.createElement("button");
+  go.className = "btn peach"; go.style.flex="0 0 auto"; go.textContent = "🏡 내 집 만들러 가기";
+  go.addEventListener("click", ()=>{
+    sfx.click();
+    location.href = location.origin + location.pathname;
+  });
+  bar.appendChild(go);
+}
+
+/* ================= card canvas ================= */
+$("#cardBtn").addEventListener("click", ()=>{
+  ensureAC(); sfx.click();
+  drawCard();
+});
+function drawCard(){
+  const W = 900, H = 1200;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  // sky
+  const sky = x.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#173049"); sky.addColorStop(.65,"#2c5064"); sky.addColorStop(1,"#3d5a45");
+  x.fillStyle = sky; x.fillRect(0,0,W,H);
+  // stars
+  x.fillStyle = "#fff";
+  for(let i=0;i<60;i++){ const a=.3+Math.random()*.7; x.globalAlpha=a; x.beginPath(); x.arc(Math.random()*W, Math.random()*H*.5, Math.random()*2.4+.6, 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  // moon
+  x.fillStyle="#FFF3C9"; x.beginPath(); x.arc(W-140,150,58,0,7); x.fill();
+  x.fillStyle="#22405a"; x.beginPath(); x.arc(W-165,132,50,0,7); x.fill();
+  // snow ground
+  x.fillStyle="#eef6f9"; x.beginPath(); x.moveTo(0,H*.62);
+  for(let i=0;i<=W;i+=60){ x.quadraticCurveTo(i+30, H*.62+(i%120?14:-14), i+60, H*.62); }
+  x.lineTo(W,H); x.lineTo(0,H); x.fill();
+  x.fillStyle="#e2eef3"; x.fillRect(0,H*.7,W,H*.3);
+  // ---- house ----
+  const hw=300, hx=W/2+180, hy=H*.78;
+  x.fillStyle="#FFF0DB"; x.strokeStyle="#E0CBA4"; x.lineWidth=6;
+  x.beginPath(); x.roundRect(hx-hw/2, hy-200, hw, 200, 14); x.fill(); x.stroke();
+  x.fillStyle = S.house.r || "#C94F4F";
+  x.beginPath(); x.moveTo(hx-hw/2-24, hy-198); x.lineTo(hx, hy-300); x.lineTo(hx+hw/2+24, hy-198); x.closePath(); x.fill();
+  x.fillStyle = S.house.d || "#6EC574";
+  x.beginPath(); x.roundRect(hx-36, hy-130, 72, 130, 10); x.fill();
+  x.fillStyle="#F9E547"; x.beginPath(); x.arc(hx+18, hy-66, 6, 0, 7); x.fill();
+  // window
+  x.fillStyle="#173049"; x.strokeStyle="#FFF0DB"; x.lineWidth=5;
+  x.beginPath(); x.roundRect(hx-120, hy-160, 70, 66, 8); x.fill(); x.stroke();
+  x.fillStyle="#F9A03F"; x.beginPath(); x.arc(hx-85, hy-127, 5,0,7); x.fill();
+  // snow on roof
+  x.fillStyle="#fff"; x.beginPath(); x.moveTo(hx-hw/2-24, hy-198); x.quadraticCurveTo(hx, hy-236, hx+hw/2+24, hy-198); x.lineTo(hx+hw/2+16, hy-190); x.quadraticCurveTo(hx, hy-224, hx-hw/2-16, hy-190); x.fill();
+  // ---- tree ----
+  const tx = W/2-190, ty = H*.80;
+  x.fillStyle="#7A4E2D"; x.beginPath(); x.roundRect(tx-24, ty-40, 48, 60, 10); x.fill();
+  const layers = [[ty-330, ty-160, 120],[ty-250, ty-90, 160],[ty-160, ty-20, 200]];
+  const greens = ["#2E5D3E","#356B46","#3D7A4E","#468a57"];
+  layers.forEach((L,i)=>{
+    x.fillStyle = greens[i+1]||greens[3];
+    x.beginPath(); x.moveTo(tx, L[0]);
+    x.lineTo(tx+L[2], L[1]); x.lineTo(tx-L[2], L[1]); x.closePath(); x.fill();
+  });
+  // placed ornaments as emoji
+  const placedIds = ORN_ORDER.filter(id=>Object.values(S.placed).includes(id));
+  const orns = visitMode ? (visitMode.o||[]) : Object.values(S.placed);
+  const pts = [[tx, ty-120],[tx-70,ty-60],[tx+70,ty-60],[tx-110,ty+10],[tx+110,ty+10],[tx,ty+40],[tx-55,ty-190],[tx+55,ty-190]];
+  orns.slice(0,8).forEach((id, i)=>{
+    const o = ORNAMENTS[id]; if(!o) return;
+    const p = pts[i];
+    x.font = "40px serif"; x.textAlign="center"; x.textBaseline="middle";
+    x.fillText(o.emoji, p[0], p[1]);
+  });
+  // star topper
+  x.font="44px serif"; x.fillText("⭐", tx, ty-345);
+  if(S.lights || true){ // twinkle dots
+    [[tx-90,ty-30],[tx+90,ty-30],[tx-120,ty+40],[tx+120,ty+40],[tx-40,ty-240],[tx+40,ty-240]].forEach((p,i)=>{
+      x.fillStyle = i%2 ? "#F9E547" : "#FFD98E"; x.globalAlpha=.9;
+      x.beginPath(); x.arc(p[0],p[1],6,0,7); x.fill(); x.globalAlpha=1;
+    });
+  }
+  // ---- santa character ----
+  const sx = W/2+40, sy = H*.86;
+  x.fillStyle="#C94F4F"; x.beginPath(); x.ellipse(sx, sy, 64, 78, 0, Math.PI, 0); x.fill();
+  x.fillStyle="#ffe9d6"; x.beginPath(); x.arc(sx, sy-100, 42, 0, 7); x.fill();
+  x.fillStyle="#333"; x.beginPath(); x.arc(sx-14, sy-106, 4.5,0,7); x.arc(sx+14, sy-106, 4.5,0,7); x.fill();
+  x.strokeStyle="#c96"; x.lineWidth=4; x.beginPath(); x.moveTo(sx-11, sy-88); x.quadraticCurveTo(sx, sy-80, sx+11, sy-88); x.stroke();
+  x.fillStyle="#FA9A85"; x.globalAlpha=.6; x.beginPath(); x.arc(sx-25, sy-92, 7,0,7); x.arc(sx+25, sy-92, 7,0,7); x.fill(); x.globalAlpha=1;
+  x.fillStyle="#C94F4F"; x.beginPath(); x.ellipse(sx, sy-128, 44, 26, 0, Math.PI, 0); x.fill();
+  x.fillStyle="#fff"; x.beginPath(); x.roundRect(sx-46, sy-140, 92, 18, 9); x.fill();
+  x.beginPath(); x.arc(sx+44, sy-146, 9,0,7); x.fill();
+  // wish on card
+  if(S.wish){
+    x.fillStyle="#fff"; x.globalAlpha=.92;
+    x.beginPath(); x.roundRect(W/2-260, 90, 520, 74, 26); x.fill(); x.globalAlpha=1;
+    x.fillStyle="#C94F4F"; x.font="700 28px -apple-system,'Apple SD Gothic Neo',sans-serif"; x.textAlign="center";
+    x.fillText("🌟 " + (S.wish.length>22 ? S.wish.slice(0,22)+"…" : S.wish), W/2, 138);
+  }
+  // ---- texts ----
+  x.textAlign="center";
+  x.fillStyle="#fff"; x.font="800 54px -apple-system,'Apple SD Gothic Neo',sans-serif";
+  x.fillText("메이마을 크리스마스 대작전", W/2, 250);
+  const name = visitMode ? (visitMode.n||"익명의 메이") : (S.house.n||"나의");
+  x.fillStyle="#F9E547"; x.font="800 44px -apple-system,'Apple SD Gothic Neo',sans-serif";
+  x.fillText(`🏡 ${name}의 크리스마스 오두막`, W/2, H-190);
+  x.fillStyle="#fff"; x.font="600 30px -apple-system,'Apple SD Gothic Neo',sans-serif";
+  x.fillText("Merry Christmas! 오늘도 메이마을은 윙크 중 😉🎄", W/2, H-130);
+  x.fillStyle="rgba(255,255,255,.75)"; x.font="500 22px -apple-system,'Apple SD Gothic Neo',sans-serif";
+  x.fillText("❄ 메이마을에서 온 크리스마스 인사 카드", W/2, H-70);
+  // frame
+  x.strokeStyle="#F9E547"; x.lineWidth=10; x.strokeRect(20,20,W-40,H-40);
+  // download
+  const data = c.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = data; a.download = "may-christmas-tree-card.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("📸 트리 카드를 저장했어요! 쓰레드에 올려 자랑해 주세요 💛");
+}
+
+/* ================= sound toggle / reset ================= */
+$("#soundBtn").addEventListener("click", ()=>{
+  ensureAC();
+  S.sound = !S.sound; save();
+  $("#soundBtn").textContent = S.sound ? "🔊" : "🔇";
+  if(S.sound) sfx.pop();
+});
+$("#resetAll").addEventListener("click", e=>{
+  e.preventDefault();
+  if(confirm("모든 진행상황(장식·트리·집 정보)을 지우고 처음부터 다시 할까요?")){
+    localStorage.removeItem("mayxmas_v1");
+    location.href = location.origin + location.pathname;
+  }
+});
+
+/* ================= overlays ================= */
+function openOverlay(id){ $("#"+id).classList.add("on"); }
+function closeOverlay(id){ $("#"+id).classList.remove("on"); }
+$$(".close-x").forEach(b=>b.addEventListener("click", ()=>{ sfx.click(); closeOverlay(b.dataset.close); }));
+$$(".overlay").forEach(o=>o.addEventListener("click", e=>{ if(e.target===o) closeOverlay(o.id); }));
+
+/* ================= init ================= */
+function init(){
+  applyVisit();
+  $("#soundBtn").textContent = S.sound ? "🔊" : "🔇";
+  if(S.safeUnlocked){ $("#safeDoorGlow").style.display=""; $("#safeStars").style.display=""; $("#safeHint").style.display="none"; }
+  if(S.lights){ $("#cabinLights").style.display=""; $("#lightsBtn").textContent="💫 전구 끄기"; }
+  Object.keys(S.drawers||{}).forEach(n=>{ const el = document.querySelector(`.drawer-face[data-drawer="${n}"]`); if(el) el.classList.add("open"); });
+  renderWish(); renderTray(); renderTreeSpots();
+  drawClockHands(new Date().getHours()%12, new Date().getMinutes());
+  if(!visitMode && !localStorage.getItem("mayxmas_seen")){
+    localStorage.setItem("mayxmas_seen","1");
+    setTimeout(()=>toast("🎄 메이마을에 오신 걸 환영해요! 마을과 오두막을 눌러 탐험해 보세요"), 700);
+  }
+}
+document.addEventListener("pointerdown", ensureAC, {once:true});
+init();
+</script>
+</body>
+</html>
