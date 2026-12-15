@@ -356,6 +356,11 @@
     var cs = clockState();
     setClockHands(cs.h, cs.m);
 
+    // 방 안 소심이 인형 (내 방이면 옷입히기, 이웃집이면 착장 구경)
+    if (MV.sosimi && typeof MV.sosimi.mountCabin === 'function') {
+      MV.sosimi.mountCabin(U.$('#cabinPlane'), hostNo, isMine());
+    }
+
     // 이 집 주인이 고른 오르골 BGM
     var bgm = (h && h.bgm) || 'carol';
     MV.music.play(bgm);

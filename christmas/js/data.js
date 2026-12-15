@@ -27,6 +27,21 @@
     '메이드인코리아'
   ];
 
+  /* ---- 박지훈 출연작 퀴즈 정답 사전 (제목 + 줄임말·캐릭터명) ----------------
+     입주신청서 퀴즈는 이 사전으로 검증하고, 서로 다른 title 3개가 모이면 통과한다.
+     매칭은 js/util.js 의 quizWork() 가 담당(공백·대소문자·가운뎃점 무시, ’클래스’=’class’). */
+  var QUIZ_WORKS = [
+    { title: '조선혼담공작소 꽃파당', keys: ['조선혼담공작소꽃파당', '조선혼담공작소 꽃파당', '꽃파당', '고영수', '영수'] },
+    { title: '연애혁명', keys: ['연애혁명', '연혁', '공주영', '주영'] },
+    { title: '멀리서 보면 푸른 봄', keys: ['멀리서보면푸른봄', '멀리서 보면 푸른 봄', '멀푸봄', '여준'] },
+    { title: '약한영웅 Class 1', keys: ['약한영웅class1', '약한영웅 class 1', '약한영웅1', '약한영웅 1', '약한영웅', '약영', '약영1', '연시은', '시은'] },
+    { title: '환상연가', keys: ['환상연가', '환연', '사조현', '사조 현', '악희'] },
+    { title: '약한영웅 Class 2', keys: ['약한영웅class2', '약한영웅 class 2', '약한영웅2', '약한영웅 2', '약영2', '연시은', '시은'] },
+    { title: '취사병 전설이 되다', keys: ['취사병전설이되다', '취사병 전설이 되다', '취사병전설', '취사병 전설', '취사병', '강성재', '성재'] },
+    { title: '세상 참 예쁜 오드리', keys: ['세상참예쁜오드리', '세상 참 예쁜 오드리', '오드리', '강기훈', '기훈'] },
+    { title: '왕과 사는 남자', keys: ['왕과사는남자', '왕과 사는 남자', '왕사남', '이홍위', '홍위'] }
+  ];
+
   /* ---- 집 색 ---- */
   var ROOFS = [
     { id: 'mint', c: '#8fd3b4', n: '민트' },
@@ -178,7 +193,7 @@
 
   w.MV = w.MV || {};
   w.MV.data = {
-    CONFIG: CONFIG, TITLES: TITLES, ROOFS: ROOFS, DOORS: DOORS,
+    CONFIG: CONFIG, TITLES: TITLES, QUIZ_WORKS: QUIZ_WORKS, ROOFS: ROOFS, DOORS: DOORS,
     SEED_HOUSES: SEED_HOUSES, SEED_ORNAMENTS: SEED_ORNAMENTS,
     FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
     WINDOW: WINDOW, SAFE: SAFE, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT

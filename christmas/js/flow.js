@@ -32,7 +32,7 @@
       '<div class="field" style="margin-bottom:8px"><input type="text" id="q1" placeholder="예) 약한영웅" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
       '<div class="field" style="margin-bottom:8px"><input type="text" id="q2" placeholder="예) 연애혁명" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
       '<div class="field" style="margin-bottom:2px"><input type="text" id="q3" placeholder="예) 멀푸봄" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
-      '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말도 OK (멀푸봄, 꽃파당, 조선혼담공작소 …)</div>' +
+      '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말·작품 속 인물 이름도 OK (멀푸봄, 약영2, 강성재 …)</div>' +
       '</div>' +
       '<div class="field"><label>닉네임 <span class="req">*</span></label>' +
       '<input type="text" id="nick" placeholder="나의 닉네임" maxlength="12" autocomplete="off">' +
@@ -63,11 +63,16 @@
     function submit() {
       var qs = [U.$('#q1').value, U.$('#q2').value, U.$('#q3').value].map(function (v) { return v.trim(); });
       if (qs.some(function (v) { return !v; })) return fail('작품 3개를 모두 적어주세요.');
-      var normed = qs.map(U.norm);
-      if (normed[0] === normed[1] || normed[1] === normed[2] || normed[0] === normed[2])
+      // 작품 사전(QUIZ_WORKS)으로 검증 — 서로 다른 작품(title 기준) 3개가 모여야 통과
+      var works = qs.map(function (v) { return U.quizWork(v); });
+      var badAt = -1;
+      works.forEach(function (w, i) { if (!w && badAt < 0) badAt = i; });
+      if (badAt >= 0)
+        return fail('‘' + U.esc(qs[badAt]) + '’ 은(는) 박지훈 작품이 아니에요. 예: 약한영웅 / 연애혁명 / 환상연가');
+      var titles = works.map(function (w) { return w.title; });
+      var uniq = titles.filter(function (t, i) { return titles.indexOf(t) === i; });
+      if (uniq.length < 3)
         return fail('서로 다른 작품 3개를 적어주세요.');
-      var bad = qs.filter(function (v) { return !U.titleMatches(v); });
-      if (bad.length) return fail('‘' + U.esc(bad[0]) + '’ 은(는) 박지훈 작품이 아니에요. 예: 약한영웅 / 연애혁명 / 환상연가');
       var nick = U.$('#nick').value.trim();
       if (nick.length < 2) { U.$('#nick').closest('.field').classList.add('err'); return U.toast('닉네임을 2자 이상 적어주세요'); }
       var threads = U.$('#threads').value.trim().replace(/^@+/, '');

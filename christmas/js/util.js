@@ -121,6 +121,42 @@
       return false;
     });
   }
+
+  /* 입주 퀴즈 — 입력값을 박지훈 출연작 1편으로 돌려준다 (없으면 null)
+     MV.data.QUIZ_WORKS 의 keys 로 매칭: 정확 일치 → 앞부분 변형 일치 순서
+     ’클래스’는 ’class’ 로 보고, 공백·대소문자·가운뎃점은 norm() 이 지운다. */
+  function workKey(s) {
+    return norm(s).replace(/클래스/g, 'class');
+  }
+  function quizWork(input) {
+    var v = workKey(input);
+    if (v.length < 2) return null;
+    var works = MV.data.QUIZ_WORKS || [];
+    var i, j, k;
+    // 1) 별명·제목 정확 일치 (예: 약영2, 멀푸봄, 강성재)
+    for (i = 0; i < works.length; i++) {
+      for (j = 0; j < works[i].keys.length; j++) {
+        if (workKey(works[i].keys[j]) === v) return works[i];
+      }
+    }
+    // 2) 입력이 정답 키의 앞부분 (예: ’약한영웅클래스’ → 약한영웅class1)
+    if (v.length >= 3) {
+      for (i = 0; i < works.length; i++) {
+        for (j = 0; j < works[i].keys.length; j++) {
+          k = workKey(works[i].keys[j]);
+          if (k.length >= 4 && k.indexOf(v) === 0) return works[i];
+        }
+      }
+    }
+    // 3) 입력이 키로 시작 (예: ’왕과사는남자더시리즈’ → 왕과 사는 남자)
+    for (i = 0; i < works.length; i++) {
+      for (j = 0; j < works[i].keys.length; j++) {
+        k = workKey(works[i].keys[j]);
+        if (k.length >= 4 && v.indexOf(k) === 0) return works[i];
+      }
+    }
+    return null;
+  }
   function pad3(n) { return ('00' + n).slice(-3); }
   function fmtNo(n) { return 'No. ' + pad3(n); }
   function fmtDate(ts) {
@@ -243,7 +279,7 @@
     toast: toast, bubble: bubble, hearts: hearts,
     sfx: SFX, setSound: setSound, getSound: getSound,
     kstDate: kstDate, kstParts: kstParts, isLocked: isLocked,
-    norm: norm, titleMatches: titleMatches, fmtNo: fmtNo, pad3: pad3, fmtDate: fmtDate,
+    norm: norm, titleMatches: titleMatches, quizWork: quizWork, fmtNo: fmtNo, pad3: pad3, fmtDate: fmtDate,
     sha256: sha256, compressImage: compressImage, dataURLSize: dataURLSize,
     ls: ls, Snow: Snow
   };
