@@ -198,7 +198,7 @@
     /* 조명 — 촛불 같은 따뜻한 밤 */
     var hemi = new THREE.HemisphereLight(0xffe6c2, 0x33211a, 1.08);
     scene.add(hemi);
-    var key = new THREE.DirectionalLight(0xfff0d2, 1.62);
+    var key = new THREE.DirectionalLight(0xfff0d2, 1.3);
     key.position.set(2.4, 3.6, 2.8);
     scene.add(key);
     var rim = new THREE.DirectionalLight(0xa8c8ff, 0.62);
@@ -215,7 +215,7 @@
     scene.add(topLight);
 
     /* 카메라를 따라다니는 은은한 앞조명 — 어느 각도에서 돌려도 구슬이 살아 있게 */
-    fillLight = new THREE.DirectionalLight(0xfff0dc, 1.15);
+    fillLight = new THREE.DirectionalLight(0xfff0dc, 1.85);
     fillLight.target.position.set(0, CAM_Y, 0);
     scene.add(fillLight);
     scene.add(fillLight.target);
