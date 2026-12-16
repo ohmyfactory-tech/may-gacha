@@ -134,7 +134,7 @@
       '<span class="sf-emo">🧺</span>' +
       '<span class="sf-body">' +
         '<b>메이 플리마켓</b>' +
-        '<small>메이들이 직접 만든 굿즈를 사고팔아요 · 판매 수익은 자동 정산</small>' +
+        '<small>메이들이 만든 굿즈를 사고팔아요 · 판매 수익 자동 정산</small>' +
         '<span class="sf-go">구경하기 →</span>' +
       '</span>' +
       '<span class="sf-glow"></span>' +

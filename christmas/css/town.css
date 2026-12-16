@@ -267,3 +267,10 @@
 .mg-video-card{padding:5px;border-radius:11px;}
 .mg-video-head{font-size:8.5px;margin-bottom:3px;}
 .mg-clip-card .mg-video-slot{border-radius:8px;}
+
+/* 플리마켓 카드 — 한 줄로 정리 */
+.shopfront.market-card{padding-top:24px;min-height:96px;}
+.market-card .sf-awning{height:18px;}
+.market-card .sf-body b{font-size:12.5px;}
+.market-card .sf-body small{font-size:9px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:78vw;}
+.market-card .sf-emo{font-size:30px;}
