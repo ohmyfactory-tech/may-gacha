@@ -819,10 +819,11 @@
         var hold = uses > 0;
         return '<div class="song dryer-row">' +
           '<div class="shop-emoji">💨</div>' +
-          '<div class="meta"><b>' + U.esc(it.n) + '<em class="dry-chip' + (hold ? ' on' : '') + '">' +
-            (hold ? uses + '회 남음' : '없음') + '</em></b><span>' + U.esc(it.d) + '</span></div>' +
+          '<div class="meta"><b>' + U.esc(it.n) + '</b>' +
+            '<span><em class="dry-chip' + (hold ? ' on' : '') + '">' + (hold ? uses + '회 남음' : '없음') + '</em>' +
+            U.esc(it.d) + '</span></div>' +
           (hold
-            ? '<button class="pick" data-cutgo="1" style="background:#ffe7bd;color:#8a5a12">✂️ 분철하러 가기</button>'
+            ? '<button class="pick" data-cutgo="1" style="background:#ffe7bd;color:#8a5a12">✂️ 분철</button>'
             : '<button class="pick buy" data-buy="dryer" style="background:#ffe7bd;color:#8a5a12">❄️ ' + it.p + ' 구매</button>') +
         '</div>';
       }

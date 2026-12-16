@@ -853,6 +853,11 @@ img{-webkit-user-drag:none;}
 .song .meta b .dry-chip{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:900;font-style:normal;
   padding:2px 6px;border-radius:7px;vertical-align:1px;background:#efe2cb;color:#a08d7c;}
 .song .meta b .dry-chip.on{background:linear-gradient(180deg,#d9f6c6,#a9e08a);color:#2f5b1e;}
+.song .meta .dry-chip{display:inline-block;margin-right:6px;font-size:9.5px;font-weight:900;font-style:normal;
+  padding:2px 6px;border-radius:7px;vertical-align:1px;background:#efe2cb;color:#a08d7c;}
+.song .meta .dry-chip.on{background:linear-gradient(180deg,#d9f6c6,#a9e08a);color:#2f5b1e;}
+.song.dryer-row .meta b{font-size:12.5px;letter-spacing:-.4px;}
+.song.dryer-row .meta span{line-height:1.5;}
 .player{margin-top:10px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 8px 20px rgba(0,0,0,.3);}
 .player iframe{width:100%;height:100%;border:0;display:block;}
 
