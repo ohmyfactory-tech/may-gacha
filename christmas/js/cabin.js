@@ -35,8 +35,14 @@
   }
   function slotOf(id) {
     var it = furnItem(id);
-    var me = S.me();
-    var map = (me && me.cabinLayout) || {};
+    var map;
+    if (isMine()) {
+      map = layout();
+    } else {
+      // 이웃집 구경 — 그 집 주인이 저장한 가구 배치(cabin_state)를 그대로 보여준다
+      var h = hostNo ? S.house(hostNo) : null;
+      map = (h && h.cabinLayout) || {};
+    }
     var k = map[id];
     if (k && MV.data.FURN.slots[k]) return k;
     return it ? it.slot : null;
@@ -110,6 +116,7 @@
     if (tvCol) tvCol.addEventListener('click', function (e) {
       if (editMode) return;
       e.stopPropagation(); e.preventDefault();
+      if (!isMine()) { U.sfx.error(); U.toast('이웃집 TV 색은 주인만 바꿀 수 있어요 📺', 2000); return; }
       U.sfx.pop();
       var c = toggleTvColor();
       U.toast(c === 'pink' ? '🩷 TV를 핑크로 바꿨어요' : '💜 TV를 퍼플로 바꿨어요', 1600);
@@ -312,8 +319,8 @@
     // 스노우볼은 상점에서 사서 착용 중일 때만
     var globe = U.$('#fGlobe');
     if (globe) {
-      var owned = !!me && (me.equipped || []).indexOf('snowglobe') >= 0;
-      globe.hidden = !owned;
+      var eq = S.equippedOf(hostNo) || [];
+      globe.hidden = eq.indexOf('snowglobe') < 0;
     }
     // 소심이 인형 — 래퍼 없이 방 판 위에 직접 배치 (필터·변형 아티팩트 회피)
     var sos = U.$('#cabinSosimi');
@@ -399,14 +406,16 @@
 
   function renderTree() {
     var me = S.me();
-    var on = isMine() ? !(me && me.flags && me.flags.lights === false) : true;
+    var host = isMine() ? me : (hostNo ? S.house(hostNo) : null);
+    var flags = (host && host.flags) || {};
+    var on = flags.lights !== false;
     var lights = U.$('#cabinTreeLights');
     if (lights) lights.classList.toggle('off', !on);
     var box = U.$('#cabinTreeOrns');
     if (!box) return;
     box.innerHTML = '';
-    if (!isMine() || !me || !me.flags || !me.flags.tree) return;
-    me.flags.tree.forEach(function (em, i) {
+    if (!flags.tree) return;
+    flags.tree.forEach(function (em, i) {
       var p = TREE_POS[i % TREE_POS.length];
       var s = U.el('span', 'mini', em);
       s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
@@ -620,10 +629,18 @@
   /* ---------- 방 안 TV (유튜브 직접 재생) ---------- */
   var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null, tvFallback = false;
 
-  /* ---------- TV 색상 (purple | pink · me.tvColor) ---------- */
+  /* ---------- TV 색상 (purple | pink) ----------
+     내 오두막이면 내 설정(me.tvColor), 이웃집 구경이면 그 집 주인이 저장한
+     cabin_state.tvColor 를 그대로 보여준다. */
   function tvColor() {
-    var me = S.me();
-    var c = me && me.tvColor;
+    var c;
+    if (isMine()) {
+      var me = S.me();
+      c = me && me.tvColor;
+    } else {
+      var h = hostNo ? S.house(hostNo) : null;
+      c = h && h.tvColor;
+    }
     if (c !== 'pink' && c !== 'purple') c = tvColorLocal;
     return c;
   }
