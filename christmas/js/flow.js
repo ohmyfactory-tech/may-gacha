@@ -420,6 +420,10 @@
         '<div class="mrow" style="margin:0 0 10px">' +
           '<button class="cbtn light sm" id="tvAgain" style="flex:1">▶ 다시 재생</button>' +
           '<button class="cbtn light sm" id="tvStop" style="flex:1">📴 TV 끄기</button>' +
+        '</div>' +
+        '<div class="mrow" style="margin:0 0 10px">' +
+          '<a class="cbtn light sm" id="tvOpenYt" style="flex:1;text-decoration:none" target="_blank" rel="noopener" ' +
+          'href="https://www.youtube.com/watch?v=' + (PL.list[st.i] ? PL.list[st.i].yt : '') + '">↗ 유튜브에서 열기</a>' +
         '</div>'
       : '<div class="tv-now">📺 방 안 TV 화면에서 채널이 바로 나와요</div>';
 
@@ -435,7 +439,7 @@
         '</div>' +
         nowCard +
         '<div class="tv-list" id="tvList">' + rows + '</div>' +
-        '<p class="note">채널을 고르면 창이 닫히고 방 안 TV에서 그 영상이 틀어져요.<br>TV를 끄면 오르골 음악이 다시 흘러요.</p>' +
+        '<p class="note">채널을 고르면 창이 닫히고 방 안 TV에서 그 영상이 틀어져요.<br>임베드가 막힌 영상은 TV를 한 번 더 누르면 유튜브에서 열려요.</p>' +
       '</div>';
 
     MV.ui.modal({
@@ -480,6 +484,7 @@
     if (hh) hh.posters = out.slice();
     S.save();
     MV.cabin.renderPosters();
+    U.sfx.poster();
   }
 
   function openPoster(idx) {
@@ -529,7 +534,6 @@
           if (!picked) { U.toast('사진을 먼저 골라 주세요'); return; }
           list[idx] = picked;
           savePosters(list);
-          U.sfx.good();
           MV.ui.close();
           U.toast('📰 벽에 포스터를 붙였어요!', 2400);
         };
@@ -671,64 +675,6 @@
     } });
   }
 
-  /* ============ 오르골 라디오 (BGM) ============ */
-  function openJukebox() {
-    var mine = MV.cabin.isMine();
-    var me = S.me();
-    var host = MV.cabin.host;
-    var h = host ? S.house(host) : null;
-    var cur = (h && h.bgm) || 'carol';
-    var list = [{ id: 'carol', t: '메이마을 겨울밤', sub: '오르골 캐롤 메들리' }].concat(MV.data.SONGS);
-
-    var rows = list.map(function (s) {
-      var on = s.id === cur;
-      var yt = s.yt ? '<a class="yt" href="https://www.youtube.com/watch?v=' + s.yt + '" target="_blank" rel="noopener" style="font-size:10.5px;color:#c9555a;font-weight:800;text-decoration:none">MV ↗</a>' : '';
-      return '<div class="song' + (on ? ' on' : '') + '" data-id="' + s.id + '">' +
-        '<button class="play" data-play="' + s.id + '">▶</button>' +
-        '<div class="meta"><b>' + U.esc(s.t) + '</b><span>' + U.esc(s.sub) + '</span></div>' +
-        yt +
-        (mine ? '<button class="pick' + (on ? ' on' : '') + '" data-pick="' + s.id + '">' + (on ? '대표 BGM ✓' : '대표 BGM') + '</button>' : '') +
-        '</div>';
-    }).join('');
-
-    var body =
-      '<p class="sub" style="margin:0 0 10px">라디오에서 흘러나오는 <b>오르골 연주</b>. 12월의 집을 채울 곡을 골라보세요.' +
-      (mine ? '<br>고른 곡은 <b>내 집의 대표 BGM</b>이 되어, 놀러온 메이에게도 들려요.' : '<br>지금은 ‘' + U.esc((h && h.nick) || '이웃') + '’ 님이 골라둔 곡이 흐르고 있어요.') + '</p>' +
-      rows +
-      '<div class="mrow"><button class="cbtn light" id="bgmStop" style="width:100%">🔇 잠시 멈추기</button></div>' +
-      '<p class="note">오르골은 이 기기에서 실시간으로 연주돼요(오디오 파일 아님).<br>상단 🔊 버튼으로 언제든 끌 수 있어요.</p>';
-
-    MV.ui.modal({ title: '📻 오르골 라디오', body: body, onOpen: function () {
-      U.$('.mbody').onclick = function (e) {
-        var stop = e.target.closest('#bgmStop');
-        if (stop) { MV.music.stop(); U.toast('오르골을 멈췄어요'); return; }
-
-        var play = e.target.closest('[data-play]');
-        if (play) {
-          MV.music.play(play.dataset.play);
-          U.sfx.pop();
-          U.toast('🎶 오르골 연주를 시작해요');
-          return;
-        }
-        var pick = e.target.closest('[data-pick]');
-        if (pick) {
-          var id = pick.dataset.pick;
-          var meNow = S.me();
-          if (!meNow) return;
-          var hh = S.state.houses[String(meNow.no)];
-          if (hh) hh.bgm = id;
-          meNow.bgm = id;
-          S.save();
-          MV.music.play(id);
-          U.sfx.good();
-          U.toast('🏡 내 집 대표 BGM으로 저장했어요');
-          MV.ui.close();
-          setTimeout(openJukebox, 160);
-        }
-      };
-    } });
-  }
-
   /* ============ 도움말 ============ */
   function openHelp(mode) {
     var villageBody =
@@ -746,11 +692,11 @@
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
       '<li>🧦 벽난로 위 <b>양말</b> → 12월 운세 편지 (1회)</li>' +
       '<li>📰 <b>벽 포스터 4칸</b> → 내 사진 붙이기 (이웃에게도 보여요)</li>' +
-      '<li>📺 <b>지훈 TV</b>를 누르면 리모컨 → 고른 채널이 방 안 TV 화면에서 바로 나와요 (오르골은 잠시 멈춤)</li>' +
+      '<li>📺 <b>지훈 TV</b>를 누르면 리모컨 → 고른 채널이 방 안 TV 화면에서 바로 나와요</li>' +
       '<li>📰 <b>벽 포스터</b> 빈 자리를 눌러 좋아하는 포스터를 붙여요 (이웃에게도 보여요)</li>' +
       '<li>🕰️ <b>벽시계</b>를 5시 29분으로 맞춰보세요 (이스터에그!)</li>' +
       '<li>📖 책상을 누르면 <b>입체 팝업북</b>을 만들 수 있어요 (1회) · 누르면 벌떡 펴져요</li>' +
-      '<li>📻 라디오 → <b>오르골</b> 곡 고르기, 🎄 트리 → 꾸미기</li>' +
+      '<li>🎄 <b>오두막 트리</b>를 누르면 장식을 달 수 있어요</li>' +
       '<li>◀ ▶ <b>바닥 화살표</b>로 오두막 안을 둘러볼 수 있어요</li>' +
       '</ul>';
     MV.ui.modal({
@@ -914,7 +860,7 @@
     openHouse: openHouse, openFind: openFind, openGolden: openGolden, openSnowman: openSnowman,
     openClock: openClock, openTree: openTree, openBookShop: openBookShop,
     openTv: openTv, openPoster: openPoster,
-    openJukebox: openJukebox, openHelp: openHelp, welcome: welcome,
+    openHelp: openHelp, welcome: welcome,
     openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent
   };
 })(window, document);

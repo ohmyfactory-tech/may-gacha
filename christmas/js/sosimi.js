@@ -710,6 +710,7 @@
         return;
       }
       playPop();
+      if (MV.sfx && MV.sfx.sosimi) { try { MV.sfx.sosimi(); } catch (e2) {} }
       openModal();
     };
 

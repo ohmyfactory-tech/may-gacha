@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=10">
-<link rel="stylesheet" href="css/sosimi.css?v=10">
-<link rel="stylesheet" href="css/popupbook.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/sosimi.css?v=11">
+<link rel="stylesheet" href="css/popupbook.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -136,10 +136,7 @@
         <img class="cabin-bg" src="assets/cabin_bg.webp" alt="">
 
         <!-- 창문 밖 눈 (둥근 창 안쪽만 마스킹) -->
-        <div class="win-snow" id="winSnow">
-          <div class="win-bar v"></div>
-          <div class="win-bar h"></div>
-        </div>
+        <div class="win-snow" id="winSnow"></div>
 
         <!-- 내가 산 꾸미기 소품 -->
         <div id="cabinDecor"></div>
@@ -147,9 +144,8 @@
         <!-- 벽 포스터 — 마스킹테이프로 붙인 세로 포스터 4칸 -->
         <div class="poster-wall" id="posterWall"></div>
 
-        <!-- '지훈존' 빈 원목 2단 진열대 (굿즈 진열 자리 · 칸을 비워 둔다) -->
-        <div class="zone-shelf" id="zoneShelf" aria-label="지훈존 진열대">
-          <img src="assets/shelf_jihoon.webp" alt="">
+        <!-- '지훈존' 대형 원목 진열장 (배경에 그려짐 · 칸 좌표만 얹는다) -->
+        <div class="zone-shelf" id="zoneShelf" aria-label="지훈존 진열장">
           <div class="zone-cells" id="zoneCells"></div>
         </div>
 
@@ -254,7 +250,6 @@
         <button class="hs ping" id="hsFire" data-tag="🧦 양말"></button>
         <button class="hs" id="hsClock" data-tag="🕰️ 벽시계"></button>
         <button class="hs" id="hsDesk" data-tag="📖 책상"></button>
-        <button class="hs" id="hsRadio" data-tag="📻 라디오"></button>
         <button class="hs" id="hsTree" data-tag="🎄 트리"></button>
       </div>
     </div>
@@ -332,20 +327,21 @@
   </div>
 </div>
 
-<script src="js/data.js?v=10"></script>
-<script src="js/util.js?v=10"></script>
-<script src="js/store.js?v=10"></script>
-<script src="js/music.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
-<script src="js/sosimi.js?v=10"></script>
-<script src="js/share.js?v=10"></script>
-<script src="js/pz.js?v=10"></script>
-<script src="js/intro.js?v=10"></script>
-<script src="js/flow.js?v=10"></script>
-<script src="js/village.js?v=10"></script>
-<script src="js/cabin.js?v=10"></script>
-<script src="js/popupbook.js?v=10" defer></script>
-<script src="js/admin.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/util.js?v=11"></script>
+<script src="js/sfx.js?v=11"></script>
+<script src="js/store.js?v=11"></script>
+<script src="js/music.js?v=11"></script>
+<script src="js/ui.js?v=11"></script>
+<script src="js/sosimi.js?v=11"></script>
+<script src="js/share.js?v=11"></script>
+<script src="js/pz.js?v=11"></script>
+<script src="js/intro.js?v=11"></script>
+<script src="js/flow.js?v=11"></script>
+<script src="js/village.js?v=11"></script>
+<script src="js/cabin.js?v=11"></script>
+<script src="js/popupbook.js?v=11" defer></script>
+<script src="js/admin.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>

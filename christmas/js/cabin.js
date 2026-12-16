@@ -1,17 +1,16 @@
-/* 메이마을 v4 — 오두막 (파노라마 방 + 오른쪽 침대 구역 + 가구 배치 편집 + 팝업북 연동)
-   v4 변경
-   · 배경 1993×1122 파노라마(오른쪽 침대·협탁·러그·'지훈존' 2단 진열대)
-   · < > 화살표·스와이프로 침대 구역까지 이동
-   · 벽 액자 제거 → 벽 포스터 4칸(2×2)
-   · 하단 독 🎵 라디오 → 🦌 옷입히기
-   · 슬롯 스왑형 가구 배치 편집(지훈 TV · 팝업북 · 소심이 · 미니 트리 · 스노우볼)
-   · 책상 위 팝업북이 저장된 openPct 만큼 펼쳐진 모습으로 동기화 */
+/* 메이마을 v7 — 오두막 (오른쪽 확장 + 대형 원목 진열장 + 가구 배치 편집 + 팝업북 연동)
+   v7 변경
+   · 배경 1672×941(창문 십자 제거 · 협탁·랜턴·러그 제거 · 오른쪽 확장 + 지훈존 9칸 대형 진열장)
+   · 라디오(오르골) 완전 삭제 — 상단 🔊 음소거만 유지
+   · 지훈 TV·팝업북 클릭 핸들러 복구(onBookTap 누락으로 클릭이 죽어 있던 버그)
+   · 벽난로 앞 바닥 슬롯(floorFire) 추가
+   · 오두막에서는 배경 오르골 BGM 정지(TV 소리와 겹치지 않게) */
 (function (w, d) {
   'use strict';
   var MV = w.MV = w.MV || {};
   var U = MV.util, S = MV.store;
 
-  var IW = 1993, IH = 1122;
+  var IW = 1672, IH = 941;
   var pz = null, inited = false, hostNo = null, snowBuilt = false;
   var TREE_POS = [
     [42, 26], [58, 34], [34, 42], [50, 48], [66, 44],
@@ -66,10 +65,9 @@
     }
 
     // 핫스팟 위치 (배경 %)
-    pos('#hsFire', 3.6, 31, 14.5, 34);
-    pos('#hsClock', 21.6, 18.6, 7.2, 11);
-    pos('#hsDesk', 31.0, 41.0, 16.5, 24.5);
-    pos('#hsRadio', 48.6, 42.0, 10.2, 23.5);
+    pos('#hsFire', 5.6, 33.0, 12.6, 16.5);
+    pos('#hsClock', 17.0, 20.0, 7.2, 13.0);
+    pos('#hsDesk', 26.8, 42.0, 15.4, 14.5);
 
     // 팝업북 닫기 / 뷰어
     var bs = U.$('#bookSpot');
@@ -93,6 +91,20 @@
 
     // 창문 눈
     buildWindowSnow();
+
+    // 지훈 TV — 방 안 TV를 누르면 리모컨, 재생이 멈춰 있으면 한 번 더 눌러 재생
+    var tvEl = U.$('#retroTv');
+    if (tvEl) tvEl.addEventListener('click', function (e) {
+      if (editMode) return;
+      e.stopPropagation();
+      onTvTap();
+    });
+    var tvBtn = U.$('#tvChBtn');
+    if (tvBtn) tvBtn.addEventListener('click', function (e) {
+      if (editMode) return;
+      e.stopPropagation();
+      U.sfx.tap(); MV.flow.openTv();
+    });
 
     // 가구 래퍼 — 편집 모드 탭 가로채기
     Object.keys(FURN_EL).forEach(function (id) {
@@ -121,7 +133,6 @@
     U.$('#hsFire').onclick = function () { U.sfx.tap(); onStocking(); };
     U.$('#hsClock').onclick = function () { U.sfx.tap(); MV.flow.openClock(); };
     U.$('#hsDesk').onclick = function () { U.sfx.tap(); onBookTap(); };
-    U.$('#hsRadio').onclick = function () { U.sfx.open(); MV.flow.openJukebox(); };
     U.$('#hsTree').onclick = function () { U.sfx.tap(); onTreeTap(); };
 
     // '지훈존' 진열대 (빈 칸 그대로) — 칸 좌표를 미리 잡아 둔다
@@ -209,22 +220,13 @@
   function buildWindowSnow() {
     var el = U.$('#winSnow'); if (!el) return;
     var W = MV.data.WINDOW;
-    var rPx = (W.r / 100) * IW;
-    var rPy = rPx / IH * 100;
-    el.style.left = (((W.cx / 100) * IW - rPx) / IW * 100) + '%';
-    el.style.top = (((W.cy / 100) * IH - rPx) / IH * 100) + '%';
-    el.style.width = ((2 * rPx) / IW * 100) + '%';
-    el.style.height = (2 * rPy) + '%';
+    var rx = (W.rx != null) ? W.rx : W.r;
+    var ry = (W.ry != null) ? W.ry : (W.r * IW / IH);
+    el.style.left = (W.cx - rx) + '%';
+    el.style.top = (W.cy - ry) + '%';
+    el.style.width = (2 * rx) + '%';
+    el.style.height = (2 * ry) + '%';
 
-    var v = el.querySelector('.win-bar.v'), h = el.querySelector('.win-bar.h');
-    if (v) {
-      v.style.width = ((W.barW / 100) * IW / (2 * rPx) * 100) + '%';
-      v.style.left = ((W.barCx - W.cx) / (2 * W.r) * 100 + 50) + '%';
-    }
-    if (h) {
-      h.style.height = ((W.barH / 100) * IH / (2 * rPx) * 100) + '%';
-      h.style.top = ((W.barCy - W.cy) / (2 * W.r) * 100 + 50) + '%';
-    }
     if (snowBuilt) return;    snowBuilt = true;
     var html = '';
     for (var i = 0; i < 28; i++) {
@@ -359,7 +361,7 @@
     me.cabinLayout = map;
     S.save();
     applyFurn();
-    U.sfx.good();
+    U.sfx.swap();
     U.toast('🪑 ' + (furnItem(a) || {}).n + ' ↔ ' + (furnItem(b) || {}).n + ' 자리를 바꿨어요', 2400);
   }
 
@@ -405,6 +407,16 @@
   }
 
   /* ---------- 팝업북 ---------- */
+  /* 책상/팝업북을 눌렀을 때 — 책이 있으면 펼치고, 내 방에 책이 없으면 소품 가게로 */
+  function onBookTap() {
+    if (editMode) return;
+    var book = bookOf(hostNo);
+    if (book) { openBook(false); return; }
+    if (isMine()) { U.sfx.open(); MV.flow.openBookShop(); return; }
+    U.sfx.error();
+    U.toast('이 집에는 아직 팝업북이 없어요 📖');
+  }
+
   function bookOf(no) {
     if (isMine()) {
       var me = S.me();
@@ -419,7 +431,7 @@
   function openBook(cheer) {
     var book = bookOf(hostNo);
     if (!book) return;
-    U.sfx.open();
+    U.sfx.book();
     if (cheer) {
       U.sfx.sparkle();
       setTimeout(function () { U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8); }, 520);
@@ -516,10 +528,10 @@
 
   /* ---------- 산 소품(상점 아이템) — 벽난로 주변 고정 소품 ---------- */
   var DECOR_POS = {
-    garland:  { l: 4.6,  t: 21.0, w: 150 },
-    wreath:   { l: 16.2, t: 30.2, w: 78 },
-    firewood: { l: 16.8, t: 52.0, w: 120 },
-    lamp:     { l: 59.5, t: 10.5, w: 84 }
+    garland:  { l: 3.0,  t: 28.5, w: 158 },
+    wreath:   { l: 12.2, t: 25.5, w: 76 },
+    firewood: { l: 0.6,  t: 58.0, w: 108 },
+    lamp:     { l: 72.5, t: 58.0, w: 82 }
   };
   var DECOR_EMO = { garland: '🎊', wreath: '🌿', firewood: '🪵', lamp: '🏮' };
   function renderDecor() {
@@ -598,7 +610,7 @@
   }
 
   /* ---------- 방 안 TV (유튜브 직접 재생) ---------- */
-  var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null;
+  var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null, tvFallback = false;
 
   function loadYt() {
     if (tvApiP) return tvApiP;
@@ -646,7 +658,10 @@
     var e = tvScreenEls();
     if (!e.live) return;
     tvNow = i;
-    if (MV.music) MV.music.pause();
+    tvFallback = false;
+    var btnon = U.$('#tvChBtn');
+    if (btnon) btnon.textContent = '채널 ▾';
+    musicStopCabin();
     // 영상이 실제로 재생되기 전까지는 '신호 잡는 중' 화면을 유지한다
     if (e.stand) { e.stand.classList.remove('hide'); e.stand.classList.add('loading'); }
     standbyText('JIHOON<br>TV', '신호 잡는 중…');
@@ -671,17 +686,16 @@
 
     tvWatch = setTimeout(function () {
       if (tvNow !== i) return;
-      if (tvState().playing) return;
+      if (tvPlaying()) return;
       if (e.tv) e.tv.classList.remove('tv-on');
-      standbyText('JIHOON<br>TV', '영상을 못 불러왔어요 · 다른 채널');
-    }, 9000);
+      standbyText('JIHOON<br>TV', '▶ 다시 눌러 재생');
+    }, 7000);
 
     loadYt().then(function (YT) {
       if (!YT || !YT.Player) {
-        standbyText('JIHOON<br>TV', '지금은 TV 신호가 약해요');
-        U.toast('TV 신호를 못 잡았어요 · 잠시 뒤 다시 눌러 주세요', 2600);
+        standbyText('JIHOON<br>TV', '▶ 다시 눌러 재생');
+        U.toast('TV 신호를 못 잡았어요 · TV를 한 번 더 눌러 주세요', 2600);
         tvNow = -1;
-        if (MV.music) MV.music.resume();
         return;
       }
       var slot = U.$('#tvRoomPlayer');
@@ -722,18 +736,23 @@
             },
             onError: function (ev) {
               try { console.warn('[tv] yt error', ev.data); } catch (e2) {}
-              var blocked = (ev.data === 101 || ev.data === 150);
-              var st2 = U.$('#tvStandby');
-              if (st2) { st2.classList.remove('hide', 'loading'); }
-              standbyText('JIHOON<br>TV', blocked ? '원본 채널에서만 재생돼요' : '다른 채널을 골라 주세요');
-              U.toast(blocked
-                ? '이 영상은 원본 채널에서만 재생돼요 · 다른 채널을 골라 주세요'
-                : '영상을 틀지 못했어요 · 다른 채널을 골라 주세요', 3000);
-              if (MV.music) MV.music.resume();
-              tvNow = -1;
+              // 임베드가 막힌 영상(101/150 등) → TV 화면에 썸네일 + '유튜브로 열기' 폴백
               if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+              tvFallback = true;
+              tvNow = i;
+              var st2 = U.$('#tvStandby');
+              if (st2) { st2.classList.add('hide'); st2.classList.remove('loading'); }
+              var p2 = U.$('#tvRoomPoster');
+              if (p2) {
+                p2.hidden = false;
+                p2.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg)';
+                p2.innerHTML = '<span>↗</span>';
+              }
               var tv = U.$('#retroTv');
-              if (tv) tv.classList.remove('tv-on', 'has-video');
+              if (tv) { tv.classList.remove('tv-on'); tv.classList.add('has-video'); }
+              if (btnon) btnon.textContent = '유튜브로 열기 ↗';
+              U.sfx.pop();
+              U.toast('임베드가 막힌 영상이에요 · TV를 누르면 유튜브로 열려요', 2800);
             }
           }
         });
@@ -746,17 +765,64 @@
   function stopTv(silent) {
     killPlayer();
     tvNow = -1;
+    tvFallback = false;
+    var cb = U.$('#tvChBtn');
+    if (cb) cb.textContent = '채널 ▾';
     if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
     standbyText('JIHOON<br>TV', '눌러서 채널');
     var e = tvScreenEls();
     if (e.stand) e.stand.classList.remove('hide', 'loading');
     if (e.poster) { e.poster.hidden = true; e.poster.style.backgroundImage = ''; e.poster.innerHTML = ''; }
     if (e.tv) e.tv.classList.remove('has-video', 'tv-on');
-    if (MV.music) MV.music.resume();
     if (!silent) U.toast('TV를 껐어요 📺');
   }
 
-  function tvState() { return { i: tvNow, playing: !!tvPlayer }; }
+  /* 오두막 안에서는 오르골 BGM을 끈다 (지훈 TV 소리와 절대 겹치지 않게) */
+  function musicStopCabin() {
+    if (MV.music && MV.music.stop) { try { MV.music.stop(); } catch (e) {} }
+  }
+
+  function tvPlaying() {
+    if (!tvPlayer) return false;
+    try { return tvPlayer.getPlayerState() === 1; } catch (e) { return false; }
+  }
+
+  /* TV 터치 — 재생 중이면 리모컨, 멈춰 있으면(자동재생 차단 포함) 바로 재생 시도 */
+  function tvYoutubeUrl(i) {
+    var it = MV.data.TV_PLAYLIST.list[i];
+    return it ? 'https://www.youtube.com/watch?v=' + it.yt : '';
+  }
+
+  function onTvTap() {
+    if (tvFallback && tvNow >= 0) {
+      var url = tvYoutubeUrl(tvNow);
+      if (url) { try { w.open(url, '_blank', 'noopener'); } catch (e) {} }
+      U.sfx.tap();
+      U.toast('유튜브에서 열었어요 ↗', 2200);
+      return;
+    }
+    if (tvNow >= 0 && !tvPlaying()) {
+      if (tvPlayer) {
+        try { tvPlayer.playVideo(); } catch (e) {}
+        U.sfx.tap();
+        var st = U.$('#tvStandby');
+        if (st) { st.classList.remove('hide'); st.classList.add('loading'); }
+        standbyText('JIHOON<br>TV', '신호 잡는 중…');
+        setTimeout(function () {
+          if (tvPlaying()) return;
+          U.sfx.tap(); MV.flow.openTv();
+        }, 1200);
+        return;
+      }
+      U.sfx.tap();
+      playChannel(tvNow);
+      return;
+    }
+    U.sfx.open();
+    MV.flow.openTv();
+  }
+
+  function tvState() { return { i: tvNow, playing: tvPlaying() }; }
 
   /* ---------- 홈 ---------- */
   function setHost(no) {
@@ -805,9 +871,8 @@
       }
     }
 
-    // 이 집 주인이 고른 오르골 BGM
-    var bgm = (h && h.bgm) || 'carol';
-    MV.music.play(bgm);
+    // 오두막에서는 배경 오르골을 멈춘다 (지훈 TV 유튜브 소리와 겹치지 않게)
+    musicStopCabin();
 
     var hint = U.$('#cHint');
     if (hint) {
@@ -826,7 +891,7 @@
     openBook: openBook, closeBook: closeBook,
     renderDecor: renderDecor,
     renderPosters: renderPosters, postersFor: postersFor,
-    playChannel: playChannel, stopTv: stopTv, tvState: tvState,
+    playChannel: playChannel, stopTv: stopTv, tvState: tvState, tvYoutubeUrl: tvYoutubeUrl,
     applyFurn: applyFurn, toggleEdit: toggleEdit,
     zoneCell: zoneCell,
     get host() { return hostNo; },

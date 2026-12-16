@@ -63,6 +63,8 @@
 
   function openCabin(no) {
     if (U.isLocked()) { showLocked(); return; }
+    try { if (MV.music && MV.music.stop) MV.music.stop(); } catch (e) {}   // 오두막에서는 오르골 정지
+    U.sfx.door();
     show('cabin');
     U.Snow.stop();
     requestAnimationFrame(function () { MV.cabin.setHost(no); });

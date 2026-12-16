@@ -428,6 +428,9 @@ img{-webkit-user-drag:none;}
   animation:halo 4.4s ease-in-out infinite;}
 .retro-tv .tv-tag{display:none;}
 @keyframes halo{0%,100%{opacity:.45;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+/* 아직 아무 채널도 안 나올 때 — TV를 눌러보라고 은은하게 부름 */
+.retro-tv:not(.tv-on) .tv-halo{animation:tvping 3.2s ease-in-out infinite;}
+@keyframes tvping{0%,100%{opacity:.30;transform:scale(.92)}50%{opacity:.75;transform:scale(1.06)}}
 
 /* ---------- 방 안 TV 화면 (유튜브가 그대로 재생되는 곳) ---------- */
 .tv-live{position:absolute;left:8.24%;top:18.57%;width:61.18%;height:51.43%;
@@ -1002,8 +1005,9 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 #cabin.furn-edit .furn.sel::after{border-color:#fff;background:rgba(255,214,120,.26);
   box-shadow:0 0 0 3px rgba(255,214,120,.35), 0 0 22px rgba(255,206,120,.6);}
 @keyframes furnPulse{0%,100%{opacity:.75}50%{opacity:1}}
-#cabin.furn-edit #bookSpot,#cabin.furn-edit #retroTv,#cabin.furn-edit .cabin-tree,
-#cabin.furn-edit .cabin-sosimi{pointer-events:none;}
+#cabin.furn-edit #bookSpot,#cabin.furn-edit #retroTv,#cabin.furn-edit .cabin-tree{pointer-events:none;}
+/* 소심이는 .furn 래퍼 없이 판 위에 직접 놓이므로 편집 모드에서도 계속 클릭을 받아야 한다 */
+#cabin.furn-edit .cabin-sosimi{pointer-events:auto;cursor:pointer;}
 
 /* 편집 바 */
 .edit-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 186px);z-index:26;
