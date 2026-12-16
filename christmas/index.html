@@ -11,10 +11,10 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=15">
-<link rel="stylesheet" href="css/sosimi.css?v=15">
-<link rel="stylesheet" href="css/popupbook.css?v=15">
-<link rel="stylesheet" href="css/town.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/sosimi.css?v=16">
+<link rel="stylesheet" href="css/popupbook.css?v=16">
+<link rel="stylesheet" href="css/town.css?v=16">
 </head>
 <body>
 <div id="app">
@@ -141,21 +141,11 @@
   <section id="cabin" class="screen">
     <div class="stage" id="cabinStage">
       <div id="cabinPlane">
-        <img class="cabin-bg" src="assets/room_modern.svg" alt="">
+        <img class="cabin-bg" src="assets/cabin_bg.webp" alt="">
 
-        <!-- 매립형 벽난로 불꽃 (CSS 애니메이션) -->
-        <div class="room-fire" id="roomFire" aria-hidden="true">
-          <span class="rf-glow"></span>
-          <span class="fl f1"></span><span class="fl f2"></span><span class="fl f3"></span>
-          <span class="fl f4"></span><span class="fl f5"></span><span class="fl f6"></span>
-          <span class="rf-ember"></span>
-        </div>
-        <div class="room-lamp" id="roomLamp" aria-hidden="true"></div>
 
-        <!-- 창문 밖 눈 (유리 안쪽만) + 창틀 살 -->
+        <!-- 창문 밖 눈 (둥근 창 안쪽만) -->
         <div class="win-snow" id="winSnow"></div>
-        <div class="win-bar v" id="winBarV"></div>
-        <div class="win-bar h" id="winBarH"></div>
 
         <!-- 내가 산 꾸미기 소품 -->
         <div id="cabinDecor"></div>
@@ -163,8 +153,9 @@
         <!-- 벽 포스터 — 마스킹테이프로 붙인 세로 포스터 4칸 -->
         <div class="poster-wall" id="posterWall"></div>
 
-        <!-- '지훈존' 대형 원목 진열장 (배경에 그려짐 · 칸 좌표만 얹는다) -->
-        <div class="zone-shelf" id="zoneShelf" aria-label="지훈존 진열장">
+        <!-- '지훈존' 정면 3×3 모던 책장 (화이트+오크) — 옛 진열대 자리를 덮는다 -->
+        <div class="zone-shelf" id="zoneShelf" aria-label="지훈존 진열 책장">
+          <img class="zone-art" id="zoneArt" src="assets/shelf_modern.svg" alt="">
           <div class="zone-cells" id="zoneCells"></div>
         </div>
 
@@ -252,7 +243,9 @@
         <div class="furn" id="fBook" data-item="book">
           <div class="book-spot" id="bookSpot" data-open="0">
             <span class="bk-pages"></span>
-            <span class="bk-cover"><span>POP-UP</span></span>
+            <span class="bk-cover"><span>POP-UP</span>
+              <img class="bk-sticker" id="bkSticker" alt="팝업북 표지 사진" hidden>
+            </span>
             <span class="bk-open"><span class="bk-leaf"></span><span class="bk-leaf r"></span></span>
             <span class="bk-photo"><img id="bkPhotoImg" alt="팝업북 사진"></span>
             <span class="bk-glint"></span>
@@ -384,23 +377,23 @@
   </div>
 </div>
 
-<script src="js/data.js?v=15"></script>
-<script src="js/util.js?v=15"></script>
-<script src="js/sfx.js?v=15"></script>
-<script src="js/store.js?v=15"></script>
-<script src="js/music.js?v=15"></script>
-<script src="js/ui.js?v=15"></script>
-<script src="js/sosimi.js?v=15"></script>
-<script src="js/share.js?v=15"></script>
-<script src="js/pz.js?v=15"></script>
-<script src="js/intro.js?v=15"></script>
-<script src="js/flow.js?v=15"></script>
-<script src="js/village.js?v=15"></script>
-<script src="js/cabin.js?v=15"></script>
-<script src="js/popupbook.js?v=15" defer></script>
-<script src="js/market.js?v=15"></script>
-<script src="js/town.js?v=15"></script>
-<script src="js/admin.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/util.js?v=16"></script>
+<script src="js/sfx.js?v=16"></script>
+<script src="js/store.js?v=16"></script>
+<script src="js/music.js?v=16"></script>
+<script src="js/ui.js?v=16"></script>
+<script src="js/sosimi.js?v=16"></script>
+<script src="js/share.js?v=16"></script>
+<script src="js/pz.js?v=16"></script>
+<script src="js/intro.js?v=16"></script>
+<script src="js/flow.js?v=16"></script>
+<script src="js/village.js?v=16"></script>
+<script src="js/cabin.js?v=16"></script>
+<script src="js/popupbook.js?v=16" defer></script>
+<script src="js/market.js?v=16"></script>
+<script src="js/town.js?v=16"></script>
+<script src="js/admin.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>

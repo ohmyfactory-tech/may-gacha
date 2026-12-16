@@ -75,37 +75,13 @@
     { id: 'navy', c: '#3c5b7a', n: '네이비' }
   ];
 
-  /* ---- 시드 주민 12명 (가상 닉네임) ---- */
-  var SEED_HOUSES = [
-    { no: 3,   nick: '메이1호',      roof: 'mint',  door: 'pine',  bgm: 'carol' },
-    { no: 7,   nick: '단짠단짠',     roof: 'blush', door: 'berry', bgm: 'love'  },
-    { no: 12,  nick: '윙크요정',     roof: 'gold',  door: 'wood',  bgm: 's360'  },
-    { no: 29,  nick: '눈꽃송이',     roof: 'blue',  door: 'navy',  bgm: 'wing'  },
-    { no: 45,  nick: '포도알',       roof: 'plum',  door: 'cream', bgm: 'blank' },
-    { no: 88,  nick: '코코아한잔',   roof: 'cream', door: 'wood',  bgm: 'love'  },
-    { no: 117, nick: '겨울숲',       roof: 'sage',  door: 'pine',  bgm: 'carol' },
-    { no: 164, nick: '별똥별',       roof: 'blue',  door: 'cream', bgm: 'wing'  },
-    { no: 210, nick: '진저브레드',   roof: 'red',   door: 'wood',  bgm: 's360'  },
-    { no: 289, nick: '솜사탕',       roof: 'blush', door: 'cream', bgm: 'blank' },
-    { no: 377, nick: '루돌프',       roof: 'mint',  door: 'berry', bgm: 'carol' },
-    { no: 529, nick: '산타모자',     roof: 'red',   door: 'pine',  bgm: 'love'  }
-  ];
-
-  /* ---- 시드 트리 장식 (사진 없이 이모지) ---- */
-  var SEED_ORNAMENTS = [
-    { houseNo: 3,   nick: '메이1호',    emoji: '🧣', msg: '메이들과 함께하는 첫 크리스마스!\n모두 따뜻하게 보내요 🎄' },
-    { houseNo: 7,   nick: '단짠단짠',   emoji: '🍪', msg: '지훈아 올해도 고마웠어.\n내년에도 같이 가자 💛' },
-    { houseNo: 12,  nick: '윙크요정',   emoji: '✨', msg: '윙크 한 번에 하루가 반짝였어 ✨' },
-    { houseNo: 29,  nick: '눈꽃송이',   emoji: '❄️', msg: '첫눈 오는 날 생각나는 사람은\n언제나 너야.' },
-    { houseNo: 45,  nick: '포도알',     emoji: '🍇', msg: '오늘도 무대 위에서 반짝여줘서 고마워!' },
-    { houseNo: 88,  nick: '코코아한잔', emoji: '☕', msg: '추운 날엔 코코아 한 잔 하며\n이 마을에서 만나요.' },
-    { houseNo: 117, nick: '겨울숲',     emoji: '🌲', msg: '메리 크리스마스! 모두가 행복한 12월이 되길 🎄' },
-    { houseNo: 164, nick: '별똥별',     emoji: '⭐', msg: '소원은 이미 이뤘어.\n바로 너를 좋아하게 된 것.' },
-    { houseNo: 210, nick: '진저브레드', emoji: '🍬', msg: '올 한 해도 수고 많았어.\n따뜻한 겨울 보내자!' },
-    { houseNo: 289, nick: '솜사탕',     emoji: '☁️', msg: '메이마을에서 만난 모든 메이들에게\n행운이 가득하길 🌟' },
-    { houseNo: 377, nick: '루돌프',     emoji: '🦌', msg: '루돌프보다 빛나는 산타 지훈 🎅\n메리 크리스마스!' },
-    { houseNo: 529, nick: '산타모자',   emoji: '🎅', msg: '마지막 529호까지 함께해요!\n우리 마을 완성 🎉' }
-  ];
+  /* ---- 시드 주민 · 시드 장식 · 시드 방명록 ----------------------------------
+     v8.1: 가짜 예시 집을 전부 제거했습니다. 마을에는 실제로 입주한 메이(공유 DB
+     village_houses 의 실제 행)만 보입니다. 광장의 특별관 '지훈이의 집'(no:'J')은
+     529채 카운트 밖의 특별관이라 그대로 유지됩니다. */
+  var SEED_HOUSES = [];
+  var SEED_ORNAMENTS = [];
+  var SEED_NOTES = [];
 
   /* ---- 양말 속 운세 편지 ---- */
   var FORTUNES = [
@@ -227,55 +203,49 @@
   };
 
   /* ==================================================================
-     오두막 방 배경 2560 × 1200 (v8 · 모던 아파트 · 정면 3×3 지훈존 진열대)
+     오두막 방 배경 1672 × 941 (아늑한 통나무 오두막 — v8.1 그대로 유지)
+     · 오른쪽 대형 진열대 자리만 '정면 3×3 화이트+오크 책장'(assets/shelf_modern.svg)으로 교체
      아래 좌표는 모두 배경 이미지 대비 % — left/top 은 왼쪽·위 기준
      ================================================================== */
-  var ROOM = { w: 2560, h: 1200 };
+  var ROOM = { w: 1672, h: 941 };
 
-  /* 시계 바늘 위치(배경 %) — 배경의 둥근 벽시계 얼굴 위에 바늘만 얹는다 */
-  var CLOCK = { cx: 22.85, cy: 21.5, d: 5.08 };
+  /* 시계 바늘 위치(배경 %) — 배경에 그려진 벽시계 얼굴 위에 바늘만 얹는다 */
+  var CLOCK = { cx: 20.5, cy: 26.4, d: 6.0 };
 
-  /* 벽 포스터 자리 4칸(2행 × 2열) — 시계와 창문 사이 미장 벽 */
+  /* 벽 포스터 자리 4칸(2행 × 2열) — 시계와 둥근 창 사이 통나무 벽 */
   var POSTERS = [
-    { l: 25.78, t: 14.17, w: 5.08, h: 18.33, rot: -1.6 },
-    { l: 32.42, t: 14.17, w: 5.08, h: 18.33, rot: 1.4 },
-    { l: 25.78, t: 35.83, w: 5.08, h: 18.33, rot: 1.2 },
-    { l: 32.42, t: 35.83, w: 5.08, h: 18.33, rot: -1.2 }
+    { l: 23.8, t: 7.0,  w: 5.2, h: 12.4, rot: -1.8 },
+    { l: 30.0, t: 7.0,  w: 5.2, h: 12.4, rot: 1.5 },
+    { l: 23.8, t: 20.2, w: 5.2, h: 12.4, rot: 1.2 },
+    { l: 30.0, t: 20.2, w: 5.2, h: 12.4, rot: -1.4 }
   ];
 
-  /* '지훈존' 정면 3×3 대형 오픈 진열대 (화이트+오크 · 사용자 방향 정면)
-     l/t/w/h = 배경 % (좌상단 기준). cells = 진열대 상자 안에서의 비율(0~1) */
+  /* '지훈존' 정면 3×3 모던 책장 — 오두막 오른쪽 대형 진열대 자리를 덮는다
+     l/t/w/h = 배경 % (좌상단 기준). cells = 책장 상자 안에서의 비율(0~1) */
   var JIHOON_ZONE = {
-    l: 73.83, t: 35.42, w: 12.11, h: 39.58,
+    l: 75.96, t: 19.77, w: 22.13, h: 51.22,
+    art: 'assets/shelf_modern.svg',
     cells: [
-      { l: 0.0903, t: 0.0842, w: 0.2516, h: 0.2526, n: '왼쪽 위' },
-      { l: 0.3613, t: 0.0842, w: 0.2516, h: 0.2526, n: '가운데 위' },
-      { l: 0.6323, t: 0.0842, w: 0.2516, h: 0.2526, n: '오른쪽 위' },
-      { l: 0.0903, t: 0.3789, w: 0.2516, h: 0.2526, n: '왼쪽 가운데' },
-      { l: 0.3613, t: 0.3789, w: 0.2516, h: 0.2526, n: '가운데' },
-      { l: 0.6323, t: 0.3789, w: 0.2516, h: 0.2526, n: '오른쪽 가운데' },
-      { l: 0.0903, t: 0.6737, w: 0.2516, h: 0.2526, n: '왼쪽 아래' },
-      { l: 0.3613, t: 0.6737, w: 0.2516, h: 0.2526, n: '가운데 아래' },
-      { l: 0.6323, t: 0.6737, w: 0.2516, h: 0.2526, n: '오른쪽 아래' }
+      { l: 0.0595, t: 0.0809, w: 0.2788, h: 0.2462, n: '왼쪽 위' },
+      { l: 0.3680, t: 0.0809, w: 0.2640, h: 0.2462, n: '가운데 위' },
+      { l: 0.6617, t: 0.0809, w: 0.2788, h: 0.2462, n: '오른쪽 위' },
+      { l: 0.0595, t: 0.3541, w: 0.2788, h: 0.2462, n: '왼쪽 가운데' },
+      { l: 0.3680, t: 0.3541, w: 0.2640, h: 0.2462, n: '가운데' },
+      { l: 0.6617, t: 0.3541, w: 0.2788, h: 0.2462, n: '오른쪽 가운데' },
+      { l: 0.0595, t: 0.6272, w: 0.2788, h: 0.2462, n: '왼쪽 아래' },
+      { l: 0.3680, t: 0.6272, w: 0.2640, h: 0.2462, n: '가운데 아래' },
+      { l: 0.6617, t: 0.6272, w: 0.2788, h: 0.2462, n: '오른쪽 아래' }
     ]
   };
 
-  /* 큰 모던 창문 — 유리 영역(배경 %)에 눈이 내린다. barV/barH 는 창틀 살(눈 위에 덮는다) */
-  var WINDOW = {
-    type: 'rect', r: 2,
-    x: 43.36, y: 11.33, w: 14.84, h: 45.83,
-    barV: { x: 50.55, w: 0.47 },
-    barH: { y: 42.67, h: 1.0 }
-  };
-
-  /* 매립형 벽난로 화구 — 불꽃 애니메이션(HTML)이 얹히는 자리 */
-  var FIRE = { l: 5.08, t: 42.0, w: 10.23, h: 9.4 };
+  /* 둥근 창문(배경 %) — 창문 눈 애니메이션 마스크(타원 · 십자 살 없음) */
+  var WINDOW = { cx: 42.5, cy: 28.2, rx: 6.0, ry: 12.5 };
 
   /* 방 핫스팟 (배경 %) */
   var HOTSPOTS = {
-    fire:  { l: 2.3,  t: 36.4, w: 2.6, h: 13.4 },
-    clock: { l: 20.5, t: 16.9, w: 4.7, h: 10.0 },
-    desk:  { l: 60.4, t: 53.3, w: 11.7, h: 21.7 }
+    fire:  { l: 5.6,  t: 33.0, w: 12.6, h: 16.5 },
+    clock: { l: 17.0, t: 20.0, w: 7.2, h: 13.0 },
+    desk:  { l: 26.8, t: 42.0, w: 15.4, h: 14.5 }
   };
 
   /* ---------------- 가구 배치 편집(슬롯 스왑) ----------------
@@ -283,19 +253,19 @@
      items : 옮길 수 있는 가구 (w, h = 배경 % 크기, slot = 처음 놓이는 자리) */
   var FURN = {
     slots: {
-      bench:     { l: 22.97, t: 59.0, n: '미디어 콘솔 위' },
-      desk:      { l: 66.25, t: 57.5, n: '책상 위' },
-      deskR:     { l: 69.90, t: 57.5, n: '책상 오른쪽' },
-      floorMid:  { l: 44.90, t: 85.0, n: '방 가운데 바닥' },
-      floorR:    { l: 88.00, t: 83.3, n: '침대 앞 바닥' },
-      floorFire: { l: 9.80,  t: 81.7, n: '벽난로 앞 바닥' }
+      bench:     { l: 20.0, t: 49.6, n: '책상 왼쪽 스툴 위' },
+      desk:      { l: 33.0, t: 46.8, n: '책상 위' },
+      deskR:     { l: 39.5, t: 46.8, n: '책상 오른쪽' },
+      floorMid:  { l: 45.0, t: 76.0, n: '방 가운데 바닥' },
+      floorR:    { l: 60.0, t: 78.0, n: '침대 앞 바닥' },
+      floorFire: { l: 13.0, t: 78.0, n: '벽난로 앞 바닥' }
     },
     items: [
-      { id: 'tv',     n: '지훈 TV',        w: 8.0, h: 12.5, slot: 'bench' },
-      { id: 'book',   n: '팝업북',         w: 7.0, h: 8.3,  slot: 'desk' },
-      { id: 'globe',  n: '스노우볼',       w: 2.8, h: 9.3,  slot: 'deskR' },
-      { id: 'sosimi', n: '소심이 인형',    w: 5.9, h: 16.7, slot: 'floorFire' },
-      { id: 'tree',   n: '오두막 미니 트리', w: 5.0, h: 19.5, slot: 'floorR' }
+      { id: 'tv',     n: '지훈 TV',        w: 10.2, h: 15.0, slot: 'bench' },
+      { id: 'book',   n: '팝업북',         w: 9.6,  h: 5.7,  slot: 'desk' },
+      { id: 'globe',  n: '스노우볼',       w: 3.6,  h: 6.4,  slot: 'deskR' },
+      { id: 'sosimi', n: '소심이 인형',    w: 8.6,  h: 20.3, slot: 'floorFire' },
+      { id: 'tree',   n: '오두막 미니 트리', w: 7.4, h: 22.9, slot: 'floorR' }
     ]
   };
 
@@ -352,6 +322,17 @@
     ]
   };
 
+  /* ---- 오두막 트리 오너먼트 (3D 클레이 6종 — 이미지) ----
+     저장값은 'orn:<id>' 문자열. 예전에 저장된 이모지 값도 그대로 렌더된다. */
+  var TREE_ORNAMENTS = [
+    { id: 'bauble',  n: '유리구슬 트리', e: '🔮', img: 'assets/orn_bauble.webp' },
+    { id: 'bunny',   n: '산타 토끼',     e: '🐰', img: 'assets/orn_bunny.webp' },
+    { id: 'snowman', n: '눈사람',        e: '⛄', img: 'assets/orn_snowman.webp' },
+    { id: 'ginger',  n: '진저브레드',    e: '🍪', img: 'assets/orn_ginger.webp' },
+    { id: 'star',    n: '금색 별',       e: '⭐', img: 'assets/orn_star.webp' },
+    { id: 'gift',    n: '초록 선물상자', e: '🎁', img: 'assets/orn_gift.webp' }
+  ];
+
   /* 🧺 메이 플리마켓 — 유저 제작 굿즈 거래 */
   var MARKET = {
     TABLE_ITEMS: 'village_market_items',
@@ -404,8 +385,8 @@
     WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT,
     TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, POSTERS: POSTERS, FURN: FURN,
     JIHOON_ZONE: JIHOON_ZONE,
-    ROOM: ROOM, FIRE: FIRE, HOTSPOTS: HOTSPOTS,
+    ROOM: ROOM, HOTSPOTS: HOTSPOTS,
     TOWN: TOWN, MAGIC_VIDEO_ID: MAGIC_VIDEO_ID, MAGIC_KINDS: MAGIC_KINDS,
-    MAGIC_FRAMES: MAGIC_FRAMES, STICK_COLORS: STICK_COLORS, VOICE_LINES: VOICE_LINES, MARKET: MARKET
+    MAGIC_FRAMES: MAGIC_FRAMES, STICK_COLORS: STICK_COLORS, VOICE_LINES: VOICE_LINES, MARKET: MARKET, TREE_ORNAMENTS: TREE_ORNAMENTS
   };
 })(window);

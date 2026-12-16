@@ -803,7 +803,7 @@
     return ytP;
   }
 
-  /* 연성 중 지훈 마법 클립 — 승아 님이 보내준 실제 영상(무음) + 마법 효과음
+  /* 연성 중 지훈 마법 클립 — 실제 마법 영상(무음) + 마법 효과음
      · iOS 자동재생을 위해 muted playsinline autoplay
      · 재생이 안 되면 포스터가 그대로 보이고, 로드 자체가 실패하면 유튜브로 폴백 */
   var MAGIC_CLIP = 'assets/magic_jihoon.mp4';

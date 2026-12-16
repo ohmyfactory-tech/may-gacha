@@ -23,7 +23,10 @@
   var KEY = String(CFG.SUPABASE_KEY || '').trim();
   var forcedOff = false;
   try { if (w.location && /(?:^|[?&])cloud=off(?:&|$)/.test(w.location.search || '')) forcedOff = true; } catch (e) {}
-  var net = { on: !!(URLBASE && KEY && /^https?:\/\//i.test(URLBASE) && !forcedOff), live: false, error: '' };
+  var net = { on: !!(URLBASE && KEY && /^https?:\/\//i.test(URLBASE) && !forcedOff), live: false, error: '', blocked: false };
+  var OKKEY = 'may.market.ok';
+  function marketOk() { try { return w.localStorage.getItem(OKKEY) === '1'; } catch (e) { return false; } }
+  function markOk(v) { try { w.localStorage.setItem(OKKEY, v ? '1' : '0'); } catch (e) {} }
 
   function rest(path, opt) {
     opt = opt || {};
@@ -42,8 +45,13 @@
       return res.text().then(function (t) {
         var body = null;
         if (t) { try { body = JSON.parse(t); } catch (e2) { body = t; } }
-        if (!res.ok) { var err = new Error('HTTP ' + res.status); err.status = res.status; err.body = body; throw err; }
-        net.live = true; net.error = '';
+        if (!res.ok) {
+          var err = new Error('HTTP ' + res.status); err.status = res.status; err.body = body;
+          // 테이블이 아직 없으면(404) 이번 세션에서는 DB 시도를 멈추고 로컬로만 동작
+          if (res.status === 404 || res.status === 401 || res.status === 403) net.blocked = true;
+          throw err;
+        }
+        net.live = true; net.error = ''; markOk(true);
         return body;
       });
     }, function (e2) {
@@ -92,10 +100,12 @@
   /* ------------------------------------------------------------------
      목록
      ------------------------------------------------------------------ */
+  function canNet() { return net.on && !net.blocked; }
+
   function list(cb) {
     var local = cached();
     if (cb) cb(local);
-    if (!net.on) return Promise.resolve(local);
+    if (!canNet()) return Promise.resolve(local);
     var t = tables();
     return rest(t.items + '?select=id,seller_house_no,seller_nick,name,kind,frame,img,price,hidden,created_at&hidden=eq.false&order=created_at.desc&limit=60')
       .then(function (rows) {
@@ -121,7 +131,7 @@
     cache.unshift(it);
     saveCache(cache);
     if (cb) cb(it);
-    if (!net.on) return Promise.resolve({ ok: true, local: true, item: it });
+    if (!canNet()) return Promise.resolve({ ok: true, local: true, item: it });
     var t = tables();
     return rest(t.items, {
       method: 'POST', headers: { Prefer: 'return=representation' },
@@ -163,7 +173,7 @@
     };
     if (!it.seed && it.seller) {
       var t = tables();
-      if (net.on) {
+      if (canNet()) {
         rest(t.sales, {
           method: 'POST', headers: { Prefer: 'return=representation' },
           body: {
@@ -212,8 +222,8 @@
     if (!me || claiming) return Promise.resolve(0);
     claiming = true;
     var done = function () { claiming = false; };
-    if (!net.on) {
-      // 이 기기 기록만 정산
+    if (!canNet() || !marketOk()) {
+      // 아직 DB 테이블이 없거나(SQL 실행 전) 한 번도 연결된 적이 없으면 이 기기 기록만 정산
       var local = (S.state.sales || []).filter(function (s) {
         return !s.claimed && Number(s.seller_house_no) === Number(me.no);
       });
@@ -260,7 +270,7 @@
     saveCache(cache);
     if (cb) cb();
     var t = tables();
-    if (!net.on || it.seed) return Promise.resolve(true);
+    if (!canNet() || it.seed) return Promise.resolve(true);
     return rest(t.items + '?id=eq.' + encodeURIComponent(it.id), {
       method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { hidden: true }
     }).then(function () { return true; }, function () {
@@ -387,11 +397,13 @@
     }
     var curItems = [];
     renderList();
+    // 패널을 열 때 한 번 DB 정산도 시도 (SQL 실행 후 첫 성공에서 markOk)
+    setTimeout(function () { claim(); }, 400);
   }
 
   MV.market = {
     list: list, publish: publish, buy: buy, claim: claim, hide: hide,
     openPanel: openPanel, registerFlow: registerFlow, priceRow: priceRow,
-    isAdmin: isAdmin, info: net
+    isAdmin: isAdmin, info: net, ready: marketOk, canNet: canNet
   };
 })(window, document);

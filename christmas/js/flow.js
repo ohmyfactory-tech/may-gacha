@@ -633,27 +633,34 @@
     } });
   }
 
-  /* ============ 트리 꾸미기 ============ */
-  var TREE_EMOJI = ['🎁', '🔔', '🍬', '🧦', '🕯️', '⭐', '🍪', '🎀'];
+  /* ============ 트리 꾸미기 (3D 클레이 오너먼트 6종) ============ */
+  var TREE_EMOJI = ['🎁', '🔔', '🍬', '🧦', '🕯️', '⭐', '🍪', '🎀'];   // 예전 저장값 호환용
   function openTree() {
     var me = S.me();
     if (!me) return;
     var items = (me.flags.tree || []).slice();
+    var ORN = MV.data.TREE_ORNAMENTS || [];
     var body =
-      '<p class="sub" style="margin:0 0 10px">오두막 트리에 장식을 하나씩 달아보세요. (최대 8개)</p>' +
-      '<div class="swatches" id="treeSw" style="margin-bottom:12px"></div>' +
+      '<p class="sub" style="margin:0 0 10px">오두막 트리에 3D 클레이 장식을 달아보세요. (최대 8개)</p>' +
+      '<div class="orn-grid" id="treeSw"></div>' +
       '<div class="mrow"><button class="cbtn" id="lightBtn" style="width:100%">' + (me.flags.lights === false ? '💡 트리 불 켜기' : '🌙 트리 불 끄기') + '</button></div>' +
       '<div class="mrow"><button class="cbtn gold" id="treeDone" style="width:100%">완료</button></div>';
     MV.ui.modal({ title: '🎄 트리 꾸미기', body: body, onOpen: function () {
       var box = U.$('#treeSw');
-      TREE_EMOJI.forEach(function (em) {
-        var b = U.el('button', 'sw' + (items.indexOf(em) >= 0 ? ' sel' : ''), '<span style="font-size:19px">' + em + '</span>');
-        b.type = 'button'; b.style.background = '#fff';
+      ORN.forEach(function (o) {
+        var key = 'orn:' + o.id;
+        var b = U.el('button', 'orn-pick' + (items.indexOf(key) >= 0 ? ' sel' : ''));
+        b.type = 'button';
+        b.title = o.n;
+        b.innerHTML = '<img src="' + o.img + '" alt="' + U.esc(o.n) + '"><span>' + U.esc(o.n) + '</span>';
         b.onclick = function () {
           if (!S.me()) return;
-          var idx = items.indexOf(em);
+          var idx = items.indexOf(key);
           if (idx >= 0) items.splice(idx, 1);
-          else { if (items.length >= 8) { U.toast('장식은 8개까지 달 수 있어요'); return; } items.push(em); }
+          else {
+            if (items.length >= 8) { U.toast('장식은 8개까지 달 수 있어요'); return; }
+            items.push(key);
+          }
           b.classList.toggle('sel');
           me.flags.tree = items.slice();
           S.save();

@@ -222,6 +222,23 @@
     if (typeof s.pendingCoins !== 'number' || !isFinite(s.pendingCoins)) s.pendingCoins = 0;
     if (!Array.isArray(s.market)) s.market = [];
     if (!Array.isArray(s.sales)) s.sales = [];
+    /* v8.1 — 예전 버전이 localStorage 에 캐시해 둔 가짜 시드 집/장식/방명록을 걷어낸다 */
+    try {
+      Object.keys(s.houses || {}).forEach(function (k) {
+        var h = s.houses[k];
+        if (h && (h.seed || (h.no === 3 && h.nick === '메이1호'))) delete s.houses[k];
+      });
+      s.ornaments = (s.ornaments || []).filter(function (o) {
+        return !(o && (o.seed || String(o.id || '').indexOf('seed-') === 0));
+      });
+      Object.keys(s.guestbooks || {}).forEach(function (k) {
+        var list = s.guestbooks[k] || [];
+        s.guestbooks[k] = list.filter(function (n) {
+          return !(n && (n.seed || String(n.id || '').indexOf('note-seed-') === 0));
+        });
+        if (!s.guestbooks[k].length) delete s.guestbooks[k];
+      });
+    } catch (e) {}
     if (s.me) {
       if (typeof s.me.coins !== 'number') s.me.coins = 0;
       if (!Array.isArray(s.me.inventory)) s.me.inventory = [];

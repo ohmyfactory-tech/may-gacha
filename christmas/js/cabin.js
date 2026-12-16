@@ -9,8 +9,8 @@
   var MV = w.MV = w.MV || {};
   var U = MV.util, S = MV.store;
 
-  var IW = (MV.data.ROOM && MV.data.ROOM.w) || 2560;
-  var IH = (MV.data.ROOM && MV.data.ROOM.h) || 1200;
+  var IW = (MV.data.ROOM && MV.data.ROOM.w) || 1672;
+  var IH = (MV.data.ROOM && MV.data.ROOM.h) || 941;
   var pz = null, inited = false, hostNo = null, snowBuilt = false;
   var TREE_POS = [
     [42, 26], [58, 34], [34, 42], [50, 48], [66, 44],
@@ -76,13 +76,6 @@
     if (HS.clock) pos('#hsClock', HS.clock.l, HS.clock.t, HS.clock.w, HS.clock.h);
     if (HS.desk) pos('#hsDesk', HS.desk.l, HS.desk.t, HS.desk.w, HS.desk.h);
 
-    // 매립형 벽난로 불꽃 레이어
-    var F = MV.data.FIRE;
-    var fire = U.$('#roomFire');
-    if (F && fire) {
-      fire.style.left = F.l + '%'; fire.style.top = F.t + '%';
-      fire.style.width = F.w + '%'; fire.style.height = F.h + '%';
-    }
 
     // 팝업북 닫기 / 뷰어
     var bs = U.$('#bookSpot');
@@ -174,19 +167,19 @@
       setTimeout(function () { if (pz) applyCover(keep); }, 60);
       return;
     }
-    var cover = Math.max(0.24, Math.min(Math.max(r.width / IW, (r.height / IH) * 0.66), 0.58));
+    var cover = Math.max(0.40, Math.min(Math.max(r.width / IW, r.height / IH) * 0.64, 0.54));
     var before = pz.s;
-    pz.minScale = Math.max(r.width / IW, cover * 0.42);   // 두 손가락으로 축소하면 방 전체가 보인다
-    pz.maxScale = cover * 2.8;
+    pz.minScale = Math.max(r.width / IW, cover * 0.76);   // 두 손가락으로 조금 더 넓게 볼 수 있다
+    pz.maxScale = cover * 2.6;
     if (!keep || !before) {
       pz.s = cover;
       pz.resize(true);
-      pz.centerOn(IW * 0.28, IH * 0.54, cover, false);
+      pz.centerOn(IW * 0.245, IH * 0.52, cover, false);
     } else {
       pz.vw = r.width; pz.vh = r.height;
       pz.s = Math.max(pz.minScale, Math.min(before, pz.maxScale));
       pz.clampPan(); pz.apply();
-      if (before < pz.minScale) pz.centerOn(IW * 0.28, IH * 0.54, cover, false);
+      if (before < pz.minScale) pz.centerOn(IW * 0.245, IH * 0.52, cover, false);
     }
   }
 
@@ -225,6 +218,9 @@
     sh.style.top = Z.t + '%';
     sh.style.width = Z.w + '%';
     sh.style.height = Z.h + '%';
+    // 정면 3×3 화이트+오크 책장 (통나무 오두막의 옛 진열대 자리를 덮는다)
+    var art = U.$('#zoneArt');
+    if (art && Z.art && art.getAttribute('src') !== Z.art) art.setAttribute('src', Z.art);
     renderShelf();
   }
 
@@ -475,10 +471,24 @@
     if (!flags.tree) return;
     flags.tree.forEach(function (em, i) {
       var p = TREE_POS[i % TREE_POS.length];
-      var s = U.el('span', 'mini', em);
-      s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
+      var s = null;
+      if (typeof em === 'string' && em.indexOf('orn:') === 0) {
+        var o = ornById(em.slice(4));
+        s = U.el('img', 'mini orn-img');
+        if (o) { s.src = o.img; s.alt = o.n; } else { s = U.el('span', 'mini', '🎄'); }
+        s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
+      } else {
+        s = U.el('span', 'mini', em);   // 예전 이모지 장식도 그대로
+        s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
+      }
       box.appendChild(s);
     });
+  }
+
+  function ornById(id) {
+    var L = (MV.data.TREE_ORNAMENTS || []);
+    for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
+    return null;
   }
 
   /* ---------- 팝업북 ---------- */
@@ -574,6 +584,13 @@
     }
     var t = U.$('#bookTitle');
     if (t) t.textContent = book ? '『' + book.title + '』' : '';
+    // 집주인이 넣은 사진을 표지 스티커로도 보여준다 (닫혀 있어도 누구 책인지 보이게)
+    var st = U.$('#bkSticker');
+    if (st) {
+      if (book && book.img) { st.src = book.img; st.hidden = false; }
+      else { st.removeAttribute('src'); st.hidden = true; }
+    }
+    bs.classList.toggle('has-photo', !!(book && book.img));
     applyFurn();
   }
 
@@ -603,10 +620,10 @@
 
   /* ---------- 산 소품(상점 아이템) — 벽난로 주변 고정 소품 ---------- */
   var DECOR_POS = {
-    garland:  { l: 1.9,  t: 36.6, w: 150 },
-    wreath:   { l: 6.2,  t: 17.4, w: 74 },
-    firewood: { l: 16.2, t: 63.0, w: 96 },
-    lamp:     { l: 86.2, t: 55.0, w: 92 }
+    garland:  { l: 4.2,  t: 29.6, w: 96 },
+    wreath:   { l: 13.6, t: 23.4, w: 62 },
+    firewood: { l: 0.8,  t: 60.0, w: 86 },
+    lamp:     { l: 73.2, t: 63.5, w: 70 }
   };
   var DECOR_EMO = { garland: '🎊', wreath: '🌿', firewood: '🪵', lamp: '🏮' };
   function renderDecor() {
