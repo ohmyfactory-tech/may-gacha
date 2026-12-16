@@ -11,7 +11,21 @@
     SLEIGH_HOUR: 17,
     SLEIGH_MIN: 29,
     ADMIN_HASH: 'a5f4f1f0c3c0f5b0f1e5c0e3b4f1e3f0f5c0e3b4f1e3f0f5c0e3b4f1e3f0fa', // placeholder → app.js에서 실제 해시 사용
-    STORE_KEY: 'mayvillage.v2'
+    STORE_KEY: 'mayvillage.v2',
+
+    /* ---- 실시간 공유 DB (Supabase) ----------------------------------
+       개인 상태(내 집·출석·좋아요)는 이 기기의 localStorage 에 남고,
+       공유 상태(집·트리 장식·방명록)만 이 DB 로 모인다.
+       두 값을 비우면 예전처럼 이 기기 저장만으로 동작한다.
+       ※ service_role(secret) 키는 절대 넣지 않는다 — 공개 publishable(anon) 키만. */
+    SUPABASE_URL: 'https://tvjzmnsblueolevfzwld.supabase.co',
+    SUPABASE_KEY: 'sb_publishable_GIMJjy7efPLKyAqvBeaFjA_lDGTMB9f',
+    SUPABASE_TABLES: {
+      houses: 'village_houses',
+      ornaments: 'village_ornaments',
+      notes: 'village_guestbooks'
+    },
+    SUPABASE_POLL_MS: 20000     // 공유 DB 새로고침 주기 (20초)
   };
 
   /* ---- 박지훈 작품 목록 (공백·대소문자·가운뎃점 무시) ---- */

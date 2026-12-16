@@ -6,10 +6,13 @@
  *
  * 1) supabase.com 에서 무료 프로젝트 1개 생성
  * 2) SQL Editor 에 venti/supabase.sql 전체 붙여넣고 실행
- * 3) Project Settings → API 에서 Project URL / anon public key 복사
+ * 3) Project Settings → API 에서 Project URL / publishable(anon) 키 복사
  * 4) 아래에 붙여넣고 이 파일을 커밋 → 모두가 같은 목록을 봅니다.
+ *
+ * ※ service_role(secret) 키는 절대 넣지 마세요. 여기 들어가는 건
+ *   공개 클라이언트용 publishable(anon) 키 하나뿐입니다.
  * ========================================================= */
 window.VENTI_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://tvjzmnsblueolevfzwld.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_GIMJjy7efPLKyAqvBeaFjA_lDGTMB9f'
 };

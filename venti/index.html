@@ -556,11 +556,11 @@ a{color:inherit;}
   var SupabaseAdapter = {
     mode: 'live',
     _headers(extra){
-      return Object.assign({
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json'
-      }, extra || {});
+      // Supabase 신규 publishable(sb_publishable_…) 키는 apikey 헤더로 인증된다.
+      // Authorization: Bearer 는 레거시 JWT(anon, eyJ…) 키일 때만 붙인다.
+      var h = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+      if (/^eyJ/.test(SB_KEY)) h['Authorization'] = 'Bearer ' + SB_KEY;
+      return Object.assign(h, extra || {});
     },
     async list(){
       var res = await fetch(SB_URL + '/rest/v1/' + TABLE +

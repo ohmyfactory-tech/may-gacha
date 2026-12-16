@@ -23,6 +23,7 @@
 
   /* ============ 입주 신청서 ============ */
   function openApply() {
+    var busy = false;
     if (S.me()) { U.toast('이미 입주했어요! ' + U.fmtNo(S.me().no)); return; }
     if (S.count() >= MV.data.CONFIG.MAX_HOUSES) { U.toast('앗, 529채가 모두 찼어요 😢'); return; }
     var roof = 'mint', door = 'wood';
@@ -61,6 +62,7 @@
     }
 
     function submit() {
+      if (busy) return;
       var qs = [U.$('#q1').value, U.$('#q2').value, U.$('#q3').value].map(function (v) { return v.trim(); });
       if (qs.some(function (v) { return !v; })) return fail('작품 3개를 모두 적어주세요.');
       // 작품 사전(QUIZ_WORKS)으로 검증 — 서로 다른 작품(title 기준) 3개가 모여야 통과
@@ -76,13 +78,35 @@
       var nick = U.$('#nick').value.trim();
       if (nick.length < 2) { U.$('#nick').closest('.field').classList.add('err'); return U.toast('닉네임을 2자 이상 적어주세요'); }
       var threads = U.$('#threads').value.trim().replace(/^@+/, '');
-      var house = S.moveIn({ nickname: nick, threads: threads, roof: roof, door: door });
-      if (!house) { U.toast('앗, 빈 집이 없어요 😢'); return; }
-      U.sfx.good();
-      MV.ui.close();
-      MV.intro.refresh();
-      MV.village.refresh();
-      setTimeout(function () { welcome(house); }, 200);
+
+      // 입주는 공유 DB 에 먼저 자리를 잡아본다 (그사이 다른 메이가 먼저 차지했으면 409)
+      busy = true;
+      var goBtn = U.$('#applyGo');
+      if (goBtn) { goBtn.disabled = true; goBtn.textContent = '🏡 자리 잡는 중…'; }
+      Promise.resolve(S.moveIn({ nickname: nick, threads: threads, roof: roof, door: door })).then(function (r) {
+        busy = false;
+        if (!r || !r.ok || !r.house) {
+          if (goBtn) { goBtn.disabled = false; goBtn.textContent = '🏡 입주하기 · 선착순 529채'; }
+          if (r && r.reason === 'conflict') {
+            // 다른 메이가 방금 같은 번호를 먼저 차지했다 → 친절한 안내 후 다시 고르게 한다
+            U.sfx.error();
+            U.toast('앗, 방금 다른 메이가 먼저 입주한 집이에요! 빈 집터를 다시 골라 주세요', 3400);
+            MV.village.refresh();
+            return;
+          }
+          U.toast('앗, 빈 집이 없어요 😢');
+          return;
+        }
+        U.sfx.good();
+        MV.ui.close();
+        MV.intro.refresh();
+        MV.village.refresh();
+        setTimeout(function () { welcome(r.house); }, 200);
+      }).catch(function () {
+        busy = false;
+        if (goBtn) { goBtn.disabled = false; goBtn.textContent = '🏡 입주하기 · 선착순 529채'; }
+        U.toast('입주를 마무리하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      });
     }
   }
 
