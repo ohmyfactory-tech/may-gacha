@@ -181,10 +181,14 @@
       setTimeout(function () { if (pz) applyCover(keep); }, 60);
       return;
     }
-    var cover = Math.max(0.40, Math.min(Math.max(r.width / IW, r.height / IH) * 0.64, 0.54));
+    var fit = Math.max(r.width / IW, r.height / IH);
+    // 세로로 긴 화면(804×1624 등)에서 방이 가운데 가로 띠로 작아 보이지 않게
+    // 화면이 세로로 길수록 방을 조금 더 키워 화면을 채운다 (예전 0.54 상한)
+    var tall = Math.min(1.28, Math.max(1, (r.height / IH) / 1.2));
+    var cover = Math.max(0.40, Math.min(fit * 0.64 * tall, 1.28));
     var before = pz.s;
     pz.minScale = Math.max(r.width / IW, cover * 0.76);   // 두 손가락으로 조금 더 넓게 볼 수 있다
-    pz.maxScale = cover * 2.6;
+    pz.maxScale = Math.min(cover * 2.6, 1.9);
     if (!keep || !before) {
       pz.s = cover;
       pz.resize(true);

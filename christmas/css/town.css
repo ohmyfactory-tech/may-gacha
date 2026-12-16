@@ -294,3 +294,31 @@
 .mg-video-head{font-size:8.5px;margin-bottom:3px;}
 .mg-clip-card .mg-video-slot{border-radius:8px;}
 
+
+/* ============================================================
+   📖 매거진 서점 — 탭 (화보 굿즈 / ✂️ 잡지 분철) + 분철 카드
+   ============================================================ */
+.tp-tabs{display:flex;gap:6px;margin-top:11px;}
+.tp-tabs button{flex:1;border:1.5px solid #ecdcc0;background:#fff8ea;color:#9c8064;
+  font-family:inherit;font-size:11.5px;font-weight:900;padding:9px 6px;border-radius:12px;letter-spacing:-.2px;}
+.tp-tabs button.on{background:linear-gradient(180deg,#f8d79a,#dca746);border-color:#c99437;color:#452c06;
+  box-shadow:0 3px 8px rgba(180,130,60,.25);}
+.mg-cut{display:flex;flex-direction:column;gap:9px;margin-top:10px;}
+.mcut-hero{display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;
+  background:linear-gradient(135deg,#2f5b46,#1d3a2c);box-shadow:inset 0 0 0 1px rgba(255,226,170,.28);}
+.mcut-hero .mcut-art{font-size:30px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4));}
+.mcut-hero b{display:block;font-size:13.5px;font-weight:900;color:#ffe9bd;letter-spacing:-.3px;}
+.mcut-hero span{display:block;font-size:10.5px;font-weight:700;color:rgba(255,246,230,.72);margin-top:3px;line-height:1.45;}
+.mcut-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0;padding:0;list-style:none;}
+.mcut-steps li{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:800;
+  color:#8a7358;background:#fff8ea;border:1.5px solid #f0e2ca;border-radius:11px;padding:7px 2px;text-align:center;line-height:1.3;}
+.mcut-steps li i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(180deg,#ffe6ae,#e7bf6d);color:#5a3c10;font-size:9px;font-weight:900;}
+.mcut-dryer{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  background:#fff;border:1.5px dashed #e2cfae;}
+.mcut-dryer.has{background:linear-gradient(180deg,#f2fbe9,#e6f6d8);border-style:solid;border-color:#a9e08a;}
+.mcut-dryer .md-art{font-size:22px;}
+.mcut-dryer .md-meta b{display:block;font-size:12px;font-weight:900;color:#3a2f2b;letter-spacing:-.2px;}
+.mcut-dryer .md-meta span{display:block;font-size:10.5px;color:#9c8064;font-weight:700;margin-top:2px;}
+.mcut-dryer .md-meta em{font-style:normal;font-weight:900;color:#2f7a30;}
+.mcut-go{width:100%;font-size:14px;padding:13px;border-radius:16px;}

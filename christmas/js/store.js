@@ -257,6 +257,14 @@
       s.me.shelf = s.me.shelf.slice(0, 9);
       if (!Array.isArray(s.me.customItems)) s.me.customItems = [];
       if (!s.me.stick || typeof s.me.stick !== 'object') s.me.stick = { on: true, blink: false, color: 'green' };
+      // ✂️ 분철용 드라이기 남은 획수 · 뜯어낸 화보 보관함
+      if (typeof s.me.dryerUses !== 'number' || s.me.dryerUses < 0) s.me.dryerUses = 0;
+      if (!Array.isArray(s.me.cutPages)) s.me.cutPages = [];
+      if (s.me.dryerUses <= 0 && s.me.inventory && s.me.inventory.indexOf('dryer') >= 0) {
+        // 다 쓴 드라이기는 소지품에서도 지운다(다시 구매 가능하게)
+        s.me.inventory = s.me.inventory.filter(function (x) { return x !== 'dryer'; });
+        if (Array.isArray(s.me.equipped)) s.me.equipped = s.me.equipped.filter(function (x) { return x !== 'dryer'; });
+      }
     }
     return s;
   }
@@ -408,6 +416,7 @@
       posters: posters, cabinLayout: {}, tvColor: 'purple',
       shelf: [null, null, null, null, null, null, null, null, null],
       customItems: [], stick: { on: true, blink: false, color: 'green' },
+      dryerUses: 0, cutPages: [],
       flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
     };
   }
@@ -764,6 +773,76 @@
       if (me.equipped.indexOf(item.id) < 0) me.equipped.push(item.id);
       this.save();
       return true;
+    },
+
+    /* ---------- ✂️ 분철용 드라이기 (3회 소모품) ----------
+       · 남은 획수는 me.dryerUses 에 산다. 보유 중이면 상점에서 'N회 남음'으로 보인다.
+       · 3회를 다 쓰면 소지품에서도 빠지므로 상점에서 다시 살 수 있다. */
+    dryerUses: function () {
+      var me = this.state.me;
+      return me ? Math.max(0, me.dryerUses || 0) : 0;
+    },
+    buyDryer: function (item) {
+      var me = this.state.me;
+      if (!me) return false;
+      if ((me.coins || 0) < item.p) return false;
+      me.coins -= item.p;
+      me.dryerUses = item.uses || 3;
+      if (!Array.isArray(me.inventory)) me.inventory = [];
+      if (me.inventory.indexOf('dryer') < 0) me.inventory.push('dryer');
+      this.save();
+      return true;
+    },
+    useDryer: function () {
+      var me = this.state.me;
+      if (!me) return 0;
+      var n = Math.max(0, me.dryerUses || 0);
+      if (n <= 0) return 0;
+      me.dryerUses = n - 1;
+      if (me.dryerUses === 0) {
+        me.inventory = (me.inventory || []).filter(function (x) { return x !== 'dryer'; });
+        me.equipped = (me.equipped || []).filter(function (x) { return x !== 'dryer'; });
+      }
+      this.save();
+      return me.dryerUses;
+    },
+
+    /* ---------- ✂️ 뜯어낸 화보 보관함 ---------- */
+    cutPages: function () {
+      var me = this.state.me;
+      return (me && me.cutPages) || [];
+    },
+    addCutPage: function (pageId) {
+      var me = this.state.me;
+      if (!me) return null;
+      if (!Array.isArray(me.cutPages)) me.cutPages = [];
+      var rec = { id: pageId, at: Date.now() };
+      me.cutPages.push(rec);
+      if (me.cutPages.length > 40) me.cutPages = me.cutPages.slice(-40);
+      this.save();
+      return rec;
+    },
+    /* 벽 포스터 칸에 바로 걸기 (분철 성공 보상) */
+    setPoster: function (idx, src) {
+      var me = this.state.me;
+      if (!me) return false;
+      var pc = (MV.data.POSTERS || []).length || 4;
+      if (!Array.isArray(me.posters)) me.posters = [];
+      while (me.posters.length < pc) me.posters.push(null);
+      if (idx < 0 || idx >= pc) return false;
+      me.posters[idx] = src || null;
+      var hh = this.state.houses[String(me.no)];
+      if (hh) hh.posters = me.posters.slice();
+      this.save();
+      if (MV.cabin && MV.cabin.renderPosters) { try { MV.cabin.renderPosters(); } catch (e) {} }
+      return true;
+    },
+    firstEmptyPoster: function () {
+      var me = this.state.me;
+      var pc = (MV.data.POSTERS || []).length || 4;
+      if (!me || !Array.isArray(me.posters)) return -1;
+      for (var i = 0; i < pc; i++) if (!me.posters[i]) return i;
+      return -1;
     },
     toggleEquip: function (id) {
       var me = this.state.me;

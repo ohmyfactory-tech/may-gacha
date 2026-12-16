@@ -152,7 +152,8 @@
 
       // 창 크기 변화 시 스테이지 보정
       w.addEventListener('resize', function () {
-        if (current === 'village' && MV.village.pz) MV.village.pz.resize(true);
+        if (current === 'village' && MV.village.handleResize) MV.village.handleResize();
+        else if (current === 'village' && MV.village.pz) MV.village.pz.resize(true);
         if (current === 'cabin' && MV.cabin.applyCover) MV.cabin.applyCover(true);
       });
       w.addEventListener('orientationchange', function () { setTimeout(function () { w.dispatchEvent(new Event('resize')); }, 350); });

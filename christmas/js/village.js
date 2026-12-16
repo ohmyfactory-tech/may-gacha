@@ -550,6 +550,27 @@
     pz.centerOn(CX, CY, s, !!animate);
   }
 
+  /* 창 크기가 바뀌었을 때(주소창 접힘·회전·큰 화면) — 배율·최소배율을 다시 잡고
+     지도가 화면 밖으로 밀리거나 위아래 빈 띠가 생기지 않게 가운데로 되돌린다 */
+  function handleResize() {
+    if (!pz) return;
+    var st = U.$('#villageStage').getBoundingClientRect();
+    if (!st.width || !st.height) return;
+    var before = pz.s;
+    pz.vw = st.width; pz.vh = st.height;
+    pz.minScale = Math.min(fitScale() * 1.05, defaultScale());
+    if (!before || before < pz.minScale || before > pz.maxScale) {
+      pz.s = defaultScale();
+    } else {
+      // 화면을 꽉 채우고 있던 배율이면, 커진 화면에서도 위아래 빈 띠가 생기지 않게 맞춰 준다
+      var need = Math.max(st.width / MAP, st.height / MAP);
+      if (before >= (pz._need || 0) - 0.001 && before < need) pz.s = U.clamp(need, pz.minScale, pz.maxScale);
+    }
+    pz._need = Math.max(st.width / MAP, st.height / MAP);
+    pz.clampPan();
+    pz.apply();
+  }
+
   function focusHouse(no, open, scale) {
     var p = plots[no - 1]; if (!p) return;
     pz.centerOn(p.x, p.y, scale || Math.max(pz.s, 0.82), true);
@@ -648,6 +669,7 @@
     });
     pz.minScale = Math.min(fitScale() * 1.05, defaultScale());
     pz.s = defaultScale();
+    pz._need = Math.max(sr0.width / MAP, sr0.height / MAP);
     pz.centerOn(CX, CY, pz.s, false);
     centerTree();
     buildLamps();
@@ -704,6 +726,7 @@
       pz.centerOn(p.x, p.y, Math.max(defaultScale(), 0.5), true);
     },
     centerTree: centerTree,
+    handleResize: handleResize,
     get pz() { return pz; },
     center: function () { if (pz) pz.centerOn(CX, CY, defaultScale(), true); }
   };

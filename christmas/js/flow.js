@@ -33,7 +33,7 @@
       '<div class="field" style="margin-bottom:8px"><input type="text" id="q1" placeholder="첫 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
       '<div class="field" style="margin-bottom:8px"><input type="text" id="q2" placeholder="두 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
       '<div class="field" style="margin-bottom:2px"><input type="text" id="q3" placeholder="세 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
-      '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말이나 캐릭터 이름도 가능해요.</div>' +
+      '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말·캐릭터 이름도 OK</div>' +
       '</div>' +
       '<div class="field"><label>닉네임 <span class="req">*</span></label>' +
       '<input type="text" id="nick" placeholder="나의 닉네임" maxlength="12" autocomplete="off">' +
@@ -43,10 +43,10 @@
       '<div class="help">장식 카드에서 ‘스레드 가기’ 버튼이 생겨요.</div></div>' +
       '<div class="field"><span class="swlabel">지붕 색</span><div class="swatches" id="roofSw"></div></div>' +
       '<div class="field"><span class="swlabel">문 색</span><div class="swatches" id="doorSw"></div></div>' +
-      '<p class="note" style="margin:2px 0 10px">빈 번호 중 가장 앞 번호의 집이 배정돼요.<br>입주 후에는 방문객이 내 오두막에 놀러올 수 있어요.</p>' +
-      '<button class="cbtn gold" id="applyGo" style="width:100%">🏡 입주하기 · 선착순 529채</button>';
+      '<p class="note" style="margin:2px 0 8px">빈 번호 중 가장 앞 번호의 집이 배정돼요.<br>입주 후에는 방문객이 내 오두막에 놀러올 수 있어요.</p>' +
+      '<div class="apply-foot"><button class="cbtn gold" id="applyGo" style="width:100%">🏡 입주하기 · 선착순 529채</button></div>';
 
-    MV.ui.modal({ title: '📜 입주신청서', sub: '메이마을 주민이 되려면 박지훈 작품 3개를 맞혀주세요!', body: body, wide: true, onOpen: function () {
+    MV.ui.modal({ title: '📜 입주신청서', sub: '메이마을 주민이 되려면 박지훈 작품 3개를 맞혀주세요!', body: body, wide: true, modalClass: 'apply-modal', bodyClass: 'apply-body', onOpen: function () {
       swatches(U.$('#roofSw'), MV.data.ROOFS, roof, function (id) { roof = id; });
       swatches(U.$('#doorSw'), MV.data.DOORS, door, function (id) { door = id; });
       U.$('#applyGo').onclick = submit;
@@ -812,7 +812,20 @@
   function openShop() {
     var me = S.me();
     var eq = S.equipped();
+    var uses = S.dryerUses ? S.dryerUses() : 0;
     var rows = MV.data.SHOP.map(function (it) {
+      // 💨 분철용 드라이기 — 3회 소모품 (다 쓰면 사라지고 다시 살 수 있다)
+      if (it.id === 'dryer') {
+        var hold = uses > 0;
+        return '<div class="song dryer-row">' +
+          '<div class="shop-emoji">💨</div>' +
+          '<div class="meta"><b>' + U.esc(it.n) + '<em class="dry-chip' + (hold ? ' on' : '') + '">' +
+            (hold ? uses + '회 남음' : '없음') + '</em></b><span>' + U.esc(it.d) + '</span></div>' +
+          (hold
+            ? '<button class="pick" data-cutgo="1" style="background:#ffe7bd;color:#8a5a12">✂️ 분철하러 가기</button>'
+            : '<button class="pick buy" data-buy="dryer" style="background:#ffe7bd;color:#8a5a12">❄️ ' + it.p + ' 구매</button>') +
+        '</div>';
+      }
       var owned = S.owns(it.id);
       var on = eq.indexOf(it.id) >= 0;
       var btn = owned
@@ -826,17 +839,33 @@
       '<p class="sub" style="margin:0 0 10px">모은 <b>❄️ 눈송이 ' + S.coins() + '</b> 개로 우리 집을 꾸며보세요.<br>방명록·아침 출석·어드벤트·지훈시 썰매로 모을 수 있어요.</p>' +
       rows +
       (me ? '' : '<div class="mrow"><button class="cbtn gold" id="shopApply" style="width:100%">📜 먼저 입주하기</button></div>') +
-      '<p class="note">구매한 소품은 내 집에 바로 나타나요. 장착을 끄면 숨겨집니다.</p>';
+      '<p class="note">구매한 소품은 내 집에 바로 나타나요. 장착을 끄면 숨겨집니다.<br>💨 분철용 드라이기는 <b>3회 쓰면 없어지고</b> 다시 살 수 있어요.</p>';
 
     MV.ui.modal({ title: '🎀 소심이 & 방 데코 숍', sub: '쇼핑마을 상점가 · 내 방 꾸미기 소품', body: body, onOpen: function () {
       var ap = U.$('#shopApply');
       if (ap) ap.onclick = function () { MV.ui.close(); openApply(); };
       U.$('.mbody').onclick = function (e) {
+        var go = e.target.closest('[data-cutgo]');
+        if (go) {
+          U.sfx.open();
+          MV.ui.close();
+          setTimeout(function () { if (MV.cut) MV.cut.open(); }, 160);
+          return;
+        }
         var buy = e.target.closest('[data-buy]');
         if (buy) {
           var item = MV.data.SHOP.filter(function (x) { return x.id === buy.dataset.buy; })[0];
           if (!item) return;
           if (S.coins() < item.p) { U.toast('눈송이가 모자라요 (❄️ ' + S.coins() + '/' + item.p + ')'); U.sfx.error(); return; }
+          if (item.consumable) {
+            if (S.buyDryer(item)) {
+              U.sfx.good(); U.sfx.sparkle();
+              U.toast('💨 분철용 드라이기 3회권 구매 완료!', 2600);
+              MV.ui.close();
+              setTimeout(openShop, 150);
+            }
+            return;
+          }
           if (S.buy(item)) {
             U.sfx.good(); U.sfx.sparkle();
             U.toast('🎁 ' + item.n + ' 구매 완료!');

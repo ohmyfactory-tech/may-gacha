@@ -180,8 +180,40 @@
     { id: 'firewood', n: '벽난로 장작 소품', e: '🪵', p: 35, d: '벽난로 옆에 장작 더미' },
     { id: 'garland', n: '벽난로 가랜드', e: '🎊', p: 50, d: '벽난로 위 초록 가랜드' },
     { id: 'snowglobe', n: '미니 스노우볼', e: '🔮', p: 60, d: '서랍장 위 작은 스노우볼' },
-    { id: 'lamp', n: '마당 미니 가로등', e: '🏮', p: 70, d: '우리 집 앞 따뜻한 가로등' }
+    { id: 'lamp', n: '마당 미니 가로등', e: '🏮', p: 70, d: '우리 집 앞 따뜻한 가로등' },
+    /* 소모품 — 살 때마다 3회 충전. 다 쓰면 사라지고 다시 살 수 있다 */
+    { id: 'dryer', n: '분철용 드라이기 (3회권)', e: '💨', p: 30, d: '잡지 본드 녹이기 3회분 · 쓰면 없어져요', uses: 3, consumable: true }
   ];
+
+  /* ==================================================================
+     ✂️ 잡지 분철 미니게임
+     ==================================================================
+     · MAG_CUT_PAGES : 스와이프로 넘겨 보는 잡지 페이지. kind:'photo' 만 분철할 수 있다.
+       실제 화보 사진을 받으면 img·title·sub 만 바꾸면 된다(배열만 교체).
+     · MAG_CUT      : 게임 수치(성공 보상·안전 폭·속도 제한 등) */
+  var MAG_CUT_PAGES = [
+    { id: 'ad_cocoa',  kind: 'ad',      tag: '광고', title: 'COCOA TIME',    sub: '핫초코 브랜드 광고',   img: 'assets/orn_ginger.webp',  tone: '#6b4324' },
+    { id: 'art_may',   kind: 'article', tag: '기사', title: '12월의 메이',   sub: '팬레터 인터뷰',        img: 'assets/village_bg.webp',  tone: '#26485f' },
+    { id: 'photo_1',   kind: 'photo',   tag: '화보', title: 'WINTER JIHOON', sub: '화보 1 · 산타 지훈',   img: 'assets/santa_photo.webp', tone: '#5d2233', poster: true },
+    { id: 'ad_star',   kind: 'ad',      tag: '광고', title: 'MERRY SALE',    sub: '크리스마스 특가 광고', img: 'assets/orn_star.webp',    tone: '#2f5b46' },
+    { id: 'art_town',  kind: 'article', tag: '기사', title: '메이마을 소식', sub: '529채 이웃 이야기',    img: 'assets/sosimi_cut.webp',  tone: '#3b3a5a' },
+    { id: 'photo_2',   kind: 'photo',   tag: '화보', title: 'GOLDEN NIGHT',  sub: '화보 2 · 골든 나이트', img: 'assets/santa_cut.webp',   tone: '#7a5a12', poster: true }
+  ];
+
+  var MAG_CUT = {
+    REWARD: 20,        // 분철 성공 눈송이
+    SUCCESS_AT: 0.88,  // 이만큼(88%) 따라 그으면 성공
+    /* 드라이기 온도 구간(0~100) · 초록 안전 구간 */
+    TEMP_MAX: 100,
+    TEMP_MS: 2400,     // 0 → 100 까지 걸리는 시간
+    SAFE_LO: 58,
+    SAFE_HI: 82,
+    OVERHEAT: 94,
+    /* 4단계 안전 폭(캔버스 px 반지름) · 속도 제한(px/ms) — 드라이기 보정에 따라 달라짐 */
+    BAND_COLD: 11, BAND_WARM: 17, BAND_PERFECT: 25,
+    SPEED_COLD: 2.1, SPEED_WARM: 2.7, SPEED_PERFECT: 3.4,
+    RIP_LIMIT: 46      // 칼선 밖으로 벗어난 누적(px) 이 이상이면 찢어짐
+  };
 
   /* ---- 이웃집 방명록 시드 (가상 닉네임) ---- */
   var SEED_NOTES = [
@@ -387,6 +419,7 @@
     JIHOON_ZONE: JIHOON_ZONE,
     ROOM: ROOM, HOTSPOTS: HOTSPOTS,
     TOWN: TOWN, MAGIC_VIDEO_ID: MAGIC_VIDEO_ID, MAGIC_KINDS: MAGIC_KINDS,
-    MAGIC_FRAMES: MAGIC_FRAMES, STICK_COLORS: STICK_COLORS, VOICE_LINES: VOICE_LINES, MARKET: MARKET, TREE_ORNAMENTS: TREE_ORNAMENTS
+    MAGIC_FRAMES: MAGIC_FRAMES, STICK_COLORS: STICK_COLORS, VOICE_LINES: VOICE_LINES, MARKET: MARKET, TREE_ORNAMENTS: TREE_ORNAMENTS,
+    MAG_CUT_PAGES: MAG_CUT_PAGES, MAG_CUT: MAG_CUT
   };
 })(window);

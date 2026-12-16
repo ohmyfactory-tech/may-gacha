@@ -204,7 +204,7 @@ img{-webkit-user-drag:none;}
   border-radius:40px;box-shadow:0 0 0 10px rgba(255,252,244,.30), 0 30px 70px rgba(20,30,50,.30);}
 #mapPlane .map-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
 #mapPlane .wash{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 48%, rgba(255,255,255,0) 22%, rgba(226,240,250,.35) 62%, rgba(210,230,245,.55) 100%);}
+  background:radial-gradient(circle at 50% 48%, rgba(255,255,255,0) 34%, rgba(226,240,250,.14) 72%, rgba(210,230,245,.30) 100%);}
 #plotLayer{position:absolute;left:0;top:0;width:2000px;height:2000px;pointer-events:none;}
 #houseLayer,#ornLayer{position:absolute;inset:0;pointer-events:none;}
 .house,.jhouse,.snowman-spot,.orn{pointer-events:auto;}
@@ -259,22 +259,22 @@ img{-webkit-user-drag:none;}
 }
 .gb .ball > img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;}
 .gb .ball > span.emo{display:grid;place-items:center;width:100%;height:100%;font-size:18px;}
-.gb .ball:before{ /* 구슬 안쪽 입체 음영 */
+.gb .ball:before{ /* 구슬 안쪽 입체 음영 — 아이콘/사진이 묻히지 않게 옅게 */
   content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;
   background:
-    radial-gradient(circle at 50% 118%, rgba(16,36,58,.5), rgba(16,36,58,0) 46%),
-    radial-gradient(circle at 50% -18%, rgba(16,36,58,.36), rgba(16,36,58,0) 44%),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 58%, rgba(255,255,255,.32) 82%, rgba(255,255,255,.5) 99%);
+    radial-gradient(circle at 50% 124%, rgba(16,36,58,.34), rgba(16,36,58,0) 42%),
+    radial-gradient(circle at 50% -24%, rgba(16,36,58,.24), rgba(16,36,58,0) 38%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 66%, rgba(255,255,255,.26) 86%, rgba(255,255,255,.42) 99%);
   mix-blend-mode:normal;
 }
-.gb .glass{ /* 곡면 반사광 */
+.gb .glass{ /* 곡면 반사광 — 작은 타원 2개만 (거대한 흰 얼룩 금지) */
   position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:4;
   background:
-    radial-gradient(ellipse 34% 24% at 30% 22%, rgba(255,255,255,1), rgba(255,255,255,0) 72%),
-    radial-gradient(ellipse 16% 10% at 22% 40%, rgba(255,255,255,.5), rgba(255,255,255,0) 78%),
-    radial-gradient(ellipse 26% 16% at 76% 82%, rgba(255,255,255,.5), rgba(255,255,255,0) 76%),
-    linear-gradient(128deg, rgba(255,255,255,.30) 6%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 62%, rgba(255,255,255,.22) 92%);
-  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.55), inset 0 0 10px rgba(255,255,255,.28);
+    radial-gradient(ellipse 26% 18% at 31% 23%, rgba(255,255,255,.88), rgba(255,255,255,.22) 52%, rgba(255,255,255,0) 74%),
+    radial-gradient(ellipse 12% 8% at 23% 42%, rgba(255,255,255,.34), rgba(255,255,255,0) 80%),
+    radial-gradient(ellipse 20% 13% at 75% 80%, rgba(255,255,255,.32), rgba(255,255,255,0) 78%),
+    linear-gradient(128deg, rgba(255,255,255,.20) 6%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 64%, rgba(255,255,255,.16) 92%);
+  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.5), inset 0 0 8px rgba(255,255,255,.2);
 }
 .orn.gold .ball{
   background:linear-gradient(165deg,#fff8d8,#ffd977 42%,#d69b1f);
@@ -848,6 +848,11 @@ img{-webkit-user-drag:none;}
 .song .meta span{font-size:11px;color:#a08d7c;}
 .song .pick{border:0;background:#fff2d8;color:#8a5a12;font-size:11px;font-weight:900;padding:7px 9px;border-radius:11px;white-space:nowrap;}
 .song .pick.on{background:linear-gradient(180deg,#f3cd8b,#c99234);color:#3f2708;}
+/* 💨 분철용 드라이기 줄 — 남은 획수 칩 */
+.song.dryer-row{background:linear-gradient(180deg,#fffaee,#fff3dd);border-color:rgba(226,186,110,.5);}
+.song .meta b .dry-chip{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:900;font-style:normal;
+  padding:2px 6px;border-radius:7px;vertical-align:1px;background:#efe2cb;color:#a08d7c;}
+.song .meta b .dry-chip.on{background:linear-gradient(180deg,#d9f6c6,#a9e08a);color:#2f5b1e;}
 .player{margin-top:10px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 8px 20px rgba(0,0,0,.3);}
 .player iframe{width:100%;height:100%;border:0;display:block;}
 
@@ -935,10 +940,10 @@ img{-webkit-user-drag:none;}
 
 /* 빈 터 팻말은 캔버스(plotLayer)에 그린다 */
 #lampLayer{position:absolute;inset:0;pointer-events:none;z-index:2;}
-#lampLayer i{position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,208,130,.55),rgba(255,186,104,.16) 52%,transparent 74%);
+#lampLayer i{position:absolute;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,208,130,.42),rgba(255,186,104,.12) 52%,transparent 74%);
   opacity:0;transition:opacity 1s;mix-blend-mode:screen;}
-body[data-tod="night"] #lampLayer i{opacity:1;background:radial-gradient(closest-side,rgba(255,196,110,.8),rgba(255,170,80,.24) 46%,transparent 72%);}
+body[data-tod="night"] #lampLayer i{opacity:1;background:radial-gradient(closest-side,rgba(255,196,110,.62),rgba(255,170,80,.18) 46%,transparent 72%);}
 body[data-tod="sunset"] #lampLayer i{opacity:.72}
 
 /* 눈사람 마커 */
@@ -1109,8 +1114,18 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .book-spot[data-state="open"] .bk-photo{opacity:1;transform:translateY(0) rotate(-3deg) scale(1);}
 .book-spot[data-state="open"] .bk-pages{opacity:.35;}
 
-/* 긴 모달 — 제출 버튼이 스크롤 아래로 사라지지 않게 */
-#applyGo{position:sticky;bottom:0;z-index:2;margin-top:4px;}
+/* 긴 모달 — 제출 버튼이 스크롤 아래로 사라지지 않게
+   · 하단 고정 띠(.apply-foot)에 버튼을 담아 마지막 입력(문 색 칩·안내문) 위로 겹치지 않게
+   · 본문 아래 여백으로 끝까지 스크롤하면 어떤 입력도 버튼에 가리지 않는다 */
+.modal.apply-modal{max-height:94dvh;}
+.mbody.apply-body{padding-bottom:8px;}
+.apply-body .field{margin-bottom:7px;}
+.apply-body .swlabel{margin:6px 0 4px;}
+.apply-body .note{margin:2px 0 6px;line-height:1.45;}
+.apply-foot{position:sticky;bottom:-2px;z-index:3;margin-top:12px;padding:12px 0 2px;
+  background:linear-gradient(180deg, rgba(250,240,222,0) 0%, rgba(250,240,222,.96) 26%, #f7ecd6 100%);}
+.apply-foot .cbtn{width:100%;}
+#applyGo{width:100%;}
 
 /* 소심이 인형 — 슬롯 배치 */
 .cabin-sosimi.slot{transform:translate(-50%,-100%);}

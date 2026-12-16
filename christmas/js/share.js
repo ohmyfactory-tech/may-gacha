@@ -76,59 +76,85 @@
     };
   }
 
-  /* ---------- 유리구슬 그리기 ---------- */
+  /* ---------- 유리구슬 그리기 ----------
+     CSS(.gb .ball)와 같은 결: 따뜻한 금빛 유리 + 작은 반사광 2개.
+     · 바탕을 어둡게 깔지 않고(예전 '#2c5544' → 카드가 새까맣게 보이던 원인)
+       금빛 그라데이션 위에 사진/이모지를 올린 뒤 테두리만 살짝 어둡힌다.
+     · 반사광은 구슬 반지름의 22~30% 크기로 작게(예전 0.5r → 거대한 흰 얼룩). */
   function glassBall(c, cx, cy, r, img, emoji, gold) {
     // 바깥 은은한 빛
-    var gl = c.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 1.62);
-    gl.addColorStop(0, gold ? 'rgba(255,206,110,.42)' : 'rgba(255,232,186,.30)');
+    var gl = c.createRadialGradient(cx, cy, r * 0.62, cx, cy, r * 1.42);
+    gl.addColorStop(0, gold ? 'rgba(255,206,110,.34)' : 'rgba(255,232,186,.24)');
     gl.addColorStop(1, 'rgba(255,232,186,0)');
     c.fillStyle = gl;
-    c.beginPath(); c.arc(cx, cy, r * 1.62, 0, 6.2832); c.fill();
+    c.beginPath(); c.arc(cx, cy, r * 1.42, 0, 6.2832); c.fill();
 
-    // 안쪽
+    // 안쪽 — 따뜻한 금빛 유리 (CSS .gb .ball 과 동일한 톤)
     c.save();
     c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.clip();
-    c.fillStyle = gold ? '#dfae43' : '#2c5544';
+    var base = c.createLinearGradient(cx - r * 0.5, cy - r, cx + r * 0.7, cy + r);
+    if (gold) {
+      base.addColorStop(0, '#fff8d8'); base.addColorStop(0.42, '#ffd977'); base.addColorStop(1, '#d69b1f');
+    } else {
+      base.addColorStop(0, '#fef6da'); base.addColorStop(0.46, '#e7c471'); base.addColorStop(1, '#a9772a');
+    }
+    c.fillStyle = base;
     c.fillRect(cx - r, cy - r, r * 2, r * 2);
     if (img) {
       var s = Math.max((r * 2) / img.width, (r * 2) / img.height);
       var dw = img.width * s, dh = img.height * s;
       c.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
     } else {
-      c.fillStyle = '#fff6dd';
-      c.font = '700 ' + Math.round(r * 1.05) + 'px ' + F;
+      // 이모지 — 유리 안에서 또렷하게 보이도록 살짝 그림자만 준다
+      c.save();
+      c.shadowColor = 'rgba(90,56,12,.28)';
+      c.shadowBlur = r * 0.06;
+      c.shadowOffsetY = r * 0.02;
+      c.font = '700 ' + Math.round(r * 1.02) + 'px ' + F;
       c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff8e8';
       c.fillText(emoji || '🎄', cx, cy + r * 0.04);
+      c.restore();
       c.textBaseline = 'alphabetic';
     }
 
-    // 안쪽 입체 음영 (아래·위 어두움)
-    var sh = c.createRadialGradient(cx, cy + r * 0.55, r * 0.15, cx, cy - r * 0.1, r * 1.12);
-    sh.addColorStop(0, 'rgba(255,255,255,0)');
-    sh.addColorStop(0.72, 'rgba(12,30,50,.10)');
-    sh.addColorStop(1, 'rgba(10,26,44,.55)');
+    // 가장자리만 살짝 어둡게 (입체감 · 예전 .55 → .24)
+    var sh = c.createRadialGradient(cx, cy, r * 0.72, cx, cy, r * 1.02);
+    sh.addColorStop(0, 'rgba(12,30,50,0)');
+    sh.addColorStop(1, 'rgba(12,30,50,.24)');
     c.fillStyle = sh; c.fillRect(cx - r, cy - r, r * 2, r * 2);
-    var sh2 = c.createRadialGradient(cx, cy - r * 1.05, r * 0.05, cx, cy - r * 0.3, r * 0.95);
-    sh2.addColorStop(0, 'rgba(10,26,44,.34)');
-    sh2.addColorStop(1, 'rgba(10,26,44,0)');
+    // 위쪽 가장자리 음영
+    var sh2 = c.createRadialGradient(cx, cy - r * 0.92, r * 0.02, cx, cy - r * 0.5, r * 0.6);
+    sh2.addColorStop(0, 'rgba(12,30,50,.16)');
+    sh2.addColorStop(1, 'rgba(12,30,50,0)');
     c.fillStyle = sh2; c.fillRect(cx - r, cy - r, r * 2, r * 2);
 
-    // 곡면 반사광
-    var h1 = c.createRadialGradient(cx - r * 0.36, cy - r * 0.42, r * 0.02, cx - r * 0.36, cy - r * 0.42, r * 0.5);
-    h1.addColorStop(0, 'rgba(255,255,255,.96)');
-    h1.addColorStop(0.5, 'rgba(255,255,255,.34)');
+    // 곡면 반사광 — 작은 타원 2개 (흰 얼룩이 화면을 덮지 않게)
+    c.save();
+    c.translate(cx - r * 0.34, cy - r * 0.4);
+    c.scale(1, 0.72);
+    var h1 = c.createRadialGradient(0, 0, r * 0.01, 0, 0, r * 0.28);
+    h1.addColorStop(0, 'rgba(255,255,255,.92)');
+    h1.addColorStop(0.55, 'rgba(255,255,255,.30)');
     h1.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = h1; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+    c.fillStyle = h1;
+    c.beginPath(); c.arc(0, 0, r * 0.28, 0, 6.2832); c.fill();
+    c.restore();
 
-    var h2 = c.createRadialGradient(cx + r * 0.34, cy + r * 0.42, r * 0.01, cx + r * 0.34, cy + r * 0.42, r * 0.4);
-    h2.addColorStop(0, 'rgba(255,255,255,.5)');
+    c.save();
+    c.translate(cx + r * 0.36, cy + r * 0.42);
+    c.scale(1, 0.68);
+    var h2 = c.createRadialGradient(0, 0, r * 0.01, 0, 0, r * 0.2);
+    h2.addColorStop(0, 'rgba(255,255,255,.42)');
     h2.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = h2; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+    c.fillStyle = h2;
+    c.beginPath(); c.arc(0, 0, r * 0.2, 0, 6.2832); c.fill();
+    c.restore();
 
     // 가장자리 링
-    c.lineWidth = r * 0.035;
-    c.strokeStyle = 'rgba(255,255,255,.62)';
-    c.beginPath(); c.arc(cx, cy, r - r * 0.03, 0, 6.2832); c.stroke();
+    c.lineWidth = r * 0.028;
+    c.strokeStyle = 'rgba(255,255,255,.55)';
+    c.beginPath(); c.arc(cx, cy, r - r * 0.024, 0, 6.2832); c.stroke();
     c.restore();
 
     // 캡 + 고리

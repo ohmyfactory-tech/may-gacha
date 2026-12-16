@@ -8,13 +8,13 @@
   function modal(o) {
     close();
     var ov = U.$('#overlay');
-    var m = U.el('div', 'modal' + (o.wide ? ' wide' : ''));
+    var m = U.el('div', 'modal' + (o.wide ? ' wide' : '') + (o.modalClass ? ' ' + o.modalClass : ''));
     m.innerHTML =
       '<div class="modal-wrap">' +
       '<button class="x" aria-label="닫기">✕</button>' +
       (o.title ? '<h2>' + o.title + '</h2>' : '') +
       (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') +
-      '<div class="mbody">' + (o.body || '') + '</div>' +
+      '<div class="mbody' + (o.bodyClass ? ' ' + o.bodyClass : '') + '">' + (o.body || '') + '</div>' +
       '</div>';
     ov.innerHTML = '';
     ov.appendChild(m);

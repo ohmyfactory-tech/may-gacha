@@ -772,32 +772,95 @@
     var panel = U.$('#townPanel'); if (!panel) return;
     panel.hidden = false;
     var me = S.me();
-    var rows = (s.items || []).map(function (it) {
-      var owned = S.owns(it.id);
-      var onShelf = (S.shelf() || []).indexOf(it.id) >= 0;
-      var btn = !me
-        ? '<button class="buy" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매</button>'
-        : owned
-          ? '<button class="owned" data-show="' + it.id + '">' + (onShelf ? '진열중 ✓' : '진열하기') + '</button>'
-          : '<button class="buy" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매</button>';
-      return '<div class="goods">' +
-        '<div class="gd-thumb">' + itemHTML(it, { stick: me && me.stick, compact: true }) + '</div>' +
-        '<div class="gd-meta"><b>' + U.esc(it.n) + '</b><span>' + U.esc(it.d) + '</span></div>' + btn +
-      '</div>';
-    }).join('');
+    var magTab = s.id === 'mag' ? 1 : 0;      // 1 = 화보 굿즈 · 2 = ✂️ 잡지 분철
 
-    panel.innerHTML =
-      '<div class="tp-grip"></div>' +
-      '<div class="tp-head">' +
-        '<div><h3>' + s.e + ' ' + U.esc(s.n) + '</h3><p>' + U.esc(s.note) + '</p></div>' +
-        '<button class="tp-x" data-close="1" aria-label="닫기">✕</button>' +
-      '</div>' +
-      '<div class="tp-list">' + rows + '</div>' +
-      '<p class="tp-note">❄️ 눈송이 <b>' + S.coins() + '</b> · ' +
-        (me ? '산 굿즈는 진열대에 놓을 수 있어요' : '입주하면 눈송이로 살 수 있어요') + '</p>';
+    function goodsRows() {
+      return (s.items || []).map(function (it) {
+        var owned = S.owns(it.id);
+        var onShelf = (S.shelf() || []).indexOf(it.id) >= 0;
+        var btn = !me
+          ? '<button class="buy" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매</button>'
+          : owned
+            ? '<button class="owned" data-show="' + it.id + '">' + (onShelf ? '진열중 ✓' : '진열하기') + '</button>'
+            : '<button class="buy" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매</button>';
+        return '<div class="goods">' +
+          '<div class="gd-thumb">' + itemHTML(it, { stick: me && me.stick, compact: true }) + '</div>' +
+          '<div class="gd-meta"><b>' + U.esc(it.n) + '</b><span>' + U.esc(it.d) + '</span></div>' + btn +
+        '</div>';
+      }).join('');
+    }
+
+    function cutTabHTML() {
+      var uses = S.dryerUses ? S.dryerUses() : 0;
+      var cut = (S.cutPages && S.cutPages()) || [];
+      return '<div class="mg-cut">' +
+        '<div class="mcut-hero">' +
+          '<span class="mcut-art">✂️</span>' +
+          '<div><b>잡지 분철 미니게임</b><span>지훈 화보 페이지를 찾아 네 단계로 뜯어내요</span></div>' +
+        '</div>' +
+        '<ol class="mcut-steps">' +
+          '<li><i>1</i>잡지 넘기기</li><li><i>2</i>쭉쭉 벌리기</li>' +
+          '<li><i>3</i>💨 드라이기</li><li><i>4</i>점선 따라 뜯기</li>' +
+        '</ol>' +
+        '<div class="mcut-dryer' + (uses ? ' has' : '') + '">' +
+          '<span class="md-art">💨</span>' +
+          '<div class="md-meta"><b>분철용 드라이기</b><span>' +
+            (uses ? '<em>' + uses + '회 남음</em> · 쓸수록 줄어들어요' : '없음 · 상점에서 3회권 구매') +
+          '</span></div>' +
+        '</div>' +
+        (me
+          ? '<button class="cbtn gold mcut-go" id="mcutGo">✂️ 잡지 분철하기' + (uses ? ' · 💨 ' + uses + '회' : '') + '</button>'
+          : '<button class="cbtn gold mcut-go" id="mcutGo">✂️ 잡지 분철하기</button>') +
+        '<p class="tp-note">성공하면 <b>❄️ 눈송이 +' + ((MV.data.MAG_CUT || {}).REWARD || 20) + '</b> 와 <b>뜯어낸 지훈 화보</b>를 내 방 벽 포스터에 걸 수 있어요' +
+          (cut.length ? '<br>뜯어낸 화보 보관함 · <b>' + cut.length + '장</b>' : '') + '</p>' +
+      '</div>';
+    }
+
+    function bodyHTML() {
+      if (magTab === 2) return cutTabHTML();
+      return '<div class="tp-list">' + goodsRows() + '</div>';
+    }
+
+    function headTabs() {
+      if (s.id !== 'mag') return '';
+      return '<div class="tp-tabs">' +
+        '<button type="button" data-tab="1" class="' + (magTab === 1 ? 'on' : '') + '">📖 화보 굿즈</button>' +
+        '<button type="button" data-tab="2" class="' + (magTab === 2 ? 'on' : '') + '">✂️ 잡지 분철하기</button>' +
+      '</div>';
+    }
+
+    function paint() {
+      panel.innerHTML =
+        '<div class="tp-grip"></div>' +
+        '<div class="tp-head">' +
+          '<div><h3>' + s.e + ' ' + U.esc(s.n) + '</h3><p>' + U.esc(s.note) + '</p></div>' +
+          '<button class="tp-x" data-close="1" aria-label="닫기">✕</button>' +
+        '</div>' +
+        headTabs() +
+        bodyHTML() +
+        (magTab === 2 ? '' :
+          '<p class="tp-note">❄️ 눈송이 <b>' + S.coins() + '</b> · ' +
+          (me ? '산 굿즈는 진열대에 놓을 수 있어요' : '입주하면 눈송이로 살 수 있어요') + '</p>');
+    }
+
+    paint();
 
     panel.onclick = function (e) {
       if (e.target.closest('[data-close]')) { closePanel(); return; }
+      var tab = e.target.closest('[data-tab]');
+      if (tab) {
+        U.sfx.tap();
+        magTab = +tab.dataset.tab;
+        paint();
+        return;
+      }
+      var go = e.target.closest('#mcutGo');
+      if (go) {
+        U.sfx.open();
+        closePanel();
+        if (MV.cut) MV.cut.open();
+        return;
+      }
       var buy = e.target.closest('[data-buy]');
       if (buy) { doBuy(s, buy.dataset.buy); return; }
       var show = e.target.closest('[data-show]');
