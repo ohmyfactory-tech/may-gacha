@@ -350,7 +350,7 @@ img{-webkit-user-drag:none;}
 
 /* ---------- 오두막 ---------- */
 #cabinStage{background:#1c120c;}
-#cabinStage::before{content:"";position:absolute;inset:-28px;background:url(../assets/cabin_bg.webp) center/cover no-repeat;
+#cabinStage::before{content:"";position:absolute;inset:-28px;background:url(../assets/room_modern.svg) center/cover no-repeat;
   filter:blur(24px) brightness(.45) saturate(.9);transform:scale(1.06);pointer-events:none;}
 #cabinPlane{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
 #cabinPlane .cabin-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
@@ -1118,3 +1118,152 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .cabin-sosimi.slot:active{transform:translate(-50%,-100%) scale(.97);}
 #cabin.furn-edit .cabin-sosimi.slot{outline:2px dashed rgba(255,214,120,.92);outline-offset:4px;border-radius:16px;cursor:pointer;}
 #cabin.furn-edit .cabin-sosimi.slot.sel{outline-color:#fff;box-shadow:0 0 20px rgba(255,206,120,.65);}
+
+/* ==================================================================
+   v8 — 모던 방 · 벽난로 불꽃 · 정면 3×3 진열대 · 인트로 말풍선/제목
+   ================================================================== */
+
+/* ---------- 인트로 상단 제목 ---------- */
+.sign h1.sign-title{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.16;letter-spacing:-.8px;}
+.sign-title .st1{font-size:clamp(11.5px,3.3vw,14px);font-weight:900;color:#ffeccd;letter-spacing:.2px;
+  text-shadow:0 1px 0 rgba(70,38,14,.65);}
+.sign-title .st2{font-size:clamp(24px,7vw,34px);font-weight:900;letter-spacing:-1.2px;
+  background:linear-gradient(180deg,#fff6da,#ffd479 56%,#e0a333);-webkit-background-clip:text;background-clip:text;
+  color:transparent;filter:drop-shadow(0 2px 0 rgba(76,42,16,.55));}
+.sign-title .st3{font-size:clamp(12.5px,3.7vw,15.5px);font-weight:900;color:#fff3d6;letter-spacing:-.3px;
+  background:linear-gradient(180deg,rgba(255,226,164,.22),rgba(120,52,26,.28));
+  border:1.4px solid rgba(255,214,150,.5);border-radius:12px;padding:4px 11px;margin-top:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);text-shadow:0 1px 0 rgba(70,38,14,.5);}
+.sign-title .st3 b{color:#ffdf94;}
+@media (max-height:740px){
+  .sign-title .st2{font-size:clamp(21px,6.4vw,28px);}
+  .sign-title .st3{font-size:12px;padding:3px 9px;}
+}
+
+/* ---------- 산타 지훈 말풍선 (두 멘트 번갈아) ---------- */
+.ip-say{position:absolute;left:50%;bottom:106%;transform:translateX(-46%);z-index:3;pointer-events:none;
+  width:max-content;max-width:64vw;}
+.ip-say .say{display:block;padding:9px 13px;border-radius:16px;font-size:12.5px;font-weight:900;line-height:1.35;
+  letter-spacing:-.3px;color:#4a2f1c;background:linear-gradient(180deg,#fffdf7,#fdf0d8);
+  border:1.6px solid #ffd9a0;box-shadow:0 8px 18px rgba(20,10,0,.4),inset 0 1px 0 #fff;text-align:center;}
+.ip-say .say-a{position:relative;animation:sayA 5.6s ease-in-out infinite;}
+.ip-say .say-b{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;
+  animation:sayB 5.6s ease-in-out infinite;}
+.ip-say:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:6px;width:0;height:0;
+  border:9px solid transparent;border-top-color:#fdf0d8;border-bottom:0;filter:drop-shadow(0 2px 0 #ffd9a0);}
+@keyframes sayA{0%,44%{opacity:1;transform:none}50%,92%{opacity:0;transform:translateY(-3px)}100%{opacity:1}}
+@keyframes sayB{0%,44%{opacity:0;transform:translateX(-50%) translateY(-3px)}50%,92%{opacity:1;transform:translateX(-50%)}100%{opacity:0}}
+
+/* ---------- 방: 벽난로 불꽃 ---------- */
+.room-fire{position:absolute;z-index:4;pointer-events:none;}
+.room-fire .rf-glow{position:absolute;left:-45%;right:-45%;top:-60%;bottom:-30%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,168,90,.48),rgba(255,140,60,.14) 52%,transparent 76%);
+  mix-blend-mode:screen;animation:rfGlow 2.4s ease-in-out infinite;}
+@keyframes rfGlow{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+.room-fire .fl{position:absolute;bottom:9%;border-radius:50% 50% 46% 46% / 72% 72% 28% 28%;
+  background:radial-gradient(58% 66% at 50% 76%, #fff6d2 0%, #ffd07f 34%, #ff9a3c 62%, rgba(255,120,40,.55) 82%, rgba(255,100,30,0) 100%);
+  transform-origin:50% 100%;filter:blur(1.1px);animation:flame 1.55s ease-in-out infinite;mix-blend-mode:screen;}
+.room-fire .f1{left:17%;width:11%;height:44%;animation-delay:-.12s}
+.room-fire .f2{left:29%;width:13%;height:66%;animation-delay:-.52s}
+.room-fire .f3{left:43%;width:13%;height:80%;animation-delay:-.28s}
+.room-fire .f4{left:57%;width:14%;height:90%;animation-delay:-.72s}
+.room-fire .f5{left:72%;width:12%;height:62%;animation-delay:-.38s}
+.room-fire .f6{left:82%;width:9%;height:40%;animation-delay:-.9s}
+@keyframes flame{
+  0%,100%{transform:translateY(0) scale(1,.96) rotate(-2deg);opacity:.9}
+  35%{transform:translateY(-6%) scale(.94,1.06) rotate(2deg);opacity:1}
+  70%{transform:translateY(-2%) scale(1.04,.99) rotate(-1deg);opacity:.85}
+}
+.room-fire .rf-ember{position:absolute;left:6%;right:6%;bottom:-2%;height:26%;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(255,140,60,.75),rgba(255,120,40,0) 72%);
+  animation:rfGlow 3.1s ease-in-out infinite;}
+.room-lamp{position:absolute;left:63.6%;top:29.4%;width:8%;height:11%;z-index:3;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,214,150,.34),transparent 72%);animation:rfGlow 5s ease-in-out infinite;}
+
+/* ---------- 창틀 살(눈 위) ---------- */
+.win-bar.v{left:auto;top:11.33%;height:45.83%;width:.47%;transform:none;border-radius:1px;
+  background:linear-gradient(90deg,#1e2429,#3a4249,#1e2429);box-shadow:none;z-index:5;}
+.win-bar.h{left:43.36%;right:auto;width:14.84%;top:42.67%;height:1%;transform:none;border-radius:1px;
+  background:linear-gradient(180deg,#1e2429,#3a4249,#1e2429);box-shadow:none;z-index:5;}
+
+/* ---------- 지훈존 3×3 진열대 · 진열 아이템 ---------- */
+.zone-cells{position:absolute;inset:0;pointer-events:none;}
+.zone-cell{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  border:0;background:none;padding:0;pointer-events:auto;border-radius:8px;
+  transition:transform .16s cubic-bezier(.34,1.5,.64,1), background .2s, box-shadow .2s;}
+.zone-cell.mine:not(.has){background:rgba(255,244,220,.16);box-shadow:inset 0 0 0 2px rgba(214,170,110,.55);}
+.zone-cell.mine:not(.has):active{transform:scale(.94);background:rgba(255,232,190,.4);}
+.zone-cell.has:active{transform:scale(.94);}
+.zone-cell .zc-plus{font-size:22px;font-weight:900;color:#c9a06a;line-height:1;}
+.zone-cell .zc-word{font-size:8px;font-weight:900;color:#b8905f;letter-spacing:.4px;margin-top:1px;}
+#cabin.furn-edit .zone-cell{pointer-events:none;}
+
+/* 공통 아이템 아트 */
+.si{position:relative;display:block;width:100%;height:100%;}
+.si img{width:100%;height:100%;object-fit:cover;display:block;}
+.si-emo{display:grid;place-items:center;width:100%;height:100%;font-size:26px;}
+
+/* 보이스 키링 */
+.si-keyring{display:grid;place-items:center;}
+.si-keyring img{border-radius:16%/12%;object-fit:cover;
+  box-shadow:0 5px 10px rgba(20,8,0,.45), inset 0 0 0 2px rgba(255,255,255,.5);}
+.si-keyring .si-voice{position:absolute;right:-2%;bottom:-1%;font-size:13px;line-height:1;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));animation:voicePulse 3.2s ease-in-out infinite;}
+@keyframes voicePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16) rotate(-6deg)}}
+.si-keyring.speaking img{animation:voiceBounce .5s ease-in-out infinite;}
+.si-keyring.speaking .si-voice{animation:voicePulse .5s ease-in-out infinite;}
+@keyframes voiceBounce{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6%) rotate(2deg)}}
+
+/* 응원봉 */
+.si-stick{--sc:#6EC574;display:grid;place-items:center;}
+.si-stick .sk-body{position:absolute;left:44%;bottom:6%;width:12%;height:56%;border-radius:6px;
+  background:linear-gradient(90deg,#cfd4d8,#f6f8fa 42%,#aeb5bb);box-shadow:0 2px 5px rgba(0,0,0,.35);}
+.si-stick .sk-ring{position:absolute;left:38%;bottom:2%;width:24%;height:7%;border-radius:50%;
+  background:linear-gradient(180deg,#e7ebee,#9aa1a7);}
+.si-stick .sk-neck{position:absolute;left:41%;bottom:60%;width:18%;height:8%;border-radius:4px;
+  background:linear-gradient(180deg,#f2f5f7,#b9c0c6);}
+.si-stick .sk-head{position:absolute;left:26%;top:8%;width:48%;height:40%;border-radius:50% 50% 46% 46%;
+  background:radial-gradient(circle at 36% 30%,#ffffff,var(--sc) 62%,rgba(0,0,0,.25) 130%);
+  box-shadow:0 0 14px 4px color-mix(in srgb, var(--sc) 65%, transparent), inset 0 -4px 8px rgba(0,0,0,.18);
+  transition:box-shadow .3s, filter .3s;}
+.si-stick .sk-halo{position:absolute;left:-12%;top:-8%;width:124%;height:70%;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb, var(--sc) 55%, transparent),transparent 72%);
+  opacity:.75;animation:stickHalo 3s ease-in-out infinite;}
+@keyframes stickHalo{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:.95;transform:scale(1.06)}}
+.si-stick.off .sk-head{filter:grayscale(.7) brightness(.7);box-shadow:0 0 4px 1px rgba(120,120,120,.35);}
+.si-stick.off .sk-halo{opacity:0;animation:none;}
+.si-stick.blink .sk-head{animation:stickBlink 1.05s steps(1,end) infinite;}
+.si-stick.blink .sk-halo{animation:stickBlink 1.05s steps(1,end) infinite;}
+@keyframes stickBlink{0%,49%{opacity:1}50%,100%{opacity:.12}}
+.si-stick.shake{animation:stickShake .7s ease-in-out;}
+@keyframes stickShake{
+  0%,100%{transform:rotate(0) translateY(0)}
+  15%{transform:rotate(-14deg) translateY(-4%)}
+  35%{transform:rotate(12deg) translateY(-2%)}
+  55%{transform:rotate(-9deg)}
+  75%{transform:rotate(6deg)}
+}
+.si-stick.big{width:82%;height:82%;margin:0 auto;}
+.stick-fx{position:fixed;z-index:93;font-size:20px;pointer-events:none;animation:stickFly 1.3s ease forwards;}
+@keyframes stickFly{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.2) rotate(22deg)}}
+
+/* 잡지 */
+.si-mag{display:grid;place-items:end center;}
+.si-mag-cover{position:relative;width:78%;height:88%;border-radius:3px;overflow:hidden;
+  background:var(--mc,#2f5b46);box-shadow:0 5px 10px rgba(20,8,0,.45), inset 0 0 0 2px rgba(255,255,255,.35);}
+.si-mag-cover img{width:100%;height:100%;object-fit:cover;opacity:.95;}
+.si-mag-t{position:absolute;left:6%;top:4%;font-size:9px;font-weight:900;letter-spacing:.6px;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.6);}
+.si-mag-s{position:absolute;left:6%;right:6%;bottom:4%;font-size:5.6px;font-weight:800;color:rgba(255,255,255,.9);
+  letter-spacing:.2px;text-align:center;}
+
+/* 연성 아이템 */
+.si-custom{display:grid;place-items:center;}
+.si-custom img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 7px rgba(20,8,0,.4));}
+.si-custom .si-spark{position:absolute;right:2%;top:0;font-size:12px;animation:voicePulse 3.4s ease-in-out infinite;}
+
+/* 쇼핑타운 버튼 강조 */
+.dockbtn.townhot{background:linear-gradient(180deg,rgba(255,226,170,.92),rgba(240,200,130,.92));
+  color:#5a3a10;border-color:rgba(255,246,220,.9);box-shadow:0 8px 20px rgba(120,70,10,.35);
+  animation:townHot 3.4s ease-in-out infinite;}
+@keyframes townHot{0%,100%{box-shadow:0 8px 20px rgba(120,70,10,.32)}50%{box-shadow:0 8px 24px rgba(255,190,90,.6)}}

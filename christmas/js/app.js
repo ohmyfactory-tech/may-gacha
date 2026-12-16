@@ -70,6 +70,16 @@
     requestAnimationFrame(function () { MV.cabin.setHost(no); });
   }
 
+  /* ---------- 쇼핑타운 ---------- */
+  function goTown() {
+    if (U.isLocked()) { showLocked(); return; }
+    if (MV.cabin && MV.cabin.stopTv) { try { MV.cabin.stopTv(true); } catch (e) {} }
+    try { if (MV.music && MV.music.stop) MV.music.stop(); } catch (e2) {}
+    show('town');
+    U.Snow.stop();
+    if (MV.town && MV.town.open) { try { MV.town.open(); } catch (e3) { console.error(e3); } }
+  }
+
   function showLocked() {
     var l = U.$('#locked');
     l.classList.add('on');
@@ -104,6 +114,9 @@
   function boot() {
     S.init().then(function () {
       MV.intro.init();
+      if (MV.town && MV.town.init) MV.town.init();
+      // 🧺 플리마켓 판매 정산 (미수령 판매 → 눈송이) — 조용히, 실패해도 무해
+      setTimeout(function () { try { if (MV.market && MV.market.claim) MV.market.claim(); } catch (e) {} }, 1800);
       U.setSound(U.getSound());
 
       // 화면 전환 훅
@@ -157,7 +170,7 @@
   }
 
   MV.app = {
-    boot: boot, goVillage: goVillage, openCabin: openCabin,
+    boot: boot, goVillage: goVillage, openCabin: openCabin, goTown: goTown,
     showLocked: showLocked, hideLocked: hideLocked,
     applyTod: applyTod, tod: todMode,
     get screen() { return current; }

@@ -171,6 +171,8 @@
       advent: {},        // { "15": {sticker, coins, fortune, at} }
       lastAttend: '',    // 마지막 출석일 (YYYY-MM-DD)
       pendingCoins: 0,   // 비입주자가 모아둔 눈송이 (입주할 때 합산)
+      market: [],        // 🧺 메이 플리마켓 캐시 (공유 DB 또는 이 기기)
+      sales: [],         // 내 굿즈 판매 기록 (정산 대기 포함)
       lockPreview: false,
       updatedAt: 0
     };
@@ -218,6 +220,8 @@
     if (!s.guestbooks || typeof s.guestbooks !== 'object') s.guestbooks = {};
     if (!s.advent || typeof s.advent !== 'object') s.advent = {};
     if (typeof s.pendingCoins !== 'number' || !isFinite(s.pendingCoins)) s.pendingCoins = 0;
+    if (!Array.isArray(s.market)) s.market = [];
+    if (!Array.isArray(s.sales)) s.sales = [];
     if (s.me) {
       if (typeof s.me.coins !== 'number') s.me.coins = 0;
       if (!Array.isArray(s.me.inventory)) s.me.inventory = [];
@@ -230,6 +234,12 @@
       if (!s.me.cabinLayout || typeof s.me.cabinLayout !== 'object') s.me.cabinLayout = {};
       if (s.me.tvColor !== 'pink' && s.me.tvColor !== 'purple') s.me.tvColor = 'purple';
       if (s.me.book && s.me.book.openPct == null) s.me.book.openPct = 100;
+      // 지훈존 진열대(9칸) · 연성 아이템 · 응원봉 상태
+      if (!Array.isArray(s.me.shelf)) s.me.shelf = [];
+      while (s.me.shelf.length < 9) s.me.shelf.push(null);
+      s.me.shelf = s.me.shelf.slice(0, 9);
+      if (!Array.isArray(s.me.customItems)) s.me.customItems = [];
+      if (!s.me.stick || typeof s.me.stick !== 'object') s.me.stick = { on: true, blink: false, color: 'green' };
     }
     return s;
   }
@@ -253,6 +263,9 @@
       book: cs.book || null,
       flags: cs.flags || {},
       sosimiOutfit: cs.sosimiOutfit || null,
+      shelf: Array.isArray(cs.shelf) ? cs.shelf : [],
+      custom: Array.isArray(cs.custom) ? cs.custom : [],
+      stick: cs.stick || null,
       tvColor: tv,
       cloud: true
     };
@@ -338,14 +351,21 @@
       book: me.book || null,
       tvColor: me.tvColor || 'purple',
       flags: { tree: f.tree || [], lights: f.lights !== false, clock: f.clock || null, snowman: !!f.snowman, golden: !!f.golden },
-      sosimiOutfit: me.sosimiOutfit || null
+      sosimiOutfit: me.sosimiOutfit || null,
+      shelf: Array.isArray(me.shelf) ? me.shelf : [],
+      // 진열대에 올린 연성 아이템만 공유한다 (용량 절약 · 아이템당 10~20KB)
+      custom: (Array.isArray(me.customItems) ? me.customItems : []).filter(function (c) {
+        return (me.shelf || []).indexOf(c.id) >= 0;
+      }).slice(0, 9),
+      stick: me.stick || null
     };
   }
 
   function houseRowOf(o) {
     var me = { no: o.no, nickname: o.nickname || o.nick, threads: o.threads, roof: o.roof, door: o.door,
       equipped: o.equipped, posters: o.posters, cabinLayout: o.cabinLayout, book: o.book,
-      tvColor: o.tvColor, flags: o.flags, sosimiOutfit: o.sosimiOutfit };
+      tvColor: o.tvColor, flags: o.flags, sosimiOutfit: o.sosimiOutfit,
+      shelf: o.shelf, customItems: o.custom, stick: o.stick };
     return {
       slot_no: Number(me.no), nick: me.nickname || '메이', threads: me.threads || '',
       roof: me.roof || 'mint', door: me.door || 'wood', tv_color: me.tvColor || 'purple',
@@ -369,6 +389,8 @@
       roof: info.roof, door: info.door, movedAt: Date.now(),
       coins: 20 + Math.max(0, carry || 0), inventory: [], equipped: ['wreath'],
       posters: posters, cabinLayout: {}, tvColor: 'purple',
+      shelf: [null, null, null, null, null, null, null, null, null],
+      customItems: [], stick: { on: true, blink: false, color: 'green' },
       flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
     };
   }
@@ -466,6 +488,7 @@
         try { if (MV.intro && MV.intro.refresh) MV.intro.refresh(); } catch (e2) {}
       }
       if (s.me && this._houseOwned !== false) this._flushHouse();
+      try { if (MV.market && MV.market.claim) MV.market.claim(); } catch (e3) {}
     },
 
     _checkOwnership: function (rows) {
@@ -531,6 +554,9 @@
         owned: this._houseOwned
       };
     },
+
+    /* 테스트/디버그: 내 오두막 공유 상태(cabin_state) 그대로 보기 */
+    cabinState: function () { return this.state.me ? cabinStateOf(this.state.me) : null; },
 
     /* 테스트/디버그: 지금 바로 한 번 더 맞춰본다 */
     refreshCloud: function () { return this._cloudPull(); },
@@ -740,6 +766,92 @@
       var me = this.state.me;
       if (me && me.no === no) return me.equipped || [];
       return (h && h.equipped) || [];
+    },
+
+    /* ---------- 지훈존 진열대 (9칸) · 연성 아이템 ---------- */
+    shelf: function () {
+      var me = this.state.me;
+      if (!me) return [null, null, null, null, null, null, null, null, null];
+      if (!Array.isArray(me.shelf)) me.shelf = [];
+      while (me.shelf.length < 9) me.shelf.push(null);
+      return me.shelf.slice(0, 9);
+    },
+    setShelf: function (cell, id) {
+      var me = this.state.me;
+      if (!me) return false;
+      cell = Math.max(0, Math.min(8, cell | 0));
+      var sh = this.shelf();
+      if (id) {
+        var at = sh.indexOf(id);
+        if (at >= 0) sh[at] = null;          // 같은 아이템은 한 칸에만
+      }
+      sh[cell] = id || null;
+      me.shelf = sh;
+      this.save();
+      return true;
+    },
+    shelfAuto: function (id) {
+      var sh = this.shelf();
+      var at = sh.indexOf(id);
+      if (at >= 0) return at;
+      var free = sh.indexOf(null);
+      if (free < 0) free = 0;
+      this.setShelf(free, id);
+      return free;
+    },
+    shelfOf: function (no) {
+      var me = this.state.me;
+      if (me && Number(me.no) === Number(no)) return this.shelf();
+      var h = this.house(no);
+      var out = (h && h.shelf) || [];
+      while (out.length < 9) out = out.concat([null]);
+      return out.slice(0, 9);
+    },
+    customItems: function () {
+      var me = this.state.me;
+      return (me && me.customItems) || [];
+    },
+    custom: function (id) {
+      var list = this.customItems();
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    },
+    customOf: function (no) {
+      var me = this.state.me;
+      if (me && Number(me.no) === Number(no)) return this.customItems();
+      var h = this.house(no);
+      return (h && h.custom) || [];
+    },
+    addCustomItem: function (item) {
+      var me = this.state.me;
+      if (!me) return null;
+      if (!Array.isArray(me.customItems)) me.customItems = [];
+      me.customItems.unshift(item);
+      if (me.customItems.length > 12) me.customItems.length = 12;   // 최근 12개만
+      this.save();
+      return item;
+    },
+    removeCustomItem: function (id) {
+      var me = this.state.me;
+      if (!me) return;
+      me.customItems = (me.customItems || []).filter(function (c) { return c.id !== id; });
+      var sh = this.shelf();
+      for (var i = 0; i < sh.length; i++) if (sh[i] === id) sh[i] = null;
+      me.shelf = sh;
+      this.save();
+    },
+    stickOf: function (no) {
+      var me = this.state.me;
+      if (me && Number(me.no) === Number(no)) return me.stick || null;
+      var h = this.house(no);
+      return (h && h.stick) || null;
+    },
+    setStick: function (patch) {
+      var me = this.state.me;
+      if (!me) return null;
+      me.stick = Object.assign({ on: true, blink: false, color: 'green' }, me.stick || {}, patch || {});
+      this.save();
+      return me.stick;
     },
 
     /* ---------- 방명록 ---------- */

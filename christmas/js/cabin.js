@@ -1,16 +1,16 @@
-/* 메이마을 v7 — 오두막 (오른쪽 확장 + 대형 원목 진열장 + 가구 배치 편집 + 팝업북 연동)
-   v7 변경
-   · 배경 1672×941(창문 십자 제거 · 협탁·랜턴·러그 제거 · 오른쪽 확장 + 지훈존 9칸 대형 진열장)
-   · 라디오(오르골) 완전 삭제 — 상단 🔊 음소거만 유지
-   · 지훈 TV·팝업북 클릭 핸들러 복구(onBookTap 누락으로 클릭이 죽어 있던 버그)
-   · 벽난로 앞 바닥 슬롯(floorFire) 추가
+/* 메이마을 v8 — 모던 아파트 방 (정면 3×3 지훈존 진열대 + 쇼핑타운 굿즈 + 가구 배치 편집)
+   v8 변경
+   · 배경 2560×1200 모던 크림 미장 벽 · 오크 마루 · 매립형 벽난로 · 큰 창문 · 정면 진열대 · 침대
+   · 벽난로 불꽃·조명은 HTML/CSS 레이어(room-fire)로 얹는다
+   · 지훈존 9칸에 보이스 키링·응원봉·잡지·연성 아이템을 진열하고 눌러서 조작
    · 오두막에서는 배경 오르골 BGM 정지(TV 소리와 겹치지 않게) */
 (function (w, d) {
   'use strict';
   var MV = w.MV = w.MV || {};
   var U = MV.util, S = MV.store;
 
-  var IW = 1672, IH = 941;
+  var IW = (MV.data.ROOM && MV.data.ROOM.w) || 2560;
+  var IH = (MV.data.ROOM && MV.data.ROOM.h) || 1200;
   var pz = null, inited = false, hostNo = null, snowBuilt = false;
   var TREE_POS = [
     [42, 26], [58, 34], [34, 42], [50, 48], [66, 44],
@@ -64,16 +64,25 @@
       minScale: 0.2, maxScale: 3,
       onTap: null
     });
-    pz.centerOn(IW * 0.245, IH * 0.52, 0.48, false);
+    pz.centerOn(IW * 0.28, IH * 0.54, 0.44, false);
     applyCover();
     if (U.$('#panHint')) {
       setTimeout(function () { var e = U.$('#panHint'); if (e) e.classList.add('hide'); }, 9000);
     }
 
-    // 핫스팟 위치 (배경 %)
-    pos('#hsFire', 5.6, 33.0, 12.6, 16.5);
-    pos('#hsClock', 17.0, 20.0, 7.2, 13.0);
-    pos('#hsDesk', 26.8, 42.0, 15.4, 14.5);
+    // 핫스팟 위치 (배경 % · data.js HOTSPOTS)
+    var HS = MV.data.HOTSPOTS || {};
+    if (HS.fire) pos('#hsFire', HS.fire.l, HS.fire.t, HS.fire.w, HS.fire.h);
+    if (HS.clock) pos('#hsClock', HS.clock.l, HS.clock.t, HS.clock.w, HS.clock.h);
+    if (HS.desk) pos('#hsDesk', HS.desk.l, HS.desk.t, HS.desk.w, HS.desk.h);
+
+    // 매립형 벽난로 불꽃 레이어
+    var F = MV.data.FIRE;
+    var fire = U.$('#roomFire');
+    if (F && fire) {
+      fire.style.left = F.l + '%'; fire.style.top = F.t + '%';
+      fire.style.width = F.w + '%'; fire.style.height = F.h + '%';
+    }
 
     // 팝업북 닫기 / 뷰어
     var bs = U.$('#bookSpot');
@@ -165,19 +174,19 @@
       setTimeout(function () { if (pz) applyCover(keep); }, 60);
       return;
     }
-    var cover = Math.max(0.40, Math.min(Math.max(r.width / IW, r.height / IH) * 0.64, 0.54));
+    var cover = Math.max(0.24, Math.min(Math.max(r.width / IW, (r.height / IH) * 0.66), 0.58));
     var before = pz.s;
-    pz.minScale = cover * 0.985;
-    pz.maxScale = cover * 2.6;
+    pz.minScale = Math.max(r.width / IW, cover * 0.42);   // 두 손가락으로 축소하면 방 전체가 보인다
+    pz.maxScale = cover * 2.8;
     if (!keep || !before) {
       pz.s = cover;
       pz.resize(true);
-      pz.centerOn(IW * 0.245, IH * 0.52, cover, false);
+      pz.centerOn(IW * 0.28, IH * 0.54, cover, false);
     } else {
       pz.vw = r.width; pz.vh = r.height;
       pz.s = Math.max(pz.minScale, Math.min(before, pz.maxScale));
       pz.clampPan(); pz.apply();
-      if (before < pz.minScale) pz.centerOn(IW * 0.30, IH * 0.52, cover, false);
+      if (before < pz.minScale) pz.centerOn(IW * 0.28, IH * 0.54, cover, false);
     }
   }
 
@@ -193,6 +202,13 @@
     if (e) e.classList.add('hide');
   }
 
+  /* 특정 위치로 카메라를 부드럽게 옮긴다 (0~1 = 방 가로 비율) */
+  function panTo(frac) {
+    if (!pz) return;
+    panHintOff();
+    pz.centerOn(IW * Math.max(0, Math.min(1, frac)), IH * 0.55, pz.s, true);
+  }
+
   function panBy(frac) {
     if (!pz) return;
     panHintOff();
@@ -201,24 +217,56 @@
     pz.centerOn(cx + (pz.vw * frac) / pz.s, cy, pz.s, true);
   }
 
-  /* ---------- '지훈존' 진열대 ---------- */
+  /* ---------- '지훈존' 진열대 (9칸 · 진열 아이템) ---------- */
   function renderZone() {
-    var Z = MV.data.JIHOON_ZONE, sh = U.$('#zoneShelf'), cells = U.$('#zoneCells');
-    if (!Z || !sh || !cells) return;
+    var Z = MV.data.JIHOON_ZONE, sh = U.$('#zoneShelf');
+    if (!Z || !sh) return;
     sh.style.left = Z.l + '%';
     sh.style.top = Z.t + '%';
     sh.style.width = Z.w + '%';
     sh.style.height = Z.h + '%';
+    renderShelf();
+  }
+
+  /* 진열대 9칸 — 내 방이면 빈 칸에 ＋, 아이템을 눌러 조작 */
+  function renderShelf() {
+    var Z = MV.data.JIHOON_ZONE, cells = U.$('#zoneCells');
+    if (!Z || !cells) return;
+    var mine = isMine();
+    var shelf = (S.shelfOf && S.shelfOf(hostNo)) || [];
+    var customs = ((mine ? S.customItems() : S.customOf(hostNo)) || []);
     cells.innerHTML = '';
     Z.cells.forEach(function (c, i) {
-      var el = U.el('span', 'zone-cell');
-      el.dataset.cell = i;
-      el.style.left = (c.l * 100) + '%';
-      el.style.top = (c.t * 100) + '%';
-      el.style.width = (c.w * 100) + '%';
-      el.style.height = (c.h * 100) + '%';
-      cells.appendChild(el);
+      var id = shelf[i] || null;
+      var it = id && MV.town ? MV.town.item(id, customs) : null;
+      var b = U.el('button', 'zone-cell' + (id ? ' has' : '') + (mine ? ' mine' : ''));
+      b.type = 'button';
+      b.dataset.cell = i;
+      b.style.left = (c.l * 100) + '%';
+      b.style.top = (c.t * 100) + '%';
+      b.style.width = (c.w * 100) + '%';
+      b.style.height = (c.h * 100) + '%';
+      if (it) {
+        b.innerHTML = MV.town.itemHTML(it, { host: hostNo, mine: mine });
+        b.setAttribute('aria-label', (it.n || '아이템') + ' · ' + (c.n || ''));
+      } else {
+        b.innerHTML = mine ? '<span class="zc-plus">＋</span><span class="zc-word">진열</span>' : '';
+        b.setAttribute('aria-label', (c.n || '') + ' 빈 칸');
+      }
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        onCellTap(i, id);
+      });
+      cells.appendChild(b);
     });
+    if (MV.town && MV.town.bindShelf) MV.town.bindShelf(cells, { host: hostNo, mine: mine });
+  }
+
+  function onCellTap(cell, id) {
+    if (editMode) return;
+    if (MV.town && MV.town.cellTap) {
+      MV.town.cellTap(cell, id, { host: hostNo, mine: isMine(), rerender: renderShelf });
+    }
   }
 
   /* 칸 좌표(배경 %) — 나중에 굿즈를 올릴 때 사용 */
@@ -236,12 +284,22 @@
   function buildWindowSnow() {
     var el = U.$('#winSnow'); if (!el) return;
     var W = MV.data.WINDOW;
-    var rx = (W.rx != null) ? W.rx : W.r;
-    var ry = (W.ry != null) ? W.ry : (W.r * IW / IH);
-    el.style.left = (W.cx - rx) + '%';
-    el.style.top = (W.cy - ry) + '%';
-    el.style.width = (2 * rx) + '%';
-    el.style.height = (2 * ry) + '%';
+    if (W.type === 'rect') {
+      el.style.left = W.x + '%'; el.style.top = W.y + '%';
+      el.style.width = W.w + '%'; el.style.height = W.h + '%';
+      el.style.borderRadius = (W.r || 2) + 'px';
+    } else {
+      var rx = (W.rx != null) ? W.rx : W.r;
+      var ry = (W.ry != null) ? W.ry : (W.r * IW / IH);
+      el.style.left = (W.cx - rx) + '%';
+      el.style.top = (W.cy - ry) + '%';
+      el.style.width = (2 * rx) + '%';
+      el.style.height = (2 * ry) + '%';
+    }
+    // 창틀 살 (눈 위를 덮어 창틀이 살아 있게)
+    var bv = U.$('#winBarV'), bh = U.$('#winBarH');
+    if (bv && W.barV) { bv.style.left = W.barV.x + '%'; bv.style.width = W.barV.w + '%'; }
+    if (bh && W.barH) { bh.style.top = W.barH.y + '%'; bh.style.height = W.barH.h + '%'; }
 
     if (snowBuilt) return;    snowBuilt = true;
     var html = '';
@@ -545,10 +603,10 @@
 
   /* ---------- 산 소품(상점 아이템) — 벽난로 주변 고정 소품 ---------- */
   var DECOR_POS = {
-    garland:  { l: 4.2,  t: 29.6, w: 96 },
-    wreath:   { l: 13.6, t: 23.4, w: 62 },
-    firewood: { l: 0.8,  t: 60.0, w: 86 },
-    lamp:     { l: 73.2, t: 63.5, w: 70 }
+    garland:  { l: 1.9,  t: 36.6, w: 150 },
+    wreath:   { l: 6.2,  t: 17.4, w: 74 },
+    firewood: { l: 16.2, t: 63.0, w: 96 },
+    lamp:     { l: 86.2, t: 55.0, w: 92 }
   };
   var DECOR_EMO = { garland: '🎊', wreath: '🌿', firewood: '🪵', lamp: '🏮' };
   function renderDecor() {
@@ -902,6 +960,7 @@
     renderTree();
     renderDecor();
     renderPosters();
+    renderZone();
     applyFurn();
     applyTvColor();
     var cs = clockState();
@@ -946,7 +1005,7 @@
     playChannel: playChannel, stopTv: stopTv, tvState: tvState, tvYoutubeUrl: tvYoutubeUrl,
     tvColor: tvColor, setTvColor: setTvColor, toggleTvColor: toggleTvColor, applyTvColor: applyTvColor,
     applyFurn: applyFurn, toggleEdit: toggleEdit,
-    zoneCell: zoneCell,
+    zoneCell: zoneCell, renderShelf: renderShelf, panTo: panTo,
     get host() { return hostNo; },
     get editing() { return editMode; }
   };

@@ -227,65 +227,174 @@
   };
 
   /* ==================================================================
-     오두막 배경 1672 × 941 (v7 · 오른쪽 확장 + 대형 원목 진열장 · 창문 십자 제거)
+     오두막 방 배경 2560 × 1200 (v8 · 모던 아파트 · 정면 3×3 지훈존 진열대)
      아래 좌표는 모두 배경 이미지 대비 % — left/top 은 왼쪽·위 기준
      ================================================================== */
+  var ROOM = { w: 2560, h: 1200 };
 
-  /* 시계 바늘 위치(배경 % ) — 배경에 그려진 벽시계 얼굴 위에 바늘만 얹는다 */
-  var CLOCK = { cx: 20.5, cy: 26.4, d: 6.0 };
+  /* 시계 바늘 위치(배경 %) — 배경의 둥근 벽시계 얼굴 위에 바늘만 얹는다 */
+  var CLOCK = { cx: 22.85, cy: 21.5, d: 5.08 };
 
-  /* 벽 포스터 자리 4칸(2행 × 2열) — 시계와 둥근 창 사이 통나무 벽 */
+  /* 벽 포스터 자리 4칸(2행 × 2열) — 시계와 창문 사이 미장 벽 */
   var POSTERS = [
-    { l: 23.8, t: 7.0,  w: 5.2, h: 12.4, rot: -1.8 },
-    { l: 30.0, t: 7.0,  w: 5.2, h: 12.4, rot: 1.5 },
-    { l: 23.8, t: 20.2, w: 5.2, h: 12.4, rot: 1.2 },
-    { l: 30.0, t: 20.2, w: 5.2, h: 12.4, rot: -1.4 }
+    { l: 25.78, t: 14.17, w: 5.08, h: 18.33, rot: -1.6 },
+    { l: 32.42, t: 14.17, w: 5.08, h: 18.33, rot: 1.4 },
+    { l: 25.78, t: 35.83, w: 5.08, h: 18.33, rot: 1.2 },
+    { l: 32.42, t: 35.83, w: 5.08, h: 18.33, rot: -1.2 }
   ];
 
-  /* '지훈존' 대형 원목 진열장 (침대 오른쪽 · 바닥부터 3×3 = 9칸)
-     l/t/w/h = 배경 % (좌상단 기준). cells = 진열장 상자 안에서의 비율(0~1)
-     → 나중에 응원봉·보이스 키링·잡지를 이 9칸에 그대로 올린다. */
+  /* '지훈존' 정면 3×3 대형 오픈 진열대 (화이트+오크 · 사용자 방향 정면)
+     l/t/w/h = 배경 % (좌상단 기준). cells = 진열대 상자 안에서의 비율(0~1) */
   var JIHOON_ZONE = {
-    l: 78.2, t: 22.2, w: 15.6, h: 41.0,
+    l: 73.83, t: 35.42, w: 12.11, h: 39.58,
     cells: [
-      { l: 0.055, t: 0.075, w: 0.255, h: 0.250, n: '왼쪽 위' },
-      { l: 0.355, t: 0.065, w: 0.255, h: 0.250, n: '가운데 위' },
-      { l: 0.645, t: 0.055, w: 0.250, h: 0.250, n: '오른쪽 위' },
-      { l: 0.055, t: 0.385, w: 0.255, h: 0.255, n: '왼쪽 가운데' },
-      { l: 0.355, t: 0.375, w: 0.255, h: 0.255, n: '가운데' },
-      { l: 0.645, t: 0.365, w: 0.250, h: 0.255, n: '오른쪽 가운데' },
-      { l: 0.055, t: 0.705, w: 0.255, h: 0.250, n: '왼쪽 아래' },
-      { l: 0.355, t: 0.700, w: 0.255, h: 0.250, n: '가운데 아래' },
-      { l: 0.645, t: 0.690, w: 0.250, h: 0.250, n: '오른쪽 아래' }
+      { l: 0.0903, t: 0.0842, w: 0.2516, h: 0.2526, n: '왼쪽 위' },
+      { l: 0.3613, t: 0.0842, w: 0.2516, h: 0.2526, n: '가운데 위' },
+      { l: 0.6323, t: 0.0842, w: 0.2516, h: 0.2526, n: '오른쪽 위' },
+      { l: 0.0903, t: 0.3789, w: 0.2516, h: 0.2526, n: '왼쪽 가운데' },
+      { l: 0.3613, t: 0.3789, w: 0.2516, h: 0.2526, n: '가운데' },
+      { l: 0.6323, t: 0.3789, w: 0.2516, h: 0.2526, n: '오른쪽 가운데' },
+      { l: 0.0903, t: 0.6737, w: 0.2516, h: 0.2526, n: '왼쪽 아래' },
+      { l: 0.3613, t: 0.6737, w: 0.2516, h: 0.2526, n: '가운데 아래' },
+      { l: 0.6323, t: 0.6737, w: 0.2516, h: 0.2526, n: '오른쪽 아래' }
     ]
   };
 
-  /* 둥근 창문(배경 %) — 창문 눈 애니메이션 마스크(타원 · 십자 살 없음) */
-  var WINDOW = { cx: 42.5, cy: 28.2, rx: 6.0, ry: 12.5 };
+  /* 큰 모던 창문 — 유리 영역(배경 %)에 눈이 내린다. barV/barH 는 창틀 살(눈 위에 덮는다) */
+  var WINDOW = {
+    type: 'rect', r: 2,
+    x: 43.36, y: 11.33, w: 14.84, h: 45.83,
+    barV: { x: 50.55, w: 0.47 },
+    barH: { y: 42.67, h: 1.0 }
+  };
+
+  /* 매립형 벽난로 화구 — 불꽃 애니메이션(HTML)이 얹히는 자리 */
+  var FIRE = { l: 5.08, t: 42.0, w: 10.23, h: 9.4 };
+
+  /* 방 핫스팟 (배경 %) */
+  var HOTSPOTS = {
+    fire:  { l: 2.3,  t: 36.4, w: 2.6, h: 13.4 },
+    clock: { l: 20.5, t: 16.9, w: 4.7, h: 10.0 },
+    desk:  { l: 60.4, t: 53.3, w: 11.7, h: 21.7 }
+  };
 
   /* ---------------- 가구 배치 편집(슬롯 스왑) ----------------
      slots : 가구가 놓이는 자리 (l, t = 바닥 기준점 / 배경 %)
-     items : 옮길 수 있는 가구 (w, h = 배경 % 크기, slot = 처음 놓이는 자리)
-     → 사용자가 두 가구를 고르면 서로의 slot 이 맞바뀐다. */
+     items : 옮길 수 있는 가구 (w, h = 배경 % 크기, slot = 처음 놓이는 자리) */
   var FURN = {
     slots: {
-      bench:     { l: 20.0, t: 49.6, n: '책상 왼쪽 스툴 위' },
-      desk:      { l: 33.0, t: 46.8, n: '책상 위' },
-      deskR:     { l: 39.5, t: 46.8, n: '책상 오른쪽' },
-      floorMid:  { l: 45.0, t: 76.0, n: '방 가운데 바닥' },
-      floorR:    { l: 60.0, t: 78.0, n: '침대 앞 바닥' },
-      floorFire: { l: 13.0, t: 78.0, n: '벽난로 앞 바닥' }
+      bench:     { l: 22.97, t: 59.0, n: '미디어 콘솔 위' },
+      desk:      { l: 66.25, t: 57.5, n: '책상 위' },
+      deskR:     { l: 69.90, t: 57.5, n: '책상 오른쪽' },
+      floorMid:  { l: 44.90, t: 85.0, n: '방 가운데 바닥' },
+      floorR:    { l: 88.00, t: 83.3, n: '침대 앞 바닥' },
+      floorFire: { l: 9.80,  t: 81.7, n: '벽난로 앞 바닥' }
     },
     items: [
-      { id: 'tv',     n: '지훈 TV',      w: 10.2, h: 15.0, slot: 'bench' },
-      { id: 'book',   n: '팝업북',       w: 9.6,  h: 5.7,  slot: 'desk' },
-      { id: 'globe',  n: '스노우볼',     w: 3.6,  h: 6.4,  slot: 'deskR' },
-      { id: 'sosimi', n: '소심이 인형',  w: 8.6,  h: 20.3, slot: 'floorFire' },
-      { id: 'tree',   n: '오두막 미니 트리', w: 7.4, h: 22.9, slot: 'floorR' }
+      { id: 'tv',     n: '지훈 TV',        w: 8.0, h: 12.5, slot: 'bench' },
+      { id: 'book',   n: '팝업북',         w: 7.0, h: 8.3,  slot: 'desk' },
+      { id: 'globe',  n: '스노우볼',       w: 2.8, h: 9.3,  slot: 'deskR' },
+      { id: 'sosimi', n: '소심이 인형',    w: 5.9, h: 16.7, slot: 'floorFire' },
+      { id: 'tree',   n: '오두막 미니 트리', w: 5.0, h: 19.5, slot: 'floorR' }
     ]
   };
 
-  /* 금고 위치(오두막 배경 대비 %) — v3에서 제거(3단 서랍장·금고 삭제) */
+  /* ==================================================================
+     쇼핑타운 — 보이스 키링 · 응원봉 · 잡지 · 지훈 마법사집
+     ================================================================== */
+  /* 연성 중 재생하는 지훈 마법 클립 (assets/magic_jihoon.mp4 · 무음)
+     · 클립을 못 읽는 환경에서만 아래 유튜브 영상으로 폴백한다 */
+  var MAGIC_VIDEO_ID = '5U9_FjHELnY';   // 폴백용 유튜브 ID (박지훈 'Blank Effect')
+
+  var TOWN = {
+    shops: [
+      {
+        id: 'voice', n: '보이스 키링 가게', e: '🎤', tone: 'rose',
+        sub: '지훈의 목소리가 담긴 미니 TV 키링',
+        note: '진열대에 놓고 톡 누르면 지훈의 크리스마스 한마디가 들려요',
+        items: [
+          { id: 'keyring_purple', n: '퍼플 보이스 키링', p: 18, e: '📺', kind: 'keyring',
+            img: 'assets/keyring_purple.webp', color: '#a824c8',
+            d: '보라빛 미니 TV 속 지훈이 — 톡 누르면 짧은 보이스 메시지' },
+          { id: 'keyring_pink', n: '핑크 보이스 키링', p: 18, e: '📺', kind: 'keyring',
+            img: 'assets/keyring_pink.webp', color: '#f0a3c2',
+            d: '분홍 미니 TV 속 지훈이 — 톡 누르면 짧은 보이스 메시지' }
+        ]
+      },
+      {
+        id: 'stick', n: '응원봉 가게', e: '🪄', tone: 'mint',
+        sub: '메이 공식 3색 응원봉',
+        note: '진열대에서 켜고 끄고, 깜빡이고, 잡아서 흔들 수 있어요',
+        items: [
+          { id: 'lightstick', n: '메이 공식 응원봉', p: 24, e: '🪄', kind: 'stick',
+            d: '초록·노랑·코랄핑크 3색 · 켜기/끄기/깜빡이/흔들기' }
+        ]
+      },
+      {
+        id: 'mag', n: '잡지 가게', e: '📖', tone: 'cream',
+        sub: '박지훈 매거진 화보 굿즈',
+        note: '진열대에 꽂히고, 누르면 화보를 크게 볼 수 있어요',
+        items: [
+          { id: 'mag_winter', n: 'WINTER 메이 에디션', p: 14, e: '📖', kind: 'mag',
+            cover: { title: 'WINTER', sub: 'MAY EDITION · No.0529', img: 'assets/santa_photo.webp', tone: '#2f5b46' },
+            d: '겨울 화보 24p · 포스터 컷 수록' },
+          { id: 'mag_night', n: 'NIGHT 메이 에디션', p: 14, e: '📖', kind: 'mag',
+            cover: { title: 'NIGHT', sub: 'CHRISTMAS SPECIAL', img: 'assets/santa_cut.webp', tone: '#5d2233' },
+            d: '크리스마스 스페셜 · 비하인드 컷' }
+        ]
+      },
+      {
+        id: 'magic', n: '지훈 마법사집', e: '🪄', tone: 'purple',
+        sub: '사진 한 장이 굿즈가 되는 마법',
+        note: '사진을 넣으면 배경을 지우고 스티커·폴라로이드로 연성해요',
+        magic: true, items: []
+      }
+    ]
+  };
+
+  /* 🧺 메이 플리마켓 — 유저 제작 굿즈 거래 */
+  var MARKET = {
+    TABLE_ITEMS: 'village_market_items',
+    TABLE_SALES: 'village_sales',
+    PRICES: [30, 50, 100],
+    DEFAULT_PRICE: 50,
+    /* 다른 메이가 이미 올려둔 것처럼 보이는 시드 (가상 닉네임 · 정산 없음) */
+    SEED: [
+      { id: 'seed-mk-1', seller_house_no: 29, seller_nick: '눈꽃송이', name: '메이 겨울 스티커',
+        kind: 'etc', frame: 'sticker', img: '', emoji: '🎄', price: 30, seed: true },
+      { id: 'seed-mk-2', seller_house_no: 88, seller_nick: '코코아한잔', name: '지훈 곰돌이 인형',
+        kind: 'doll', frame: 'clean', img: '', emoji: '🧸', price: 50, seed: true }
+    ]
+  };
+
+  /* 연성 아이템 종류 · 프레임 */
+  var MAGIC_KINDS = [
+    { id: 'poca', n: '포카', e: '🖼️' },
+    { id: 'keyring', n: '키링', e: '🔑' },
+    { id: 'doll', n: '인형', e: '🧸' },
+    { id: 'mag', n: '잡지', e: '📖' },
+    { id: 'etc', n: '기타', e: '✨' }
+  ];
+  var MAGIC_FRAMES = [
+    { id: 'clean', n: '투명 배경', e: '✨' },
+    { id: 'sticker', n: '둥근 스티커', e: '⚪' },
+    { id: 'polaroid', n: '폴라로이드', e: '🖼️' }
+  ];
+
+  /* 응원봉 메이 공식 3색 */
+  var STICK_COLORS = [
+    { id: 'green', n: '초록', c: '#6EC574' },
+    { id: 'yellow', n: '노랑', c: '#F9E547' },
+    { id: 'coral', n: '코랄핑크', c: '#FA9A85' }
+  ];
+
+  /* 키링을 누르면 들려주는 지훈의 크리스마스 보이스 메시지 (말풍선 + 오르골 톤) */
+  var VOICE_LINES = [
+    { t: '메리 크리스마스! 메이야, 올해도 고마웠어 🎄', notes: [784, 988, 1175, 1568] },
+    { t: '우리 마을에 놀러와 줘서 고마워. 즐거운 12월 보내!', notes: [880, 1046, 1318, 1760] },
+    { t: '메이, 오늘 하루도 반짝반짝 빛나길 ⭐', notes: [698, 880, 1046, 1397] },
+    { t: '산타 지훈이 준비한 선물, 마음에 들었어? 🎁', notes: [784, 932, 1175, 1568] }
+  ];
 
   w.MV = w.MV || {};
   w.MV.data = {
@@ -294,6 +403,9 @@
     FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
     WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT,
     TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, POSTERS: POSTERS, FURN: FURN,
-    JIHOON_ZONE: JIHOON_ZONE
+    JIHOON_ZONE: JIHOON_ZONE,
+    ROOM: ROOM, FIRE: FIRE, HOTSPOTS: HOTSPOTS,
+    TOWN: TOWN, MAGIC_VIDEO_ID: MAGIC_VIDEO_ID, MAGIC_KINDS: MAGIC_KINDS,
+    MAGIC_FRAMES: MAGIC_FRAMES, STICK_COLORS: STICK_COLORS, VOICE_LINES: VOICE_LINES, MARKET: MARKET
   };
 })(window);

@@ -11,9 +11,10 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=14">
-<link rel="stylesheet" href="css/sosimi.css?v=14">
-<link rel="stylesheet" href="css/popupbook.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/sosimi.css?v=15">
+<link rel="stylesheet" href="css/popupbook.css?v=15">
+<link rel="stylesheet" href="css/town.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -38,8 +39,6 @@
     <div class="intro-hill two"></div>
     <div class="intro-hill"></div>
 
-    <img class="sleigh-glide" src="assets/sosimi_cut.webp" alt="소심이 썰매">
-
     <div class="intro-photo" id="introPhoto">
       <div class="ip-frame">
         <div class="ip-photo"><img src="assets/santa_photo.webp" alt="산타 지훈"></div>
@@ -49,6 +48,10 @@
       <span class="ip-tape r"></span>
       <span class="ip-spark s1">✨</span>
       <span class="ip-spark s2">❄️</span>
+      <div class="ip-say" id="introSay" aria-label="산타 지훈의 인사">
+        <span class="say say-a">메이야 우리 마을에<br>놀러올래?</span>
+        <span class="say say-b">MAY 크리스마스!</span>
+      </div>
     </div>
 
     <div class="intro-wrap">
@@ -56,9 +59,13 @@
         <div class="sign-board">
           <div class="sign-garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="sign-snow"></div>
-          <p class="sign-eyebrow">FANMADE CHRISTMAS VILLAGE</p>
-          <h1>메이마을<br><span>크리스마스 대작전</span></h1>
-          <p class="sign-sub">12월에만 열리는 비밀 마을 · 선착순 <span class="num">529</span>채</p>
+          <p class="sign-eyebrow">MAY CHRISTMAS · FANMADE VILLAGE</p>
+          <h1 class="sign-title" id="introTitle">
+            <span class="st1">12월에만 열리는</span>
+            <span class="st2">비밀 메이마을</span>
+            <span class="st3">선착순 <b>529</b>채 분양중</span>
+          </h1>
+          <p class="sign-sub">박지훈 팬메이드 · 529채의 집과 하나의 큰 트리</p>
         </div>
         <div class="sign-rope l"></div>
         <div class="sign-rope r"></div>
@@ -71,7 +78,7 @@
         <button class="cbtn" id="btnMyHouse" style="display:none">🏡 내 집 가기</button>
         <button class="cbtn ghost" id="btnBrowse">👀 마을 구경하기</button>
       </div>
-      <p class="intro-sub">박지훈 팬메이드 마을 · 2026.12 · 529채의 집과 하나의 큰 트리</p>
+      <p class="intro-sub">2026.12 · 12월에만 열리는 비밀 마을 · 선착순 529채</p>
     </div>
 
     <button class="iconbtn intro-mute" id="btnSoundI" aria-label="소리">🔊</button>
@@ -110,6 +117,7 @@
     <div class="hud left">
       <button class="dockbtn mini" id="btnAdvent">🎁 <span class="lbl">어드벤트</span></button>
       <button class="dockbtn mini" id="btnShop">🏪 <span class="lbl">마을 상점</span></button>
+      <button class="dockbtn mini townhot" id="btnTown">🛍️ <span class="lbl">쇼핑타운</span></button>
     </div>
 
     <div class="hud right">
@@ -133,10 +141,21 @@
   <section id="cabin" class="screen">
     <div class="stage" id="cabinStage">
       <div id="cabinPlane">
-        <img class="cabin-bg" src="assets/cabin_bg.webp" alt="">
+        <img class="cabin-bg" src="assets/room_modern.svg" alt="">
 
-        <!-- 창문 밖 눈 (둥근 창 안쪽만 마스킹) -->
+        <!-- 매립형 벽난로 불꽃 (CSS 애니메이션) -->
+        <div class="room-fire" id="roomFire" aria-hidden="true">
+          <span class="rf-glow"></span>
+          <span class="fl f1"></span><span class="fl f2"></span><span class="fl f3"></span>
+          <span class="fl f4"></span><span class="fl f5"></span><span class="fl f6"></span>
+          <span class="rf-ember"></span>
+        </div>
+        <div class="room-lamp" id="roomLamp" aria-hidden="true"></div>
+
+        <!-- 창문 밖 눈 (유리 안쪽만) + 창틀 살 -->
         <div class="win-snow" id="winSnow"></div>
+        <div class="win-bar v" id="winBarV"></div>
+        <div class="win-bar h" id="winBarH"></div>
 
         <!-- 내가 산 꾸미기 소품 -->
         <div id="cabinDecor"></div>
@@ -282,9 +301,9 @@
       </div>
     </div>
 
-    <div class="pan-hint" id="panHint">→ 오른쪽 끝에 아늑한 침대 · 지훈존 진열대</div>
+    <div class="pan-hint" id="panHint">↔ 넓어진 방을 둘러보세요 · 오른쪽 끝 지훈존 진열대</div>
 
-    <div class="hint-line" id="cHint">↔ 화살표로 방 둘러보기 · 📰 포스터 · 📺 지훈 TV</div>
+    <div class="hint-line" id="cHint">↔ 화살표로 방 둘러보기 · 🪄 진열대 굿즈 · 📺 지훈 TV</div>
 
     <div class="edit-bar" id="editBar" hidden>
       <span id="editTip">🪑 옮길 가구 두 개를 차례로 눌러요</span>
@@ -296,6 +315,29 @@
       <button class="dockbtn" id="btnDress">🦌 옷입히기</button>
       <button class="dockbtn primary" id="btnCabinVillage">🏘 마을로</button>
     </div>
+  </section>
+
+  <!-- ================= 쇼핑타운 ================= -->
+  <section id="town" class="screen">
+    <div class="town-sky"></div>
+    <div class="town-lights"></div>
+    <div class="town-ground"></div>
+    <div class="town-deco" aria-hidden="true">
+      <span class="k-lamp l1"></span><span class="k-lamp l2"></span><span class="k-lamp l3"></span>
+      <span class="k-tree t1">🎄</span><span class="k-tree t2">🎄</span>
+      <span class="k-snow">⛄</span>
+    </div>
+    <div class="town-wrap">
+      <header class="town-head">
+        <button class="chip tap" id="townBack">← 마을로</button>
+        <div class="town-title">🛍️ <b>메이마을 쇼핑타운</b></div>
+        <button class="chip tap" id="townRoom">🏡 내 방으로</button>
+      </header>
+      <div class="town-coins"><span class="tc-chip">❄️ <b id="townCoinN">0</b></span></div>
+      <div class="town-street" id="townStreet"></div>
+      <p class="town-foot">산 굿즈는 내 방 <b>정면 3×3 지훈존 진열대</b>에 진열할 수 있어요</p>
+    </div>
+    <div class="town-panel" id="townPanel" hidden></div>
   </section>
 </div>
 
@@ -342,21 +384,23 @@
   </div>
 </div>
 
-<script src="js/data.js?v=14"></script>
-<script src="js/util.js?v=14"></script>
-<script src="js/sfx.js?v=14"></script>
-<script src="js/store.js?v=14"></script>
-<script src="js/music.js?v=14"></script>
-<script src="js/ui.js?v=14"></script>
-<script src="js/sosimi.js?v=14"></script>
-<script src="js/share.js?v=14"></script>
-<script src="js/pz.js?v=14"></script>
-<script src="js/intro.js?v=14"></script>
-<script src="js/flow.js?v=14"></script>
-<script src="js/village.js?v=14"></script>
-<script src="js/cabin.js?v=14"></script>
-<script src="js/popupbook.js?v=14" defer></script>
-<script src="js/admin.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/data.js?v=15"></script>
+<script src="js/util.js?v=15"></script>
+<script src="js/sfx.js?v=15"></script>
+<script src="js/store.js?v=15"></script>
+<script src="js/music.js?v=15"></script>
+<script src="js/ui.js?v=15"></script>
+<script src="js/sosimi.js?v=15"></script>
+<script src="js/share.js?v=15"></script>
+<script src="js/pz.js?v=15"></script>
+<script src="js/intro.js?v=15"></script>
+<script src="js/flow.js?v=15"></script>
+<script src="js/village.js?v=15"></script>
+<script src="js/cabin.js?v=15"></script>
+<script src="js/popupbook.js?v=15" defer></script>
+<script src="js/market.js?v=15"></script>
+<script src="js/town.js?v=15"></script>
+<script src="js/admin.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>
