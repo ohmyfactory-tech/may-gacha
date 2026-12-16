@@ -669,9 +669,7 @@
       if (o) { U.sfx.pop(); MV.flow.openCard(o.id); } else { U.sfx.open(); MV.flow.openOrnamentForm(); }
     };
     U.$('#btnHelpV').onclick = function () { U.sfx.tap(); MV.flow.openHelp('village'); };
-    U.$('#btnShop').onclick = function () { U.sfx.open(); MV.flow.openShop(); };
     bindTreeDrag();
-    U.$('#btnAdvent').onclick = function () { U.sfx.open(); MV.flow.openAdvent(); };
     U.$('#btnSoundV').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.$('#btnSoundC').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.setSound(U.getSound());

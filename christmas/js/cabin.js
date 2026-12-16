@@ -156,6 +156,20 @@
     // '지훈존' 진열대 (빈 칸 그대로) — 칸 좌표를 미리 잡아 둔다
     renderZone();
 
+    // 벽걸이 어드벤트 달력
+    var advc = U.$('#advCalendar');
+    if (advc) advc.addEventListener('click', function (e) {
+      if (editMode) return;
+      e.stopPropagation();
+      if (!isMine()) {
+        U.sfx.error();
+        U.toast('어드벤트 달력은 내 방에서 열 수 있어요 🎄 내 오두막에서 문을 열어 보세요', 2600);
+        return;
+      }
+      U.sfx.open();
+      MV.flow.openAdvent();
+    });
+
     w.addEventListener('resize', function () { if (pz) { applyCover(true); } });
     inited = true;
   }
@@ -949,6 +963,29 @@
 
   function tvState() { return { i: tvNow, playing: tvPlaying() }; }
 
+  /* ---------- 벽걸이 어드벤트 달력 (침대 위 벽면 · 1~25일) ---------- */
+  var AC_POS = { l: 52.6, t: 9.2, w: 22.8, h: 28.6 };
+  function renderAdventCal() {
+    var el = U.$('#advCalendar'); if (!el) return;
+    el.style.left = AC_POS.l + '%';
+    el.style.top = AC_POS.t + '%';
+    el.style.width = AC_POS.w + '%';
+    el.style.height = AC_POS.h + '%';
+    var grid = U.$('#acGrid'); if (!grid) return;
+    var t = U.kstParts();
+    var today = (t.mo === 12 && t.d >= 1 && t.d <= 25) ? t.d : 0;
+    var opened = 0, h = '';
+    for (var d = 1; d <= 25; d++) {
+      var has = !!(S.adventHas && S.adventHas(d));
+      if (has) opened++;
+      var cls = 'ac-door' + (has ? ' opened' : '') + (d === today ? ' today' : '') + ((today && d > today) ? ' locked' : '');
+      h += '<i class="' + cls + '">' + d + '</i>';
+    }
+    grid.innerHTML = h;
+    var cnt = U.$('#acCount'); if (cnt) cnt.textContent = opened + ' / 25';
+    el.classList.toggle('mine', isMine());
+  }
+
   /* ---------- 홈 ---------- */
   function setHost(no) {
     if (hostNo !== no) stopTv(true);
@@ -978,6 +1015,7 @@
     renderDecor();
     renderPosters();
     renderZone();
+    renderAdventCal();
     applyFurn();
     applyTvColor();
     var cs = clockState();
@@ -1005,8 +1043,8 @@
     var hint = U.$('#cHint');
     if (hint) {
       hint.innerHTML = isMine()
-        ? '↔ 화살표로 방 둘러보기 · 📰 포스터 · 📺 지훈 TV · 🪑 가구 배치'
-        : '↔ 화살표로 방 둘러보기 · 📰 포스터 · 📺 지훈 TV';
+        ? '↔ 화살표로 방 둘러보기 · 🎄 어드벤트 달력 · 📰 포스터 · 📺 지훈 TV · 🪑 가구 배치'
+        : '↔ 화살표로 방 둘러보기 · 🎄 어드벤트 달력 · 📰 포스터 · 📺 지훈 TV';
       hint.classList.remove('hide');
       setTimeout(function () { hint.classList.add('hide'); }, 7000);
     }
@@ -1022,7 +1060,7 @@
     playChannel: playChannel, stopTv: stopTv, tvState: tvState, tvYoutubeUrl: tvYoutubeUrl,
     tvColor: tvColor, setTvColor: setTvColor, toggleTvColor: toggleTvColor, applyTvColor: applyTvColor,
     applyFurn: applyFurn, toggleEdit: toggleEdit,
-    zoneCell: zoneCell, renderShelf: renderShelf, panTo: panTo,
+    zoneCell: zoneCell, renderShelf: renderShelf, panTo: panTo, renderAdventCal: renderAdventCal,
     get host() { return hostNo; },
     get editing() { return editMode; }
   };

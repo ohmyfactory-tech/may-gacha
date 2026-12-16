@@ -1270,3 +1270,57 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
   background:radial-gradient(closest-side,rgba(26,12,2,.55),rgba(26,12,2,0) 78%);pointer-events:none;z-index:0;}
 .zone-art{z-index:1;}
 .zone-cells{z-index:2;}
+
+/* ==================================================================
+   v9 — 오두막 벽걸이 어드벤트 달력 (침대 위 벽면 · 1~25일 미니 창문)
+   ================================================================== */
+.adv-cal{position:absolute;z-index:8;display:block;margin:0;padding:0;border:0;background:none;
+  font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:auto;
+  transition:transform .16s;}
+.adv-cal:active{transform:scale(.97);}
+#cabin.furn-edit .adv-cal{pointer-events:none;}
+.ac-board{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:9px;overflow:hidden;
+  background:linear-gradient(180deg,#fff8ea 0%,#f8e8cf 100%);
+  border:2.6px solid #a8283a;
+  box-shadow:0 7px 14px rgba(10,4,0,.55), inset 0 0 0 2px rgba(232,183,104,.7), inset 0 0 0 4px rgba(255,250,238,.55);}
+.adv-cal:before{content:"";position:absolute;left:-6%;top:-5%;right:-6%;bottom:-5%;border-radius:14px;
+  background:radial-gradient(closest-side, rgba(255,211,130,.32), transparent 72%);pointer-events:none;}
+.ac-ribbon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:4px 0 3px;background:linear-gradient(180deg,#c4313f,#8f1d2c);
+  border-bottom:1.6px solid #e7b96c;color:#ffe9b8;flex:0 0 auto;}
+.ac-ribbon b{font-size:12px;letter-spacing:4px;font-weight:900;line-height:1;}
+.ac-ribbon i{font-style:normal;font-size:10px;font-weight:900;letter-spacing:-.2px;opacity:.95;line-height:1.15;}
+.ac-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);
+  gap:4px;padding:6px 8px 3px;}
+.ac-door{position:relative;display:grid;place-items:center;border-radius:4px;font-style:normal;
+  font-size:13px;font-weight:900;color:#7a3b2a;line-height:1;
+  background:linear-gradient(180deg,#fffdf7,#f1dfc1);
+  border:1.4px solid #d5ad74;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6), 0 1px 1px rgba(90,40,10,.18);}
+.ac-door:after{content:"";position:absolute;right:15%;top:14%;width:16%;height:16%;border-radius:50%;
+  background:#d8574a;opacity:.75;}
+.ac-door.opened{background:linear-gradient(180deg,#f6e8cf,#e3cda6);color:#b08a5e;}
+.ac-door.opened:after{background:#5aa36f;opacity:.8;}
+.ac-door.locked{opacity:.62;}
+.ac-door.today{background:linear-gradient(180deg,#ffe08d,#f0a53a);color:#5a2a00;border-color:#fff4d2;
+  box-shadow:0 0 8px 2px rgba(255,205,100,.75), inset 0 0 0 1px rgba(255,255,255,.6);
+  animation:acPulse 1.9s ease-in-out infinite;}
+.ac-door.today:after{background:#fff5da;}
+@keyframes acPulse{0%,100%{box-shadow:0 0 6px 1px rgba(255,205,100,.55), inset 0 0 0 1px rgba(255,255,255,.6);transform:scale(1)}
+50%{box-shadow:0 0 13px 3px rgba(255,212,110,.95), inset 0 0 0 1px rgba(255,255,255,.7);transform:scale(1.07)}}
+.ac-foot{display:flex;align-items:center;justify-content:space-between;padding:0 10px 4px;flex:0 0 auto;
+  font-size:11px;line-height:1;}
+.ac-foot em{font-style:normal;font-size:12px;}
+.ac-count{font-weight:900;color:#7a3b2a;letter-spacing:.3px;font-size:10px;}
+.ac-bow{position:absolute;left:50%;top:-17px;transform:translateX(-50%) rotate(-5deg);font-size:30px;line-height:1;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));z-index:2;pointer-events:none;}
+.ac-nail{position:absolute;left:50%;top:-28px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#ffe9b8,#c9933d 70%,#8a5a12);box-shadow:0 2px 3px rgba(0,0,0,.5);}
+.ac-hang{position:absolute;top:-24px;width:3px;height:28px;border-radius:2px;
+  background:linear-gradient(180deg,#f0c778,#a9742a);pointer-events:none;}
+.ac-hang.l{left:14%;transform:rotate(14deg);transform-origin:bottom;}
+.ac-hang.r{right:14%;transform:rotate(-14deg);transform-origin:bottom;}
+.ac-flake{position:absolute;color:#dff1ff;font-size:12px;line-height:1;text-shadow:0 0 6px rgba(200,235,255,.9);pointer-events:none;}
+.ac-flake.f1{left:-5%;top:-10%;transform:rotate(-14deg);}
+.ac-flake.f2{right:-5%;bottom:-8%;font-size:14px;}
+.ac-flake.f3{right:-4%;top:-14%;color:#ffe9a8;}

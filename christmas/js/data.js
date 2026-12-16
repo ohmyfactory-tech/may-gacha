@@ -279,7 +279,7 @@
   var TOWN = {
     shops: [
       {
-        id: 'voice', n: '보이스 키링 가게', e: '🎤', tone: 'rose',
+        id: 'voice', n: '보이스 키링 부티크', e: '🎤', tone: 'rose',
         sub: '지훈의 목소리가 담긴 미니 TV 키링',
         note: '진열대에 놓고 톡 누르면 지훈의 크리스마스 한마디가 들려요',
         items: [
@@ -292,7 +292,7 @@
         ]
       },
       {
-        id: 'stick', n: '응원봉 가게', e: '🪄', tone: 'mint',
+        id: 'stick', n: '응원봉 숍', e: '🪄', tone: 'mint',
         sub: '메이 공식 3색 응원봉',
         note: '진열대에서 켜고 끄고, 깜빡이고, 잡아서 흔들 수 있어요',
         items: [
@@ -301,7 +301,7 @@
         ]
       },
       {
-        id: 'mag', n: '잡지 가게', e: '📖', tone: 'cream',
+        id: 'mag', n: '매거진 서점', e: '📖', tone: 'cream',
         sub: '박지훈 매거진 화보 굿즈',
         note: '진열대에 꽂히고, 누르면 화보를 크게 볼 수 있어요',
         items: [

@@ -741,7 +741,7 @@
       '<li>🌟 <b>장식 달기</b>: 내 사진 1장 + 한 마디 (1회)</li>' +
       '<li>🕔 <b>17시 29분</b>이 되면 하늘에 소심이 썰매가 지나가요 — 잡으면 황금 장식!</li>' +
       '<li>⛄ 마을 남쪽 <b>눈더미</b>를 눌러 눈사람을 만들어 보세요</li>' +
-      '<li>🛍️ <b>쇼핑타운</b> — 보이스 키링 · 응원봉 · 잡지 가게 · 🪄 지훈 마법사집</li>' +
+      '<li>🛍️ <b>쇼핑마을</b> — 왼쪽 아래 버튼으로 가는 눈 내리는 상점가 (보이스 키링 부티크 · 응원봉 숍 · 매거진 서점 · 지훈 마법사집 · 메이 플리마켓 · 소심이 &amp; 방 데코 숍)</li>' +
       '</ul>';
     var cabinBody =
       '<ul style="font-size:13px;line-height:2;padding-left:18px;color:#5a4636;margin:0 0 8px">' +
@@ -754,6 +754,7 @@
       '<li>🎄 <b>오두막 트리</b>를 누르면 장식을 달 수 있어요</li>' +
       '<li>◀ ▶ <b>바닥 화살표</b>로 오두막 안을 둘러볼 수 있어요</li>' +
       '<li>🪄 <b>정면 3×3 진열대</b>에 쇼핑타운 굿즈를 진열해요 (빈 칸을 눌러 고르기)</li>' +
+      '<li>🎄 <b>벽걸이 어드벤트 달력</b>을 누르면 12월 하루 한 칸 문을 열어 눈송이·포춘을 받아요</li>' +
       '<li>🎤 <b>보이스 키링</b>을 누르면 지훈의 크리스마스 한마디 · 🪄 응원봉은 켜기/깜빡이/3색/흔들기</li>' +
       '</ul>';
     MV.ui.modal({
@@ -827,7 +828,7 @@
       (me ? '' : '<div class="mrow"><button class="cbtn gold" id="shopApply" style="width:100%">📜 먼저 입주하기</button></div>') +
       '<p class="note">구매한 소품은 내 집에 바로 나타나요. 장착을 끄면 숨겨집니다.</p>';
 
-    MV.ui.modal({ title: '🏪 마을 상점', body: body, onOpen: function () {
+    MV.ui.modal({ title: '🎀 소심이 & 방 데코 숍', sub: '쇼핑마을 상점가 · 내 방 꾸미기 소품', body: body, onOpen: function () {
       var ap = U.$('#shopApply');
       if (ap) ap.onclick = function () { MV.ui.close(); openApply(); };
       U.$('.mbody').onclick = function (e) {
@@ -890,6 +891,7 @@
         var pack = { sticker: A.stickers[(d - 1) % A.stickers.length], coins: A.coins[(d - 1) % A.coins.length], fortune: A.fortunes[(d - 1) % A.fortunes.length] };
         var r = S.adventOpen(d, pack);
         if (!r) return;
+        if (MV.cabin && MV.cabin.renderAdventCal) MV.cabin.renderAdventCal();
         MV.ui.syncCoins();
         U.sfx.good();
         U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8);
