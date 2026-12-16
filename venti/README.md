@@ -4,6 +4,7 @@
 
 - 라이브: <https://ohmyfactory-tech.github.io/may-gacha/venti/>
 - 구성: `index.html` (화면·로직 전체) + `config.js` (DB 설정) + `supabase.sql` (DB 스키마)
+- **현재 상태(2026-12-16): 실시간 공유 모드 연결 완료** — Supabase 프로젝트 `tvjzmnsblueolevfzwld`, 공개 publishable 키만 사용
 
 ## 지금 동작 모드
 

@@ -10,7 +10,12 @@
 - **17:29 지훈시**: 하늘을 지나가는 소시미 썰매를 잡으면 황금 소시미 장식(1회)
 - **추억 카드**: 900×1200 PNG 저장 · Web Share · 스레드 공유
 - **신년 잠금**: 2027-01-01 00:00 KST 자동 잠금 (관리자 열쇠로 해제)
-- **저장소**: `js/store.js` 의 `StorageAdapter` (지금은 localStorage, Supabase로 교체 가능)
+- **저장소(2026-12-16 실시간 공유 DB 연결)**: 개인 상태(내 집·출석·좋아요·어드벤트)는 이 기기 `localStorage`, 공유 상태(집·트리 장식·방명록)는 Supabase `village_houses`·`village_ornaments`·`village_guestbooks`.
+  · 입주는 `POST`로 자리 선점 → 같은 번호 선점 시 `409` 를 받아 "다른 메이가 먼저 입주한 집" 토스트로 막고 명단을 다시 받습니다.
+  · 꾸미기(벽 포스터·가구·소심이 옷·TV 색·트리)는 `village_houses.cabin_state`(jsonb)로 `PATCH`, 장식은 `POST`, 방명록은 `POST`.
+  · 20초 폴링으로 다른 메이의 집·장식·방명록을 반영합니다(탭이 숨겨지면 쉼).
+  · 테이블이 없거나 권한/네트워크가 막히면 조용히 localStorage로 폴백(에러 없음). `?cloud=off` 로 강제 로컬 모드.
+  · 설정은 `js/data.js` 의 `SUPABASE_URL`·`SUPABASE_KEY`(공개 publishable 키만, service_role 금지).
 
 ## 구조
 
