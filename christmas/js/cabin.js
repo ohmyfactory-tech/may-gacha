@@ -528,10 +528,10 @@
 
   /* ---------- 산 소품(상점 아이템) — 벽난로 주변 고정 소품 ---------- */
   var DECOR_POS = {
-    garland:  { l: 3.0,  t: 28.5, w: 158 },
-    wreath:   { l: 12.2, t: 25.5, w: 76 },
-    firewood: { l: 0.6,  t: 58.0, w: 108 },
-    lamp:     { l: 72.5, t: 58.0, w: 82 }
+    garland:  { l: 4.2,  t: 29.6, w: 96 },
+    wreath:   { l: 13.6, t: 23.4, w: 62 },
+    firewood: { l: 0.8,  t: 60.0, w: 86 },
+    lamp:     { l: 73.2, t: 63.5, w: 70 }
   };
   var DECOR_EMO = { garland: '🎊', wreath: '🌿', firewood: '🪵', lamp: '🏮' };
   function renderDecor() {
