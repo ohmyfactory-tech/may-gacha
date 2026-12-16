@@ -350,7 +350,7 @@ img{-webkit-user-drag:none;}
 
 /* ---------- 오두막 ---------- */
 #cabinStage{background:#1c120c;}
-#cabinStage::before{content:"";position:absolute;inset:-28px;background:url(../assets/room_modern.svg) center/cover no-repeat;
+#cabinStage::before{content:"";position:absolute;inset:-28px;background:url(../assets/cabin_bg.webp) center/cover no-repeat;
   filter:blur(24px) brightness(.45) saturate(.9);transform:scale(1.06);pointer-events:none;}
 #cabinPlane{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
 #cabinPlane .cabin-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
