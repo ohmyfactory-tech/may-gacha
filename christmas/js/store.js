@@ -116,6 +116,7 @@
       while (s.me.posters.length < pc) s.me.posters.push(null);
       s.me.posters = s.me.posters.slice(0, pc);
       if (!s.me.cabinLayout || typeof s.me.cabinLayout !== 'object') s.me.cabinLayout = {};
+      if (s.me.tvColor !== 'pink' && s.me.tvColor !== 'purple') s.me.tvColor = 'purple';
       if (s.me.book && s.me.book.openPct == null) s.me.book.openPct = 100;
     }
     return s;
@@ -193,6 +194,7 @@
         roof: info.roof, door: info.door, movedAt: Date.now(),
         coins: 20 + carry, inventory: [], equipped: ['wreath'],
         posters: [null, null, null, null], cabinLayout: {},
+        tvColor: 'purple',
         flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
       };
       this.save();

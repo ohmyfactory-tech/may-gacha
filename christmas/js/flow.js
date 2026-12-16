@@ -408,6 +408,7 @@
   function openTv() {
     var PL = MV.data.TV_PLAYLIST;
     var st = MV.cabin.tvState ? MV.cabin.tvState() : { i: -1 };
+    var curColor = (MV.cabin.tvColor && MV.cabin.tvColor()) || 'purple';
     var rows = PL.list.map(function (v, i) {
       return '<button class="tv-item' + (i === st.i ? ' on' : '') + '" data-i="' + i + '">' +
         '<span class="ti-em">' + v.em + '</span>' +
@@ -427,8 +428,15 @@
         '</div>'
       : '<div class="tv-now">📺 방 안 TV 화면에서 채널이 바로 나와요</div>';
 
+    var colorBar =
+      '<div class="tv-colors" id="tvColors" role="group" aria-label="TV 색상 고르기">' +
+        '<button type="button" class="tv-color' + (curColor === 'purple' ? ' on' : '') + '" data-tvc="purple" aria-pressed="' + (curColor === 'purple') + '">💜 퍼플</button>' +
+        '<button type="button" class="tv-color' + (curColor === 'pink' ? ' on' : '') + '" data-tvc="pink" aria-pressed="' + (curColor === 'pink') + '">🩷 핑크</button>' +
+      '</div>';
+
     var body =
-      '<div class="tv-modal">' +
+      '<div class="tv-modal' + (curColor === 'pink' ? ' tv-pink' : '') + '" id="tvModal">' +
+        colorBar +
         '<div class="tv-remote">' +
           '<span class="rm-antenna"></span>' +
           '<div class="rm-body">' +
@@ -439,12 +447,27 @@
         '</div>' +
         nowCard +
         '<div class="tv-list" id="tvList">' + rows + '</div>' +
-        '<p class="note">채널을 고르면 창이 닫히고 방 안 TV에서 그 영상이 틀어져요.<br>임베드가 막힌 영상은 TV를 한 번 더 누르면 유튜브에서 열려요.</p>' +
+        '<p class="note">채널을 고르면 창이 닫히고 방 안 TV에서 그 영상이 틀어져요.<br>TV 오른쪽 둥근 버튼을 눌러도 퍼플↔핑크가 바뀌어요.</p>' +
       '</div>';
 
     MV.ui.modal({
       title: '📺 지훈 TV 리모컨', sub: '채널을 골라 방 안 TV로 봐요', body: body, wide: true,
       onOpen: function () {
+        var cols = U.$('#tvColors');
+        if (cols) cols.onclick = function (e) {
+          var b = e.target.closest('.tv-color');
+          if (!b) return;
+          var c = b.dataset.tvc === 'pink' ? 'pink' : 'purple';
+          U.sfx.pop();
+          if (MV.cabin.setTvColor) MV.cabin.setTvColor(c);
+          Array.prototype.forEach.call(cols.querySelectorAll('.tv-color'), function (x) {
+            var on = x === b;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          var modal = U.$('#tvModal');
+          if (modal) modal.classList.toggle('tv-pink', c === 'pink');
+        };
         var list = U.$('#tvList');
         if (list) list.onclick = function (e) {
           var btn = e.target.closest('.tv-item');

@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 <link rel="stylesheet" href="css/sosimi.css?v=11">
 <link rel="stylesheet" href="css/popupbook.css?v=11">
 </head>
@@ -149,57 +149,70 @@
           <div class="zone-cells" id="zoneCells"></div>
         </div>
 
-        <!-- 레트로 클레이 TV — 지훈 TV (가구 슬롯) -->
+        <!-- 미니 레트로 TV — 지훈 TV (가구 슬롯 · 퍼플/핑크 2색) -->
         <div class="furn" id="fTv" data-item="tv">
-        <div class="retro-tv" id="retroTv" role="button" aria-label="지훈 TV 켜기">
+        <div class="retro-tv tv-purple" id="retroTv" role="button" aria-label="지훈 TV 켜기" data-tv-color="purple">
           <span class="tv-halo"></span>
-          <svg class="tv-svg" viewBox="0 0 170 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg class="tv-svg" viewBox="0 0 200 165" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
-              <linearGradient id="tvBody" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#c98b62"/>
-                <stop offset="46%" stop-color="#a9673f"/>
-                <stop offset="100%" stop-color="#7d462a"/>
+              <linearGradient id="tvBodyG" x1="0" y1="0" x2="0.24" y2="1">
+                <stop offset="0%" class="tv-g-hi"/>
+                <stop offset="48%" class="tv-g-mid"/>
+                <stop offset="100%" class="tv-g-lo"/>
               </linearGradient>
-              <linearGradient id="tvScreenG" x1="0" y1="0" x2="0.8" y2="1">
-                <stop offset="0%" stop-color="#fbe6b4"/>
-                <stop offset="45%" stop-color="#f0b56e"/>
-                <stop offset="100%" stop-color="#8a4a2c"/>
+              <linearGradient id="tvBevelG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".62"/>
+                <stop offset="40%" stop-color="#ffffff" stop-opacity=".10"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity=".16"/>
               </linearGradient>
-              <radialGradient id="tvGlass" cx="32%" cy="24%" r="66%">
-                <stop offset="0%" stop-color="rgba(255,255,255,.85)"/>
-                <stop offset="38%" stop-color="rgba(255,255,255,.18)"/>
-                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+              <radialGradient id="tvShineG" cx="24%" cy="12%" r="74%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".42"/>
+                <stop offset="46%" stop-color="#ffffff" stop-opacity=".08"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
               </radialGradient>
-              <clipPath id="tvScreenClip"><rect x="14" y="26" width="104" height="72" rx="12"/></clipPath>
+              <linearGradient id="tvRimG" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0%" class="tv-r-hi"/>
+                <stop offset="55%" class="tv-r-mid"/>
+                <stop offset="100%" class="tv-r-lo"/>
+              </linearGradient>
+              <radialGradient id="tvBtnG" cx="34%" cy="26%" r="82%">
+                <stop offset="0%" class="tv-b-hi"/>
+                <stop offset="58%" class="tv-b-mid"/>
+                <stop offset="100%" class="tv-b-lo"/>
+              </radialGradient>
+              <linearGradient id="tvPanelG" x1="0" y1="0" x2="0.18" y2="1">
+                <stop offset="0%" class="tv-p-hi"/>
+                <stop offset="100%" class="tv-p-lo"/>
+              </linearGradient>
+              <linearGradient id="tvGrillG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#000000" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity=".08"/>
+              </linearGradient>
             </defs>
-            <!-- 다리 -->
-            <rect x="34" y="118" width="7" height="16" rx="3.5" fill="#6b3a22"/>
-            <rect x="96" y="118" width="7" height="16" rx="3.5" fill="#6b3a22"/>
-            <!-- 안테나 -->
-            <path d="M60 24 L44 2" stroke="#8a6238" stroke-width="3.4" stroke-linecap="round"/>
-            <path d="M78 24 L96 2" stroke="#8a6238" stroke-width="3.4" stroke-linecap="round"/>
-            <circle cx="44" cy="2.5" r="3.2" fill="#ffd277"/>
-            <circle cx="96" cy="2.5" r="3.2" fill="#ffd277"/>
-            <!-- 본체 -->
-            <rect x="4" y="20" width="140" height="102" rx="22" fill="url(#tvBody)" stroke="#5f3219" stroke-width="2"/>
-            <rect x="10" y="26" width="128" height="84" rx="17" fill="rgba(255,232,190,.13)"/>
-            <!-- 스크린 -->
-            <rect x="14" y="26" width="104" height="72" rx="12" fill="#2a1a16"/>
-            <g clip-path="url(#tvScreenClip)">
-              <rect x="14" y="26" width="104" height="72" fill="url(#tvScreenG)" opacity=".30"/>
-              <rect x="14" y="26" width="104" height="72" fill="url(#tvGlass)"/>
+            <!-- 둥근 클레이 본체 -->
+            <rect class="tv-body" x="5" y="13" width="190" height="139" rx="36"/>
+            <rect x="5" y="13" width="190" height="139" rx="36" fill="url(#tvShineG)"/>
+            <rect x="9.4" y="17.4" width="181.2" height="130.2" rx="32" fill="none" stroke="url(#tvBevelG)" stroke-width="3.4"/>
+            <!-- 화면 둥근 베젤 (안쪽에 유튜브 화면이 들어간다) -->
+            <rect class="tv-bezel" x="12" y="27" width="126" height="108" rx="22"/>
+            <rect class="tv-bezel-lip" x="12" y="27" width="126" height="108" rx="22"/>
+            <rect x="17" y="32" width="116" height="98" rx="17" fill="#170a20"/>
+            <!-- 오른쪽 흰색 세로 패널 -->
+            <rect x="139.2" y="34.6" width="46" height="99" rx="10" fill="#000000" opacity=".16"/>
+            <rect class="tv-panel" x="137.5" y="32" width="46" height="99" rx="10"/>
+            <rect x="137.5" y="32" width="46" height="99" rx="10" fill="url(#tvBevelG)" opacity=".5"/>
+            <!-- 동그란 버튼 2개 -->
+            <ellipse cx="160.5" cy="55.6" rx="9" ry="8.6" fill="#000000" opacity=".20"/>
+            <circle class="tv-btn" cx="160.5" cy="52.6" r="9"/>
+            <ellipse cx="157.5" cy="49.3" rx="3.5" ry="2.2" fill="#ffffff" opacity=".62"/>
+            <ellipse cx="160.5" cy="78.6" rx="9" ry="8.6" fill="#000000" opacity=".20"/>
+            <circle class="tv-btn" cx="160.5" cy="75.6" r="9"/>
+            <ellipse cx="157.5" cy="72.3" rx="3.5" ry="2.2" fill="#ffffff" opacity=".62"/>
+            <!-- 가로 줄무늬 스피커 그릴 -->
+            <g class="tv-grill">
+              <path d="M145 93.5 H176"/><path d="M145 97.8 H176"/><path d="M145 102.1 H176"/><path d="M145 106.4 H176"/>
+              <path d="M145 110.7 H176"/><path d="M145 115 H176"/><path d="M145 119.3 H176"/><path d="M145 123.6 H176"/>
             </g>
-            <rect x="14" y="26" width="104" height="72" rx="12" fill="none" stroke="#3b2116" stroke-width="2.6"/>
-            <!-- 노브 · 스피커 -->
-            <circle cx="130" cy="42" r="7.6" fill="#f3d089" stroke="#8a5a2a" stroke-width="1.8"/>
-            <circle cx="130" cy="42" r="2.4" fill="#8a5a2a"/>
-            <circle cx="130" cy="64" r="6.2" fill="#e9c077" stroke="#8a5a2a" stroke-width="1.6"/>
-            <g stroke="#5f3219" stroke-width="2.4" stroke-linecap="round" opacity=".55">
-              <path d="M122 82 H138"/><path d="M122 88 H138"/><path d="M122 94 H138"/>
-            </g>
-            <!-- 이름표 -->
-            <rect x="42" y="104" width="52" height="12" rx="6" fill="#ffefcd" stroke="#c39a5c" stroke-width="1.2"/>
-            <text x="68" y="113" text-anchor="middle" font-size="8.4" font-weight="800" fill="#8a5a2a" font-family="system-ui">JIHOON TV</text>
           </svg>
           <span class="tv-tag">📺 지훈 TV</span>
 
@@ -210,6 +223,8 @@
             <div class="tv-poster" id="tvRoomPoster" hidden></div>
             <span class="tv-liveglare"></span>
           </div>
+          <!-- 오른쪽 둥근 버튼 영역 — 탭하면 퍼플↔핑크 -->
+          <button class="tv-colbtn" id="tvColorBtn" type="button" aria-label="TV 색상 바꾸기"></button>
           <button class="tv-chbtn" id="tvChBtn" aria-label="채널 바꾸기">채널 ▾</button>
         </div>
         </div>
@@ -330,16 +345,16 @@
 <script src="js/data.js?v=11"></script>
 <script src="js/util.js?v=11"></script>
 <script src="js/sfx.js?v=11"></script>
-<script src="js/store.js?v=11"></script>
+<script src="js/store.js?v=12"></script>
 <script src="js/music.js?v=11"></script>
 <script src="js/ui.js?v=11"></script>
 <script src="js/sosimi.js?v=11"></script>
 <script src="js/share.js?v=11"></script>
 <script src="js/pz.js?v=11"></script>
 <script src="js/intro.js?v=11"></script>
-<script src="js/flow.js?v=11"></script>
+<script src="js/flow.js?v=12"></script>
 <script src="js/village.js?v=11"></script>
-<script src="js/cabin.js?v=11"></script>
+<script src="js/cabin.js?v=12"></script>
 <script src="js/popupbook.js?v=11" defer></script>
 <script src="js/admin.js?v=11"></script>
 <script src="js/app.js?v=11"></script>

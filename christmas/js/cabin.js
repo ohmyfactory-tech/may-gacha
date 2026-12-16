@@ -19,7 +19,7 @@
 
   /* 가구 슬롯 ↔ DOM 래퍼 */
   var FURN_EL = { tv: '#fTv', book: '#fBook', globe: '#fGlobe', tree: '#fTree' };
-  var editMode = false, editSel = null;
+  var editMode = false, editSel = null, tvColorLocal = 'purple';
 
   function isMine() {
     var me = S.me();
@@ -104,6 +104,15 @@
       if (editMode) return;
       e.stopPropagation();
       U.sfx.tap(); MV.flow.openTv();
+    });
+    // TV 오른쪽 둥근 버튼 2개 영역 — 누를 때마다 퍼플↔핑크
+    var tvCol = U.$('#tvColorBtn');
+    if (tvCol) tvCol.addEventListener('click', function (e) {
+      if (editMode) return;
+      e.stopPropagation(); e.preventDefault();
+      U.sfx.pop();
+      var c = toggleTvColor();
+      U.toast(c === 'pink' ? '🩷 TV를 핑크로 바꿨어요' : '💜 TV를 퍼플로 바꿨어요', 1600);
     });
 
     // 가구 래퍼 — 편집 모드 탭 가로채기
@@ -611,6 +620,31 @@
   /* ---------- 방 안 TV (유튜브 직접 재생) ---------- */
   var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null, tvFallback = false;
 
+  /* ---------- TV 색상 (purple | pink · me.tvColor) ---------- */
+  function tvColor() {
+    var me = S.me();
+    var c = me && me.tvColor;
+    if (c !== 'pink' && c !== 'purple') c = tvColorLocal;
+    return c;
+  }
+  function applyTvColor() {
+    var el = U.$('#retroTv');
+    if (!el) return;
+    var c = tvColor();
+    el.classList.toggle('tv-pink', c === 'pink');
+    el.classList.toggle('tv-purple', c !== 'pink');
+    el.dataset.tvColor = c;
+  }
+  function setTvColor(c) {
+    c = (c === 'pink') ? 'pink' : 'purple';
+    tvColorLocal = c;
+    var me = S.me();
+    if (me) { me.tvColor = c; S.save(); }
+    applyTvColor();
+    return c;
+  }
+  function toggleTvColor() { return setTvColor(tvColor() === 'pink' ? 'purple' : 'pink'); }
+
   function loadYt() {
     if (tvApiP) return tvApiP;
     tvApiP = new Promise(function (resolve) {
@@ -852,6 +886,7 @@
     renderDecor();
     renderPosters();
     applyFurn();
+    applyTvColor();
     var cs = clockState();
     setClockHands(cs.h, cs.m);
 
@@ -892,6 +927,7 @@
     renderDecor: renderDecor,
     renderPosters: renderPosters, postersFor: postersFor,
     playChannel: playChannel, stopTv: stopTv, tvState: tvState, tvYoutubeUrl: tvYoutubeUrl,
+    tvColor: tvColor, setTvColor: setTvColor, toggleTvColor: toggleTvColor, applyTvColor: applyTvColor,
     applyFurn: applyFurn, toggleEdit: toggleEdit,
     zoneCell: zoneCell,
     get host() { return hostNo; },

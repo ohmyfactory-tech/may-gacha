@@ -419,12 +419,44 @@ img{-webkit-user-drag:none;}
 .wall-frame.has .wf-body{box-shadow:0 7px 15px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,238,200,.7),
   0 0 18px rgba(255,206,120,.28);}
 
-/* ---------- 레트로 클레이 TV (v3) ---------- */
-.retro-tv{position:absolute;z-index:12;cursor:pointer;transition:transform .2s;-webkit-tap-highlight-color:transparent;}
+/* ---------- 미니 레트로 클레이 TV (v8 · 퍼플/핑크 2색) ---------- */
+.retro-tv{position:absolute;z-index:12;cursor:pointer;transition:transform .2s;-webkit-tap-highlight-color:transparent;
+  --tv-g-hi:#c94be6; --tv-g-mid:#a81fc8; --tv-g-lo:#7c119f;
+  --tv-r-hi:#d771ee; --tv-r-mid:#a524c9; --tv-r-lo:#6a0d8b;
+  --tv-b-hi:#fff0f8; --tv-b-mid:#f9b4d8; --tv-b-lo:#df7fb6;
+  --tv-p-hi:#fffdfa; --tv-p-lo:#efe4eb;
+  --tv-edge:#5a0b78; --tv-grill:rgba(94,30,120,.42);
+  --tv-halo:rgba(212,118,255,.36); --tv-glow:rgba(212,118,255,.55);
+  --tv-chip1:#fff0fa; --tv-chip2:#f2b8dc; --tv-chiptxt:#64177f; --tv-chipbd:rgba(255,240,250,.9);}
+.retro-tv.tv-pink{
+  --tv-g-hi:#fff2f8; --tv-g-mid:#fbd7e6; --tv-g-lo:#f0b3cf;
+  --tv-r-hi:#ffeaf4; --tv-r-mid:#f8d0e0; --tv-r-lo:#e2a2c2;
+  --tv-b-hi:#edb0ff; --tv-b-mid:#bd2bde; --tv-b-lo:#7f0fa4;
+  --tv-p-hi:#fffefe; --tv-p-lo:#f1e8ed;
+  --tv-edge:#c07c9f; --tv-grill:rgba(120,40,96,.32);
+  --tv-halo:rgba(255,150,210,.36); --tv-glow:rgba(255,150,210,.55);
+  --tv-chip1:#fbe7ff; --tv-chip2:#dba4f2; --tv-chiptxt:#571375; --tv-chipbd:rgba(255,244,255,.9);}
 .retro-tv:active{transform:scale(.97);}
 .retro-tv .tv-svg{width:100%;display:block;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55)) saturate(1.05);}
+.retro-tv .tv-g-hi{stop-color:var(--tv-g-hi);}
+.retro-tv .tv-g-mid{stop-color:var(--tv-g-mid);}
+.retro-tv .tv-g-lo{stop-color:var(--tv-g-lo);}
+.retro-tv .tv-r-hi{stop-color:var(--tv-r-hi);}
+.retro-tv .tv-r-mid{stop-color:var(--tv-r-mid);}
+.retro-tv .tv-r-lo{stop-color:var(--tv-r-lo);}
+.retro-tv .tv-b-hi{stop-color:var(--tv-b-hi);}
+.retro-tv .tv-b-mid{stop-color:var(--tv-b-mid);}
+.retro-tv .tv-b-lo{stop-color:var(--tv-b-lo);}
+.retro-tv .tv-p-hi{stop-color:var(--tv-p-hi);}
+.retro-tv .tv-p-lo{stop-color:var(--tv-p-lo);}
+.retro-tv .tv-body{fill:url(#tvBodyG);stroke:var(--tv-edge);stroke-width:1.6;stroke-opacity:.55;}
+.retro-tv .tv-bezel{fill:url(#tvRimG);}
+.retro-tv .tv-bezel-lip{fill:none;stroke:#000000;stroke-opacity:.22;stroke-width:1.8;}
+.retro-tv .tv-panel{fill:url(#tvPanelG);}
+.retro-tv .tv-btn{fill:url(#tvBtnG);}
+.retro-tv .tv-grill path{fill:none;stroke:var(--tv-grill);stroke-width:2.3;stroke-linecap:round;}
 .retro-tv .tv-halo{position:absolute;left:-16%;right:-16%;top:-22%;bottom:-12%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,198,120,.34),rgba(255,180,100,.1) 56%,transparent 76%);
+  background:radial-gradient(closest-side,var(--tv-halo),transparent 76%);
   animation:halo 4.4s ease-in-out infinite;}
 .retro-tv .tv-tag{display:none;}
 @keyframes halo{0%,100%{opacity:.45;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
@@ -433,34 +465,42 @@ img{-webkit-user-drag:none;}
 @keyframes tvping{0%,100%{opacity:.30;transform:scale(.92)}50%{opacity:.75;transform:scale(1.06)}}
 
 /* ---------- 방 안 TV 화면 (유튜브가 그대로 재생되는 곳) ---------- */
-.tv-live{position:absolute;left:8.24%;top:18.57%;width:61.18%;height:51.43%;
-  border-radius:11% / 15%;overflow:hidden;background:#1b0f0a;z-index:3;
-  box-shadow:inset 0 0 12px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,220,170,.12);
+.tv-live{position:absolute;left:8.5%;top:19.39%;width:58%;height:59.39%;
+  border-radius:14.5% / 17.3%;overflow:hidden;background:#1a0b23;z-index:3;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.68), inset 0 0 0 1px rgba(255,214,246,.16);
   pointer-events:none;}
 .tv-live .tv-player,.tv-live .tv-player iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block;}
 .tv-live .tv-poster{position:absolute;inset:0;background-size:cover;background-position:center;
   display:grid;place-items:center;}
 .tv-live .tv-poster[hidden]{display:none;}
 .tv-live .tv-poster span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(30,14,8,.55);color:#ffe6ac;font-size:11px;border:1.4px solid rgba(255,222,150,.85);}
+  background:rgba(30,10,40,.55);color:#ffe0fb;font-size:11px;border:1.4px solid rgba(255,196,244,.85);}
 .tv-standby{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:2px;background:radial-gradient(circle at 50% 42%, #3b2417 0%, #1b0f0a 74%);text-align:center;}
-.tv-standby b{font-size:14px;line-height:1.05;letter-spacing:.5px;color:#ffd98a;
-  text-shadow:0 0 6px rgba(255,190,90,.7);font-weight:900;}
-.tv-standby small{font-size:8.4px;line-height:1.3;color:rgba(255,226,175,.72);font-weight:800;padding:0 6%;text-align:center;}
+  gap:2px;background:radial-gradient(circle at 50% 42%, #43205a 0%, #1a0b23 76%);text-align:center;}
+.tv-standby b{font-size:14px;line-height:1.05;letter-spacing:.5px;color:#ffd6fa;
+  text-shadow:0 0 6px rgba(255,150,235,.75);font-weight:900;}
+.tv-standby small{font-size:8.4px;line-height:1.3;color:rgba(255,222,249,.78);font-weight:800;padding:0 6%;text-align:center;}
 .tv-standby.loading small{animation:tvload 1.6s ease-in-out infinite;}
 @keyframes tvload{0%,100%{opacity:.45}50%{opacity:1}}
 .tv-standby.hide{display:none;}
 .tv-liveglare{position:absolute;inset:0;pointer-events:none;opacity:.5;
   background:linear-gradient(150deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.03) 32%,transparent 46%),
     repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);}
-.tv-on .tv-live{box-shadow:inset 0 0 14px rgba(0,0,0,.6), 0 0 18px rgba(255,198,120,.55), inset 0 0 0 1px rgba(255,226,170,.28);}
+.tv-on .tv-live{box-shadow:inset 0 0 14px rgba(0,0,0,.6), 0 0 18px var(--tv-glow), inset 0 0 0 1px rgba(255,226,250,.3);}
 .retro-tv .tv-chbtn{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);
-  font-size:8px;font-weight:900;color:#3d2412;background:linear-gradient(180deg,#fff2cd,#e8c37c);
-  border:1.2px solid rgba(255,246,220,.85);padding:2px 8px;border-radius:9px;white-space:nowrap;
+  font-size:8px;font-weight:900;color:var(--tv-chiptxt);background:linear-gradient(180deg,var(--tv-chip1),var(--tv-chip2));
+  border:1.2px solid var(--tv-chipbd);padding:2px 8px;border-radius:9px;white-space:nowrap;
   box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer;font-family:inherit;}
 .retro-tv .tv-chbtn:active{transform:translateX(-50%) scale(.94);}
 .retro-tv.has-video .tv-tag{display:none;}
+/* 오른쪽 둥근 버튼 영역 — 탭하면 퍼플↔핑크 */
+.retro-tv .tv-colbtn{position:absolute;left:65%;top:16%;width:28%;height:38%;z-index:4;
+  border:0;padding:0;margin:0;background:transparent;border-radius:14px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;font-family:inherit;}
+.retro-tv .tv-colbtn::after{content:"";position:absolute;left:16%;top:8%;width:68%;height:44%;border-radius:999px;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 0 10px rgba(255,255,255,.6), inset 0 0 6px rgba(255,255,255,.35);
+  opacity:0;pointer-events:none;animation:tvcolhint 5.6s ease-in-out 1.2s infinite;}
+@keyframes tvcolhint{0%,68%,100%{opacity:0;transform:scale(.92)}76%{opacity:.8;transform:scale(1)}86%{opacity:0;transform:scale(1.08)}}
 
 /* ---------- 방 벽 포스터 (마스킹테이프로 붙인 세로 포스터) ---------- */
 .poster-wall{position:absolute;inset:0;z-index:9;pointer-events:none;}
@@ -527,23 +567,39 @@ img{-webkit-user-drag:none;}
 .frame-view.empty span{font-size:42px;line-height:1;}
 .frame-view.empty p{margin:8px 0 0;font-size:11.5px;font-weight:800;}
 
-.tv-modal{display:flex;flex-direction:column;gap:10px;}
+.tv-modal{display:flex;flex-direction:column;gap:10px;
+  --rm-hi:#f0dcf7; --rm-mid:#c79bdc; --rm-lo:#8f4fb0; --rm-ink:#4a245e; --rm-grill:rgba(74,36,94,.42);
+  --rm-ant1:#c8a2d9; --rm-ant2:#8a5aa2; --rm-edge:rgba(255,244,255,.6); --rm-sh:rgba(60,20,80,.3);}
+.tv-modal.tv-pink{--rm-hi:#fff0f6; --rm-mid:#f6c3da; --rm-lo:#d98cb4; --rm-ink:#7a2a52;
+  --rm-grill:rgba(122,42,82,.36); --rm-ant1:#f3bfd6; --rm-ant2:#c984a8; --rm-edge:rgba(255,250,253,.75); --rm-sh:rgba(90,20,50,.25);}
+
+/* TV 색상 전환 버튼 (💜 퍼플 / 🩷 핑크) */
+.tv-colors{display:flex;gap:8px;justify-content:center;}
+.tv-color{flex:1 1 0;max-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 10px;border-radius:14px;border:2px solid #ecdcf2;background:#fff;cursor:pointer;font-family:inherit;
+  font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:#7d6c86;box-shadow:0 3px 8px rgba(60,20,80,.08);
+  transition:transform .12s, box-shadow .2s, background .2s, color .2s;-webkit-tap-highlight-color:transparent;}
+.tv-color:active{transform:scale(.96);}
+.tv-color.on[data-tvc="purple"]{background:linear-gradient(180deg,#c44ae2,#981bc0);color:#fff;border-color:#7a129d;
+  box-shadow:0 4px 12px rgba(155,28,192,.35), inset 0 1px 0 rgba(255,255,255,.35);}
+.tv-color.on[data-tvc="pink"]{background:linear-gradient(180deg,#ffe6f1,#f6bbd7);color:#7a1b56;border-color:#e58fbb;
+  box-shadow:0 4px 12px rgba(229,143,187,.35), inset 0 1px 0 rgba(255,255,255,.6);}
 
 /* 리모컨 */
 .tv-remote{position:relative;margin:0 auto 2px;width:min(34vw,132px);}
 .tv-remote .rm-antenna{position:absolute;left:50%;top:-13px;width:2px;height:14px;transform:translateX(-50%) rotate(-16deg);
-  background:linear-gradient(180deg,#cbb089,#8a6238);border-radius:2px;}
+  background:linear-gradient(180deg,var(--rm-ant1),var(--rm-ant2));border-radius:2px;}
 .tv-remote .rm-body{position:relative;border-radius:14px 14px 12px 12px;padding:12px 12px 10px;
-  background:linear-gradient(165deg,#e8cfa2,#c9a86f 62%,#a5824c);
-  box-shadow:0 12px 22px rgba(60,36,0,.3), inset 0 0 0 2px rgba(255,246,220,.55), inset 0 -6px 12px rgba(90,58,16,.28);}
-.tv-remote .rm-brand{font-size:9px;font-weight:900;letter-spacing:.6px;color:#6a4a1e;text-align:center;margin-bottom:8px;}
+  background:linear-gradient(165deg,var(--rm-hi),var(--rm-mid) 62%,var(--rm-lo));
+  box-shadow:0 12px 22px var(--rm-sh), inset 0 0 0 2px var(--rm-edge), inset 0 -6px 12px rgba(60,20,80,.22);}
+.tv-remote .rm-brand{font-size:9px;font-weight:900;letter-spacing:.6px;color:var(--rm-ink);text-align:center;margin-bottom:8px;}
 .tv-remote .rm-dial{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;
-  background:radial-gradient(circle at 36% 32%,#fff6df,#d9bb84 58%,#a5824c);
-  box-shadow:inset 0 2px 4px rgba(255,255,255,.7), inset 0 -3px 6px rgba(90,58,16,.35), 0 3px 8px rgba(60,36,0,.25);
+  background:radial-gradient(circle at 36% 32%,var(--rm-hi),var(--rm-mid) 58%,var(--rm-lo));
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.7), inset 0 -3px 6px rgba(60,20,80,.3), 0 3px 8px var(--rm-sh);
   display:grid;place-items:center;}
-.tv-remote .rm-dial i{width:3px;height:13px;border-radius:2px;background:#6a4a1e;transform:rotate(-28deg) translateY(-5px);}
+.tv-remote .rm-dial i{width:3px;height:13px;border-radius:2px;background:var(--rm-ink);transform:rotate(-28deg) translateY(-5px);}
 .tv-remote .rm-grill{display:flex;flex-direction:column;gap:3px;}
-.tv-remote .rm-grill i{display:block;height:2.4px;border-radius:2px;background:rgba(90,58,16,.45);}
+.tv-remote .rm-grill i{display:block;height:2.4px;border-radius:2px;background:var(--rm-grill);}
 
 .tv-set{position:relative;margin:0 auto;width:min(72vw,268px);}
 .tv-wood{position:relative;border-radius:16px;padding:12px;display:flex;gap:9px;align-items:stretch;
