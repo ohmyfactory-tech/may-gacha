@@ -377,7 +377,6 @@
     if (btn) btn.classList.toggle('on', editMode);
     applyFurn();
     if (editMode) {
-      U.toast('🪑 편집 모드 · 옮길 가구 두 개를 차례로 눌러요', 2600);
       if (MV.cabin.stopTv) stopTv(true);
       panHintOff();
     }
