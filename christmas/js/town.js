@@ -28,6 +28,10 @@
   }
   function item(id, customs) {
     if (!id) return null;
+    // 📸 v13 — 포카 상점 보유 포카 (진열대에는 'poca:<id>' 로 저장)
+    if (typeof id === 'string' && id.indexOf('poca:') === 0) {
+      return (MV.poca && MV.poca.shelfItem) ? MV.poca.shelfItem(id) : null;
+    }
     var L = shops();
     for (var i = 0; i < L.length; i++) {
       var its = L[i].items || [];
@@ -73,6 +77,10 @@
         '<img src="' + U.esc(it.img || '') + '" alt="' + U.esc(it.n || '연성 굿즈') + '">' +
         '<span class="si-spark">✨</span></span>';
     }
+    /* 📸 포카 상점 포카 */
+    if (it.kind === 'poca') {
+      return '<span class="si si-poca"><img src="' + U.esc(it.img || '') + '" alt="' + U.esc(it.n || '포카') + '"></span>';
+    }
     /* 보이스 키링 */
     return '<span class="si si-keyring" style="--kc:' + (it.color || '#a824c8') + '">' +
       (it.img ? '<img src="' + U.esc(it.img) + '" alt="' + U.esc(it.n) + '">' : '<span class="si-emo">' + (it.e || '📺') + '</span>') +
@@ -105,16 +113,17 @@
   /* ================================================================
      크리스마스 쇼핑마을 — 눈 내리는 상점가 거리 (지도 파노라마)
      ================================================================ */
-  var MAP_W = 1350;
+  var MAP_W = 1560;
   var BLD = {
     voice:  { left: 18,   w: 190, h: 272, glow: 'rgba(255,150,220,.42)', sub: '구경하기' },
     stick:  { left: 214,  w: 190, h: 272, glow: 'rgba(140,240,200,.38)', sub: '구경하기' },
     mag:    { left: 556,  w: 190, h: 272, glow: 'rgba(255,205,120,.42)', sub: '구경하기' },
     magic:  { left: 752,  w: 190, h: 308, glow: 'rgba(170,120,255,.5)',  sub: '마법 솥 열기' },
     market: { left: 948,  w: 190, h: 256, glow: 'rgba(255,160,190,.4)',  sub: '구경하기' },
-    deco:   { left: 1144, w: 190, h: 272, glow: 'rgba(255,170,190,.42)', sub: '꾸미기' }
+    deco:   { left: 1144, w: 190, h: 272, glow: 'rgba(255,170,190,.42)', sub: '꾸미기' },
+    poca:   { left: 1352, w: 190, h: 272, glow: 'rgba(150,205,255,.46)', sub: '뽑기 · 도감' }
   };
-  var BLD_ORDER = ['voice', 'stick', 'mag', 'magic', 'market', 'deco'];
+  var BLD_ORDER = ['voice', 'stick', 'mag', 'magic', 'market', 'deco', 'poca'];
 
   function starPts(cx, cy, R, r) {
     var p = [];
@@ -613,6 +622,62 @@
 </svg>`;
   }
 
+  /* 📸 포카 상점 — 얼음빛 포토카드 숍 (v13) */
+  function artPoca() {
+    var sc = '';
+    [41, 61, 81, 101, 121, 141, 161].forEach(function (cx, i) { sc += '<circle cx="' + cx + '" cy="152" r="8.4" fill="' + (i % 2 ? '#dff4ff' : '#ffffff') + '"/>'; });
+    var flakes = '';
+    [[26, 62, 2.6], [168, 40, 2.2], [160, 88, 1.8], [22, 96, 1.8], [176, 122, 2]].forEach(function (f, i) {
+      flakes += '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="' + f[2] + '" fill="#eaf7ff" class="tb-bulb" style="animation-delay:-' + (i * 0.5).toFixed(1) + 's"/>';
+    });
+    return `
+<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="pkWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf7ff"/><stop offset="1" stop-color="#9cc9e8"/></linearGradient>
+  <linearGradient id="pkRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8fd0"/><stop offset="1" stop-color="#2c4f8a"/></linearGradient>
+  <linearGradient id="pkWins" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#cfe9ff"/></linearGradient>
+  <radialGradient id="pkGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#cfeaff" stop-opacity=".75"/><stop offset="100%" stop-color="#7fb8ff" stop-opacity="0"/></radialGradient>
+  <pattern id="pkAwn" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="#6fb0e6"/><rect width="11" height="18" fill="#f4fbff"/></pattern>
+ </defs>
+ <ellipse cx="100" cy="243" rx="86" ry="9" fill="#070b1c" opacity=".5"/>
+ <ellipse cx="100" cy="56" rx="70" ry="50" fill="url(#pkGlow)"/>
+ <!-- 카메라 간판 -->
+ <rect x="70" y="26" width="60" height="38" rx="9" fill="#2d4b7d" stroke="#eaf7ff" stroke-width="2.6"/>
+ <rect x="92" y="20" width="16" height="9" rx="2.4" fill="#eaf7ff"/>
+ <circle cx="100" cy="46" r="13" fill="#dff3ff" stroke="#2d4b7d" stroke-width="3"/>
+ <circle cx="100" cy="46" r="6.4" fill="#6fb0e6"/><circle cx="97" cy="43" r="2" fill="#ffffff"/>
+ <circle cx="123" cy="36" r="2.6" fill="#ffd479" class="tb-bulb"/>
+ <!-- 지붕 -->
+ <path d="M14 104 Q100 46 186 104 L180 118 H20 Z" fill="url(#pkRoof)"/>
+ <path d="M14 104 Q100 46 186 104" fill="none" stroke="#1d3762" stroke-width="4" stroke-linecap="round"/>
+ <path d="M20 99 Q100 50 180 99 Q168 106 158 96 Q144 108 130 95 Q112 110 100 95 Q84 110 70 95 Q54 108 40 96 Q30 106 20 99 Z" fill="#ffffff"/>
+ <rect x="28" y="106" width="144" height="134" rx="18" fill="url(#pkWall)" stroke="#2c5a8f" stroke-width="3.5"/>
+ <rect x="28" y="222" width="144" height="18" rx="9" fill="#bfe0f5" opacity=".55"/>
+ <rect x="30" y="134" width="140" height="18" rx="3" fill="url(#pkAwn)" stroke="#1d3762" stroke-width="2"/>
+ ${sc}
+ <!-- 쇼윈도 -->
+ <rect x="36" y="162" width="78" height="58" rx="11" fill="#f4fbff" stroke="#3b74ad" stroke-width="2.6"/>
+ <rect x="40" y="166" width="70" height="50" rx="8" fill="url(#pkWins)"/>
+ <!-- 진열된 포카 3장 -->
+ <rect x="45" y="175" width="18" height="25" rx="2.6" fill="#ffd6e6" stroke="#b64f7a" stroke-width="1.4" transform="rotate(-6 54 187)"/>
+ <rect x="65" y="172" width="19" height="26" rx="2.6" fill="#fff3c9" stroke="#b88a2a" stroke-width="1.4"/>
+ <rect x="86" y="176" width="18" height="25" rx="2.6" fill="#d7f0e0" stroke="#3b7a5c" stroke-width="1.4" transform="rotate(6 95 188)"/>
+ <circle cx="74.5" cy="182" r="3" fill="#6fb0e6"/><path d="M69 194 q6 -5 12 0" stroke="#6fb0e6" stroke-width="1.8" fill="none"/>
+ <!-- 문 · P 표지 -->
+ <rect x="122" y="160" width="34" height="80" rx="8" fill="#4f86c6" stroke="#1d3762" stroke-width="2.6"/>
+ <path d="M126 166 q13 12 26 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".7"/>
+ <circle cx="139" cy="148" r="10" fill="#f4fbff" stroke="#3b74ad" stroke-width="2"/>
+ <text x="139" y="152.5" text-anchor="middle" font-size="11" font-weight="900" fill="#3b74ad" font-family="sans-serif">P</text>
+ <circle cx="150" cy="204" r="2.8" fill="#ffe08a"/>
+ <!-- 눈사람 장식 -->
+ <circle cx="56" cy="234" r="7" fill="#ffffff"/><circle cx="56" cy="224" r="4.6" fill="#ffffff"/>
+ <!-- 처마 장식 -->
+ <circle cx="80" cy="160" r="4.4" fill="#e3f4ff"/><circle cx="120" cy="160" r="4.4" fill="#e3f4ff"/>
+ ${flakes}
+ <path d="M22 238 q20 -12 44 0 q26 8 52 -2 q24 -8 60 2 v8 H22 Z" fill="#ffffff"/>
+</svg>`;
+  }
+
   /* ---------- 건물 버튼 HTML ---------- */
   function bldHTML(id, opt) {
     var B = BLD[id];
@@ -655,6 +720,10 @@
       art: artDeco(), cls: 'bld-deco', attr: 'data-shop="deco"', label: '🎀 소심이 & 방 데코 숍',
       sub: '꾸미기', sparks: [[4, 12, '🎀'], [93, 8, '✦'], [90, 34, '✧']]
     });
+    if (byId['poca']) html += bldHTML('poca', {
+      art: artPoca(), cls: 'bld-poca', attr: 'data-shop="poca"', label: '📸 포카 상점',
+      sub: '뽑기 · 도감', sparks: [[4, 10, '❄️'], [93, 6, '✦'], [90, 32, '📸']]
+    });
     html += '</div>';
     box.innerHTML = html;
 
@@ -677,8 +746,8 @@
     if (dots) {
       dots.innerHTML = BLD_ORDER.map(function (id) {
         var s = byId[id];
-        var em = id === 'voice' ? '📺' : id === 'stick' ? '🪄' : id === 'mag' ? '📖' : id === 'magic' ? '🔮' : id === 'market' ? '🧺' : '🎀';
-        var nm = id === 'market' ? '플리마켓' : id === 'deco' ? '데코 숍' : (s ? s.n : id);
+        var em = id === 'voice' ? '📺' : id === 'stick' ? '🪄' : id === 'mag' ? '📖' : id === 'magic' ? '🔮' : id === 'market' ? '🧺' : id === 'poca' ? '📸' : '🎀';
+        var nm = id === 'market' ? '플리마켓' : id === 'deco' ? '데코 숍' : id === 'poca' ? '포카 상점' : (s ? s.n : id);
         return '<button type="button" class="tDot" data-jump="' + id + '" aria-label="' + nm + '로 이동">' + em + '</button>';
       }).join('');
       dots.onclick = function (e) {
@@ -769,6 +838,10 @@
 
   /* ---------------- 상점 패널 ---------------- */
   function openShop(s) {
+    if (s && s.poca) {
+      if (MV.poca && MV.poca.openShop) MV.poca.openShop();
+      return;
+    }
     var panel = U.$('#townPanel'); if (!panel) return;
     panel.hidden = false;
     var me = S.me();
@@ -921,7 +994,26 @@
     if (it.kind === 'stick') { stickPanel(ctx.host, mine, cell, it); return; }
     if (it.kind === 'mag') { magView(it, ctx, cell); return; }
     if (it.kind === 'custom') { customView(it, ctx, cell); return; }
+    if (it.kind === 'poca') { pocaView(it, ctx, cell); return; }
     U.sfx.pop();
+  }
+
+  /* 📸 진열대에 놓은 포카 상점 포카 — 크게 보기 (+ 내 칸이면 빼기) */
+  function pocaView(it, ctx, cell) {
+    var mine = !!ctx.mine;
+    var body =
+      '<div class="pk-big"><img src="' + U.esc(it.img) + '" alt="' + U.esc(it.n) + '"></div>' +
+      '<p class="note" style="text-align:center">' + U.esc(it.n) + '<br>' + U.esc(it.album || '') + ' · ' + U.esc(it.category || '') + '</p>' +
+      (mine ? '<div class="mrow"><button class="cbtn light" id="pocaShelfOff" type="button" style="width:100%">이 칸 비우기</button></div>' : '');
+    MV.ui.modal({
+      title: '📸 ' + U.esc(it.n), sub: '지훈존 진열대 ' + (cell + 1) + '번 칸', body: body,
+      onOpen: function () {
+        var off = U.$('#pocaShelfOff');
+        if (off) off.onclick = function () {
+          S.setShelf(cell, null); MV.ui.close(); refreshRoom(ctx.host); U.sfx.pop();
+        };
+      }
+    });
   }
 
   /* 진열할 아이템 고르기 */
@@ -929,6 +1021,12 @@
     var owned = [];
     allShopItems().forEach(function (it) { if (S.owns(it.id)) owned.push(it); });
     S.customItems().forEach(function (c) { owned.push(customAsItem(c)); });
+    // 📸 포카 상점에서 뽑은 보유 포카 (진열대에는 'poca:<id>' 로)
+    if (MV.poca && MV.poca.ownedItems) {
+      MV.poca.ownedItems().forEach(function (p) {
+        owned.push({ id: 'poca:' + p.id, n: p.name, kind: 'poca', img: p.img, e: '📸' });
+      });
+    }
     var shelf = S.shelf() || [];
     var body = owned.length
       ? '<div class="pick-grid">' + owned.map(function (it) {
@@ -956,7 +1054,7 @@
           S.setShelf(cell, b.dataset.pick);
           MV.ui.close();
           if (ctx.rerender) ctx.rerender();
-          U.toast('🪄 ' + (item(b.dataset.pick) || {}).n + ' 을(를) ' + (cell + 1) + '번 칸에 진열했어요', 2600);
+          U.toast('🪄 ' + ((item(b.dataset.pick) || {}).n || '굿즈') + ' → ' + (cell + 1) + '번 칸에 진열했어요', 2600);
         };
         var clr = U.$('#pickClear');
         if (clr) clr.onclick = function () {

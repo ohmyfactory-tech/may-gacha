@@ -55,6 +55,17 @@
       });
     });
 
+    // 📸 포카 — v13 포카 상점에서 뽑은 780종 (me.pocaIds · 이미지 URL 그대로)
+    if (MV.poca) {
+      MV.poca.ownedItems().forEach(function (p) {
+        out.push({
+          key: 'poca:' + p.id, kind: 'poca', kindName: '포카', catalog: true,
+          name: p.n, thumb: p.img, frame: 'clean', album: p.album,
+          at: 0, hang: function () { return p.img; }
+        });
+      });
+    }
+
     // ✂️ 잡지 분철 — 같은 페이지 여러 장은 ×N
     cutPagesGrouped().forEach(function (g) {
       out.push({
@@ -191,7 +202,7 @@
 
   var EMPTY = {
     all: { em: '📒', h: '바인더가 아직 비어 있어요', p: '마법사집에서 포카를 연성하고,<br>매거진 서점에서 잡지를 분철하면<br>여기에 차곡차곡 모여요.' },
-    poca: { em: '🖼️', h: '포카가 없어요', p: '🪄 지훈 마법사집에서 사진 한 장을<br>포카로 연성해 보세요.' },
+    poca: { em: '🖼️', h: '포카가 없어요', p: '📸 쇼핑마을 포카 상점에서 랜덤 포카를 뽑거나,<br>🪄 지훈 마법사집에서 사진을 포카로 연성해 보세요.' },
     cut: { em: '✂️', h: '잡지 분철이 없어요', p: '📖 매거진 서점의 ✂️ 잡지 분철하기에서<br>지훈 화보를 뜯어내면 여기 담겨요.' },
     poster: { em: '📰', h: '포스터가 없어요', p: '✂️ 분철에 성공하면 MAY MAGAZINE 포스터를<br>한 장 얻어요. 액자에 걸어 보세요!' }
   };

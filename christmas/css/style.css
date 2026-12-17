@@ -1459,3 +1459,14 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 @media (max-height:700px){
   .adv-zoom{aspect-ratio:auto;height:min(56dvh,360px);}
 }
+
+/* ============================================================
+   v13 — Threads 인앱 흰 화면 대기 방지
+   마을 배경 이미지(village_bg.webp)가 로딩되기 전에도
+   어두운 겨울 하늘 그라데이션이 깔려 HUD 글자·버튼이 선명히 보인다.
+   ============================================================ */
+#village,
+#village .stage,
+#village #mapPlane{
+  background:linear-gradient(180deg,#162942 0%,#244166 55%,#1c324e 100%);
+}

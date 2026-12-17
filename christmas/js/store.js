@@ -269,6 +269,15 @@
       while (s.me.shelf.length < 9) s.me.shelf.push(null);
       s.me.shelf = s.me.shelf.slice(0, 9);
       if (!Array.isArray(s.me.customItems)) s.me.customItems = [];
+      // 📸 포카 상점 — 보유 포카는 숫자 ID 배열만 (유효 범위·중복 정리)
+      if (!Array.isArray(s.me.pocaIds)) s.me.pocaIds = [];
+      var pTotal = (MV.data.POCA && Array.isArray(MV.data.POCA.ITEMS) && MV.data.POCA.ITEMS.length) || 780;
+      var pSeen = {};
+      s.me.pocaIds = s.me.pocaIds.filter(function (x) {
+        x = Number(x);
+        if (!(x > 0 && x <= pTotal) || pSeen[x]) return false;
+        pSeen[x] = 1; return true;
+      }).map(Number);
       if (!s.me.stick || typeof s.me.stick !== 'object') s.me.stick = { on: true, blink: false, color: 'green' };
       // ✂️ 분철용 드라이기 남은 획수 · 뜯어낸 화보 보관함
       if (typeof s.me.dryerUses !== 'number' || s.me.dryerUses < 0) s.me.dryerUses = 0;
@@ -308,6 +317,7 @@
       sosimiOutfit: cs.sosimiOutfit || null,
       shelf: Array.isArray(cs.shelf) ? cs.shelf : [],
       posterItems: Array.isArray(cs.posterItems) ? cs.posterItems : [],
+      pocaIds: Array.isArray(cs.pocaIds) ? cs.pocaIds : [],
       custom: Array.isArray(cs.custom) ? cs.custom : [],
       stick: cs.stick || null,
       tvColor: tv,
@@ -398,6 +408,10 @@
       flags: { tree: f.tree || [], lights: f.lights !== false, clock: f.clock || null, snowman: !!f.snowman, golden: !!f.golden },
       sosimiOutfit: me.sosimiOutfit || null,
       shelf: Array.isArray(me.shelf) ? me.shelf : [],
+      // 📸 포카 상점 — 보유 포카 ID(숫자)만. 글자 수십 자 → 용량 부담 없음
+      pocaIds: (Array.isArray(me.pocaIds) ? me.pocaIds : []).filter(function (x) {
+        return typeof x === 'number' && x > 0;
+      }),
       // 진열대에 올린 연성 아이템만 공유한다 (용량 절약 · 아이템당 10~20KB)
       custom: (Array.isArray(me.customItems) ? me.customItems : []).filter(function (c) {
         return (me.shelf || []).indexOf(c.id) >= 0;
@@ -414,7 +428,7 @@
     var me = { no: o.no, nickname: o.nickname || o.nick, threads: o.threads, roof: o.roof, door: o.door,
       equipped: o.equipped, posters: o.posters, cabinLayout: o.cabinLayout, book: o.book,
       tvColor: o.tvColor, flags: o.flags, sosimiOutfit: o.sosimiOutfit,
-      shelf: o.shelf, customItems: o.custom, stick: o.stick };
+      shelf: o.shelf, customItems: o.custom, stick: o.stick, pocaIds: o.pocaIds || [] };
     return {
       slot_no: Number(me.no), nick: me.nickname || '메이', threads: me.threads || '',
       roof: me.roof || 'mint', door: me.door || 'wood', tv_color: me.tvColor || 'purple',
@@ -440,7 +454,7 @@
       posters: posters, cabinLayout: {}, tvColor: 'purple',
       shelf: [null, null, null, null, null, null, null, null, null],
       customItems: [], stick: { on: true, blink: false, color: 'green' },
-      dryerUses: 0, cutPages: [], posterItems: [],
+      dryerUses: 0, cutPages: [], posterItems: [], pocaIds: [],
       flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
     };
   }
@@ -845,6 +859,32 @@
       if (me.cutPages.length > 40) me.cutPages = me.cutPages.slice(-40);
       this.save();
       return rec;
+    },
+    /* ---------- 📸 포카 상점 — 보유 포카(숫자 ID 배열) ----------
+       · 780종 중 뽑은 포카의 ID 만 me.pocaIds 에 남긴다 (용량 최소화)
+       · 가격 15 · 중복이면 5 눈송이 환급 */
+    pocaIds: function () {
+      var me = this.state.me;
+      return (me && Array.isArray(me.pocaIds)) ? me.pocaIds : [];
+    },
+    hasPoca: function (id) {
+      return this.pocaIds().indexOf(Number(id)) >= 0;
+    },
+    buyPoca: function (ids) {
+      var me = this.state.me;
+      if (!me) return { ok: false, reason: 'no-me' };
+      if (!Array.isArray(ids) || !ids.length) return { ok: false, reason: 'empty' };
+      var cost = (MV.poca && MV.poca.COST) || 15;
+      var refund = (MV.poca && MV.poca.DUP_REFUND) || 5;
+      if ((me.coins || 0) < cost) return { ok: false, reason: 'coins' };
+      var pick = ids[Math.floor(Math.random() * ids.length) % ids.length];
+      if (!Array.isArray(me.pocaIds)) me.pocaIds = [];
+      me.coins -= cost;
+      var dup = me.pocaIds.indexOf(pick) >= 0;
+      if (dup) me.coins += refund;
+      else me.pocaIds.push(pick);
+      this.save();
+      return { ok: true, id: pick, dup: dup, refund: dup ? refund : 0, coins: me.coins };
     },
     /* ---------- 📒 바인더 — MAY MAGAZINE 포스터 아이템 ----------
        이미지(dataURL)는 저장하지 않는다. 화면에 보여줄 때만 canvas 로 만든다. */

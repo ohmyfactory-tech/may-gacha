@@ -35,12 +35,9 @@
       '<div class="field" style="margin-bottom:2px"><input type="text" id="q3" placeholder="세 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
       '<div class="help" id="quizHelp">공백·대소문자 상관없어요. 줄임말·캐릭터 이름도 OK</div>' +
       '</div>' +
-      '<div class="field"><label>닉네임 <span class="req">*</span></label>' +
-      '<input type="text" id="nick" placeholder="나의 닉네임" maxlength="12" autocomplete="off">' +
-      '<div class="help">마을에 이 이름으로 집이 세워져요. (2~12자)</div></div>' +
-      '<div class="field"><label>스레드 아이디 <span style="color:#a08d7c;font-weight:700;font-size:11px">(선택)</span></label>' +
-      '<input type="text" id="threads" placeholder="스레드 아이디 (선택)" autocomplete="off" maxlength="30">' +
-      '<div class="help">장식 카드에서 ‘스레드 가기’ 버튼이 생겨요.</div></div>' +
+      '<div class="field"><label>스레드 아이디 <span class="req">*</span></label>' +
+      '<input type="text" id="threads" placeholder="@쓰레드 아이디" maxlength="31" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="latin">' +
+      '<div class="help">마을에 이 아이디로 집이 세워져요. (@ 빼고 적어도 돼요)<br>집 문패 · 방명록 · 트리 장식 카드에 내 스레드가 표시돼요.</div></div>' +
       '<div class="field"><span class="swlabel">지붕 색</span><div class="swatches" id="roofSw"></div></div>' +
       '<div class="field"><span class="swlabel">문 색</span><div class="swatches" id="doorSw"></div></div>' +
       '<p class="note" style="margin:2px 0 8px">빈 번호 중 가장 앞 번호의 집이 배정돼요.<br>입주 후에는 방문객이 내 오두막에 놀러올 수 있어요.</p>' +
@@ -49,6 +46,8 @@
     MV.ui.modal({ title: '📜 입주신청서', sub: '메이마을 주민이 되려면 박지훈 작품 3개를 맞혀주세요!', body: body, wide: true, modalClass: 'apply-modal', bodyClass: 'apply-body', onOpen: function () {
       swatches(U.$('#roofSw'), MV.data.ROOFS, roof, function (id) { roof = id; });
       swatches(U.$('#doorSw'), MV.data.DOORS, door, function (id) { door = id; });
+      var tf = U.$('#threads');
+      if (tf) tf.oninput = function () { var f = tf.closest('.field'); if (f) f.classList.remove('err'); };
       U.$('#applyGo').onclick = submit;
     } });
 
@@ -75,9 +74,19 @@
       var uniq = titles.filter(function (t, i) { return titles.indexOf(t) === i; });
       if (uniq.length < 3)
         return fail('서로 다른 작품 3개를 적어주세요.');
-      var nick = U.$('#nick').value.trim();
-      if (nick.length < 2) { U.$('#nick').closest('.field').classList.add('err'); return U.toast('닉네임을 2자 이상 적어주세요'); }
-      var threads = U.$('#threads').value.trim().replace(/^@+/, '');
+      // v13 — 닉네임 칸 없이 스레드 아이디 하나로 통일 (표시용 @handle ➜ threads 에는 handle)
+      var rawHandle = String(U.$('#threads').value || '').trim().replace(/^@+/, '');
+      if (!rawHandle) {
+        var hf = U.$('#threads').closest('.field'); if (hf) hf.classList.add('err');
+        U.sfx.error(); return U.toast('스레드 아이디를 적어주세요');
+      }
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(rawHandle)) {
+        var hf2 = U.$('#threads').closest('.field'); if (hf2) hf2.classList.add('err');
+        U.sfx.error(); return U.toast('스레드 아이디는 영문·숫자·_·. 만 (30자 이하) 적어주세요', 2600);
+      }
+      var handle = rawHandle;
+      var nick = '@' + handle;
+      var threads = handle;
 
       // 입주는 공유 DB 에 먼저 자리를 잡아본다 (그사이 다른 메이가 먼저 차지했으면 409)
       busy = true;
@@ -120,6 +129,7 @@
         '<div style="font-size:54px;line-height:1">🏡</div>' +
         '<div style="font-size:26px;font-weight:900;color:#2f5b46;letter-spacing:-.5px;margin:6px 0 2px">' + U.fmtNo(house.no) + '</div>' +
         '<div style="font-size:14px;font-weight:800;color:#7a6552">' + U.esc(house.nick) + ' 님의 집</div>' +
+        '<div style="font-size:11.5px;font-weight:800;color:#a08d7c;margin-top:3px">🧵 스레드 아이디로 입주했어요 · 이웃이 집을 누르면 내 스레드를 찾을 수 있어요</div>' +
         '</div>' +
         '<div class="divider"></div>' +
         '<p class="sub" style="margin:0 0 4px">이제 할 수 있는 것들 🎄</p>' +

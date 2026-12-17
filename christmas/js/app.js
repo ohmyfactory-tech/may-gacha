@@ -110,6 +110,22 @@
     if (Date.now() >= C.LOCK_AT_UTC && !w.MV.adminUnlocked) showLocked();
   }
 
+  /* ---------- v13 — 마을 배경 미리 받기 ----------
+     인트로 화면이 뜬 직후 백그라운드에서 village_bg · tree_cut 을 미리 받아 둔다.
+     (Threads 인앱처럼 느린 회선에서 마을 진입 직후 흰 화면이 오래 보이는 것을 막는다) */
+  var preloaded = false;
+  function preloadVillage() {
+    if (preloaded) return;
+    preloaded = true;
+    ['assets/village_bg.webp', 'assets/tree_cut.webp'].forEach(function (src) {
+      try {
+        var im = new Image();
+        im.decoding = 'async';
+        im.src = src;
+      } catch (e) {}
+    });
+  }
+
   /* ---------- 부팅 ---------- */
   function boot() {
     S.init().then(function () {
@@ -144,6 +160,9 @@
       applyTod();
       setInterval(applyTod, 60000);
 
+      // 인트로가 자리 잡은 직후 — 마을 배경을 조용히 미리 받는다
+      setTimeout(preloadVillage, 250);
+
       // 겨울밤 오르골 — 자동재생이 막히면 첫 터치에 시작
       MV.music.play('carol');
 
@@ -172,7 +191,7 @@
 
   MV.app = {
     boot: boot, goVillage: goVillage, openCabin: openCabin, goTown: goTown,
-    showLocked: showLocked, hideLocked: hideLocked,
+    showLocked: showLocked, hideLocked: hideLocked, preloadVillage: preloadVillage,
     applyTod: applyTod, tod: todMode,
     get screen() { return current; }
   };
