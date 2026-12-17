@@ -150,9 +150,9 @@
     });
   }
 
-  function open() {
+  function open(startTab) {
     build();
-    tab = 'all';
+    tab = (startTab && TABS.some(function (t) { return t.id === startTab; })) ? startTab : 'all';
     warnSlot = -1;
     paintTabs();
     paintBody();

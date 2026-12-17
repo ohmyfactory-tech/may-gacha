@@ -836,30 +836,32 @@
 
   function renderStreetAgain() { syncCoins(); }
 
-  /* ---------------- 상점 패널 ---------------- */
+  /* ================================================================
+     상점 패널 (v15) — 내부 이미지 히어로 + 크림 바텀시트
+     ================================================================ */
+  function closePanel() {
+    var panel = U.$('#townPanel');
+    if (!panel) return;
+    panel.hidden = true;
+    panel.innerHTML = '';
+    panel.classList.remove('shop-full');
+  }
+
   function openShop(s) {
-    if (s && s.poca) {
-      if (MV.poca && MV.poca.openShop) MV.poca.openShop();
-      return;
-    }
+    if (!s) return;
+    if (s.poca) { if (MV.poca && MV.poca.openShop) MV.poca.openShop(); return; }
+    if (s.magic || s.id === 'magic') { openMagic(s); return; }
+    if (s.id === 'stick') { openStickShop(s); return; }
     var panel = U.$('#townPanel'); if (!panel) return;
-    panel.hidden = false;
     var me = S.me();
-    var magTab = s.id === 'mag' ? 1 : 0;      // 1 = 화보 굿즈 · 2 = ✂️ 잡지 분철
+    var ui = MV.shopui;
+    var magTab = 1;                       // 1 = 화보 굿즈 · 2 = ✂️ 잡지 분철
 
     function goodsRows() {
       return (s.items || []).map(function (it) {
-        var owned = S.owns(it.id);
-        var onShelf = (S.shelf() || []).indexOf(it.id) >= 0;
-        var btn = !me
-          ? '<button class="buy" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매</button>'
-          : owned
-            ? '<button class="owned" data-show="' + it.id + '">' + (onShelf ? '진열중 ✓' : '진열하기') + '</button>'
-            : '<button class="buy" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매</button>';
-        return '<div class="goods">' +
-          '<div class="gd-thumb">' + itemHTML(it, { stick: me && me.stick, compact: true }) + '</div>' +
-          '<div class="gd-meta"><b>' + U.esc(it.n) + '</b><span>' + U.esc(it.d) + '</span></div>' + btn +
-        '</div>';
+        if (s.id === 'voice') return ui.card(it, { big: true, play: true });
+        if (s.id === 'mag') return ui.card(it, { thumb: 'cover' });
+        return ui.card(it, {});
       }).join('');
     }
 
@@ -878,23 +880,16 @@
         '<div class="mcut-dryer' + (uses ? ' has' : '') + '">' +
           '<span class="md-art">💨</span>' +
           '<div class="md-meta"><b>분철용 드라이기</b><span>' +
-            (uses ? '<em>' + uses + '회 남음</em> · 쓸수록 줄어들어요' : '없음 · 상점에서 3회권 구매') +
+            (uses ? '<em>' + uses + '회 남음</em> · 쓸수록 줄어들어요' : '없음 · 방 데코 숍에서 3회권 구매') +
           '</span></div>' +
         '</div>' +
-        (me
-          ? '<button class="cbtn gold mcut-go" id="mcutGo">✂️ 잡지 분철하기' + (uses ? ' · 💨 ' + uses + '회' : '') + '</button>'
-          : '<button class="cbtn gold mcut-go" id="mcutGo">✂️ 잡지 분철하기</button>') +
+        '<button class="cbtn gold mcut-go" id="mcutGo">✂️ 잡지 분철하기' + (uses ? ' · 💨 ' + uses + '회' : '') + '</button>' +
         '<p class="tp-note">성공하면 <b>❄️ 눈송이 +' + ((MV.data.MAG_CUT || {}).REWARD || 20) + '</b> 와 <b>뜯어낸 지훈 화보</b>를 내 방 벽 포스터에 걸 수 있어요' +
           (cut.length ? '<br>뜯어낸 화보 보관함 · <b>' + cut.length + '장</b>' : '') + '</p>' +
       '</div>';
     }
 
-    function bodyHTML() {
-      if (magTab === 2) return cutTabHTML();
-      return '<div class="tp-list">' + goodsRows() + '</div>';
-    }
-
-    function headTabs() {
+    function tabsHTML() {
       if (s.id !== 'mag') return '';
       return '<div class="tp-tabs">' +
         '<button type="button" data-tab="1" class="' + (magTab === 1 ? 'on' : '') + '">📖 화보 굿즈</button>' +
@@ -902,49 +897,238 @@
       '</div>';
     }
 
-    function paint() {
-      panel.innerHTML =
-        '<div class="tp-grip"></div>' +
-        '<div class="tp-head">' +
-          '<div><h3>' + s.e + ' ' + U.esc(s.n) + '</h3><p>' + U.esc(s.note) + '</p></div>' +
-          '<button class="tp-x" data-close="1" aria-label="닫기">✕</button>' +
-        '</div>' +
-        headTabs() +
-        bodyHTML() +
-        (magTab === 2 ? '' :
-          '<p class="tp-note">❄️ 눈송이 <b>' + S.coins() + '</b> · ' +
-          (me ? '산 굿즈는 진열대에 놓을 수 있어요' : '입주하면 눈송이로 살 수 있어요') + '</p>');
+    function paint(scrollTop) {
+      ui.mount(
+        ui.hero(s.id, { cls: s.id === 'poca' ? 'thin' : '' }) +
+        ui.sheet({
+          title: s.e + ' ' + U.esc(s.n),
+          sub: U.esc(s.note),
+          tabs: tabsHTML(),
+          body: (s.id === 'mag' && magTab === 2) ? cutTabHTML() : '<div class="tp-list">' + goodsRows() + '</div>',
+          note: me ? '산 굿즈는 내 방 진열대에 놓을 수 있어요' : '입주하면 눈송이로 살 수 있어요'
+        })
+      );
+      var panel2 = U.$('#townPanel');
+      ui.bindCommon(panel2, function (id) { doBuy(s, id); }, function (id) { shelfToggle(s, id); });
+      if (s.id === 'mag') {
+        U.$$('[data-tab]', panel2).forEach(function (b) {
+          b.onclick = function () {
+            U.sfx.tap(); magTab = +b.dataset.tab; paint();
+          };
+        });
+        var go = U.$('#mcutGo');
+        if (go) go.onclick = function () {
+          U.sfx.open(); closePanel();
+          if (MV.cut) MV.cut.open();
+        };
+      }
+      if (s.id === 'voice') bindVoicePreview(panel2);
+      if (scrollTop) { var sc = U.$('#shopScroll'); if (sc) sc.scrollTop = scrollTop; }
     }
 
-    paint();
-
-    panel.onclick = function (e) {
-      if (e.target.closest('[data-close]')) { closePanel(); return; }
-      var tab = e.target.closest('[data-tab]');
-      if (tab) {
-        U.sfx.tap();
-        magTab = +tab.dataset.tab;
-        paint();
-        return;
-      }
-      var go = e.target.closest('#mcutGo');
-      if (go) {
-        U.sfx.open();
-        closePanel();
-        if (MV.cut) MV.cut.open();
-        return;
-      }
-      var buy = e.target.closest('[data-buy]');
-      if (buy) { doBuy(s, buy.dataset.buy); return; }
-      var show = e.target.closest('[data-show]');
-      if (show) { shelfAuto(show.dataset.show); renderStreetAgain(); openShop(s); }
-    };
+    paint(0);
     U.sfx.pop();
   }
 
-  function closePanel() {
-    var panel = U.$('#townPanel');
-    if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+  /* 보이스 키링 ▶ 미리듣기 — 3초 */
+  function bindVoicePreview(panel) {
+    if (!panel) return;
+    U.$$('[data-voice]', panel).forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var it = item(b.dataset.voice);
+        if (!it) return;
+        previewVoice(it, b);
+      };
+    });
+  }
+
+  function previewVoice(it, btnEl) {
+    var lines = MV.data.VOICE_LINES || [{ t: '메리 크리스마스!', notes: [784, 988, 1175, 1568] }];
+    var line = lines[Math.floor(Math.random() * lines.length)];
+    melody(line.notes);
+    U.toast('🎤 미리듣기 · “' + line.t + '” (3초)', 2400);
+    if (btnEl) {
+      btnEl.classList.add('on');
+      btnEl.textContent = '♪ 재생 중';
+      setTimeout(function () { btnEl.classList.remove('on'); btnEl.textContent = '▶ 미리듣기'; }, 3000);
+    }
+    var heroEl = U.$('#shopHero');
+    if (heroEl) heroEl.classList.add('voice-play');
+    setTimeout(function () { if (heroEl) heroEl.classList.remove('voice-play'); }, 3000);
+  }
+
+  /* ---------- 🪄 응원봉 숍 — 체험형 화면 ---------- */
+  function openStickShop(s) {
+    var ui = MV.shopui;
+    var panel = U.$('#townPanel'); if (!panel) return;
+    var me = S.me();
+    var it = (s.items && s.items[0]) || { id: 'lightstick', n: '메이 공식 응원봉', p: 24 };
+    var cols = MV.data.STICK_COLORS || [];
+
+    function st() {
+      var cur = (me && S.stickOf) ? S.stickOf(me.no) : null;
+      return cur || { on: true, blink: false, color: 'green' };
+    }
+    function owned() { return !!me && S.owns(it.id); }
+    function onShelf() { return !!me && (S.shelf() || []).indexOf(it.id) >= 0; }
+
+    function bodyHTML() {
+      var cur = st();
+      return '<div class="stick-panel">' +
+        '<div class="stick-colors" id="xpColors">' + cols.map(function (c) {
+          return '<button class="sc' + ((cur.color || 'green') === c.id ? ' on' : '') + '" type="button" data-color="' + c.id + '" style="--c:' + c.c + '">' +
+            '<i></i><span>' + U.esc(c.n) + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="stick-row">' +
+          '<button class="cbtn ' + (cur.on !== false ? 'gold' : 'light') + '" id="xpOn" type="button">' + (cur.on !== false ? '💡 켜짐' : '🌙 꺼짐') + '</button>' +
+          '<button class="cbtn ' + (cur.blink ? 'gold' : 'light') + '" id="xpBlink" type="button">✨ 깜빡이</button>' +
+        '</div>' +
+        '<div class="stick-row">' +
+          '<button class="cbtn" id="xpShake" type="button" style="width:100%">🫨 흔들어 보기</button>' +
+        '</div>' +
+        '<p class="stick-help">' + (owned()
+          ? '색·켜짐·깜빡임은 내 방에 저장돼 이웃에게도 그대로 보여요.'
+          : '사기 전에 직접 켜 보고 흔들어 볼 수 있어요. 진열하면 내 방에 나타나요.') + '</p>' +
+      '</div>';
+    }
+
+    function bigBtnHTML() {
+      if (!me) return '<button class="sb buy wide" type="button" data-shop-buy="' + it.id + '" data-buy="' + it.id + '">❄️ ' + it.p + ' 구매 (입주 필요)</button>';
+      if (owned()) return '<button class="sb owned wide" type="button" data-shelf-toggle="' + it.id + '">' + (onShelf() ? '진열중 ✓ · 눌러서 빼기' : '🪄 진열하기') + '</button>';
+      if (S.coins() < it.p) return '<button class="sb short wide" type="button" data-short="' + it.p + '">❄️ ' + it.p + ' 부족</button>';
+      return '<button class="sb buy wide" type="button" data-shop-buy="' + it.id + '" data-buy="' + it.id + '">❄️ ' + it.p + ' · 응원봉 구매하고 진열하기</button>';
+    }
+
+    function paint() {
+      var cur = st();
+      ui.mount(
+        ui.hero('stick', {
+          cls: 'tall stick-hero',
+          inner: '<div class="stick-xp" id="xpStage">' + stickHTML(cur, ' big') + '</div>'
+        }) +
+        ui.sheet({
+          title: '🪄 ' + U.esc(s.n),
+          sub: U.esc(s.note),
+          body: bodyHTML(),
+          bar: '<div class="tp-bar" style="flex-direction:column;align-items:stretch;gap:7px">' +
+                 bigBtnHTML() +
+                 '<div style="display:flex;justify-content:space-between;font-size:10.5px">' +
+                   '<span>❄️ <b id="shopCoinN">' + S.coins() + '</b></span>' +
+                   '<span class="bar-note">' + (owned() ? '진열대에서 눌러도 켜고 흔들 수 있어요' : '3색 · 켜기/끄기/깜빡이 · 흔들기') + '</span>' +
+                 '</div>' +
+               '</div>'
+        })
+      );
+      var p2 = U.$('#townPanel');
+      ui.bindCommon(p2, function (id) { doBuy(s, id); }, function (id) { shelfToggle(s, id); });
+      bindXp(p2);
+      ui.syncCoins();
+    }
+
+    function repaintStage() {
+      var stage = U.$('#xpStage');
+      if (stage) stage.innerHTML = stickHTML(st(), ' big');
+    }
+
+    function bindXp(p2) {
+      if (!p2) return;
+      var onB = U.$('#xpOn');
+      if (onB) onB.onclick = function () {
+        if (!owned()) { U.sfx.error(); U.toast('먼저 응원봉을 구매하면 내 방에 저장돼요 🪄', 2200); return; }
+        var s2 = S.setStick({ on: !(st().on !== false) });
+        U.sfx.sparkle();
+        this.textContent = s2.on ? '💡 켜짐' : '🌙 꺼짐';
+        this.className = 'cbtn ' + (s2.on ? 'gold' : 'light');
+        repaintStage();
+      };
+      var blB = U.$('#xpBlink');
+      if (blB) blB.onclick = function () {
+        if (!owned()) { U.sfx.error(); U.toast('먼저 응원봉을 구매해 주세요 🪄', 2200); return; }
+        var s3 = S.setStick({ blink: !st().blink, on: true });
+        U.sfx.pop();
+        this.className = 'cbtn ' + (s3.blink ? 'gold' : 'light');
+        repaintStage();
+      };
+      var cb = U.$('#xpColors');
+      if (cb) cb.onclick = function (e) {
+        var b = e.target.closest('[data-color]');
+        if (!b) return;
+        if (!owned()) { U.sfx.error(); U.toast('먼저 응원봉을 구매해 주세요 🪄', 2200); return; }
+        S.setStick({ color: b.dataset.color, on: true });
+        U.sfx.coin();
+        U.$$('.sc', cb).forEach(function (x) { x.classList.toggle('on', x === b); });
+        repaintStage();
+      };
+      var sh = U.$('#xpShake');
+      if (sh) sh.onclick = function () { shakeXp(); };
+      // 응원봉을 잡고 좌우로 흔들기
+      var stickEl = U.$('#xpStage .si-stick');
+      if (stickEl) {
+        var lastX = null, rot = 0;
+        stickEl.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          lastX = e.clientX; stickEl.classList.add('drag');
+          if (stickEl.setPointerCapture) { try { stickEl.setPointerCapture(e.pointerId); } catch (er) {} }
+        });
+        stickEl.addEventListener('pointermove', function (e) {
+          if (lastX == null) return;
+          rot += (e.clientX - lastX); lastX = e.clientX;
+          stickEl.style.transform = 'rotate(' + Math.max(-26, Math.min(26, rot)) + 'deg)';
+        });
+        var up = function () {
+          if (lastX == null) return;
+          lastX = null; rot = 0;
+          stickEl.classList.remove('drag');
+          stickEl.style.transform = '';
+          shakeXp();
+        };
+        stickEl.addEventListener('pointerup', up);
+        stickEl.addEventListener('pointercancel', up);
+      }
+    }
+
+    function shakeXp() {
+      U.sfx.sparkle();
+      setTimeout(function () { U.sfx.bell(); }, 90);
+      var el = U.$('#xpStage .si-stick');
+      if (el) {
+        el.classList.add('shake');
+        setTimeout(function () { el.classList.remove('shake'); }, 720);
+        var r = el.getBoundingClientRect();
+        U.hearts(r.left + r.width / 2, r.top + r.height * 0.18, 6);
+      }
+      for (var i = 0; i < 8; i++) {
+        var s2 = U.el('span', 'stick-fx', ['✨', '⭐', '❄️'][i % 3]);
+        s2.style.left = (Math.random() * 90 + 5) + '%';
+        s2.style.top = (45 + Math.random() * 30) + '%';
+        s2.style.animationDelay = (Math.random() * 0.2) + 's';
+        var host = U.$('#shopHero') || d.body;
+        host.appendChild(s2);
+        (function (n) { setTimeout(function () { n.remove(); }, 1400); })(s2);
+      }
+    }
+
+    paint();
+    U.sfx.pop();
+  }
+
+  /* 상품 진열 ↔ 해제 토글 */
+  function shelfToggle(s, id) {
+    var me = S.me();
+    if (!me) { U.sfx.error(); U.toast('입주하면 진열할 수 있어요 🏡', 2200); return; }
+    var sh = S.shelf() || [];
+    var at = sh.indexOf(id);
+    if (at >= 0) {
+      S.setShelf(at, null);
+      U.sfx.pop(); U.toast('진열대에서 뺐어요', 1800);
+    } else {
+      var cell = shelfAuto(id);
+      U.sfx.pop(); U.toast('🪄 진열대 ' + (cell + 1) + '번 칸에 놓았어요', 2200);
+    }
+    if (MV.cabin && MV.cabin.renderShelf) { try { MV.cabin.renderShelf(); } catch (e) {} }
+    if (s && s.id === 'stick') openStickShop(s);
+    else if (s) openShop(s);
   }
 
   function doBuy(s, id) {
@@ -968,7 +1152,8 @@
     if (MV.ui && MV.ui.syncCoins) MV.ui.syncCoins();
     var cell = shelfAuto(id);
     U.toast('🎁 ' + it.n + ' 구매 완료 · 지훈존 ' + (cell + 1) + '번 칸에 진열했어요', 3200);
-    openShop(s);
+    if (s && s.id === 'stick') openStickShop(s);
+    else openShop(s);
   }
 
   function shelfAuto(id) {
@@ -1303,40 +1488,65 @@
   function openMagic(s) {
     magicState = { src: null, name: '', kind: 'poca', frame: 'clean', result: null };
     var panel = U.$('#townPanel'); if (!panel) return;
-    panel.hidden = false;
-    panel.innerHTML =
-      '<div class="tp-grip"></div>' +
-      '<div class="tp-head">' +
-        '<div><h3>🪄 지훈 마법사집</h3><p>사진 한 장이 나만의 굿즈가 되는 마법</p></div>' +
-        '<button class="tp-x" data-close="1" aria-label="닫기">✕</button>' +
+    var ui = MV.shopui;
+    var body =
+      '<div class="mg-steps" id="mgSteps">' +
+        '<span data-step="1" class="on"><b>①</b>사진 고르기</span>' +
+        '<span data-step="2"><b>②</b>이름</span>' +
+        '<span data-step="3"><b>③</b>종류</span>' +
+        '<span data-step="4"><b>④</b>프레임</span>' +
+        '<span data-step="5"><b>⑤</b>만들기</span>' +
       '</div>' +
-      '<div class="mg-wrap">' +
-        '<div class="mg-cauldron" id="mgCauldron">' +
-          '<span class="mg-pot"><span class="mg-brew"></span><span class="mg-bubble b1"></span><span class="mg-bubble b2"></span><span class="mg-bubble b3"></span></span>' +
-          '<span class="mg-preview" id="mgPreview"><span class="mg-empty">사진을 넣어 주세요</span></span>' +
-          '<span class="mg-video" id="mgVideo" hidden></span>' +
-        '</div>' +
-        '<div class="mg-form">' +
-          '<input type="file" id="mgFile" accept="image/*" style="display:none">' +
-          '<button class="cbtn gold" id="mgPick" style="width:100%">📷 사진 고르기</button>' +
-          '<div class="field"><label>굿즈 이름</label><input type="text" id="mgName" maxlength="14" placeholder="예) 지훈 겨울 포카" autocomplete="off"></div>' +
-          '<div class="field"><label>종류</label><div class="mg-kinds" id="mgKinds">' +
-            (MV.data.MAGIC_KINDS || []).map(function (k) {
-              return '<button type="button" class="mk' + (k.id === 'poca' ? ' on' : '') + '" data-kind="' + k.id + '">' + k.e + ' ' + k.n + '</button>';
-            }).join('') + '</div></div>' +
-          '<div class="field"><label>프레임</label><div class="mg-frames" id="mgFrames">' +
-            (MV.data.MAGIC_FRAMES || []).map(function (f) {
-              return '<button type="button" class="mf' + (f.id === 'clean' ? ' on' : '') + '" data-frame="' + f.id + '">' + f.e + ' ' + f.n + '</button>';
-            }).join('') + '</div></div>' +
-          '<button class="cbtn" id="mgGo" style="width:100%" disabled>🪄 연성하기</button>' +
-          '<p class="mg-help" id="mgHelp">흰색·단색 배경이면 자동으로 투명하게 지워져요. 사진은 128×128로 가볍게 압축돼요.</p>' +
-        '</div>' +
-      '</div>';
-    panel.onclick = function (e) {
-      if (e.target.closest('[data-close]')) { closePanel(); return; }
-    };
+      '<div class="mg-preview-box" id="mgPreview">' +
+        '<span class="mg-cauldron-mini" aria-hidden="true"></span>' +
+        '<span class="mg-empty">사진을 넣어 주세요</span>' +
+        '<span class="mg-shot" id="mgShot"></span>' +
+        '<span class="mg-video" id="mgVideo" hidden></span>' +
+      '</div>' +
+      '<input type="file" id="mgFile" accept="image/*" style="display:none">' +
+      '<button class="cbtn gold" id="mgPick" style="width:100%;min-height:46px">📷 사진 고르기</button>' +
+      '<div class="field" style="margin-top:10px"><label>② 굿즈 이름</label><input type="text" id="mgName" maxlength="14" placeholder="예) 지훈 겨울 포카" autocomplete="off"></div>' +
+      '<div class="field"><label>③ 종류</label><div class="mg-kinds" id="mgKinds">' +
+        (MV.data.MAGIC_KINDS || []).map(function (k) {
+          return '<button type="button" class="mk' + (k.id === 'poca' ? ' on' : '') + '" data-kind="' + k.id + '">' + k.e + ' ' + k.n + '</button>';
+        }).join('') + '</div></div>' +
+      '<div class="field"><label>④ 프레임</label><div class="mg-frames" id="mgFrames">' +
+        (MV.data.MAGIC_FRAMES || []).map(function (f) {
+          return '<button type="button" class="mf' + (f.id === 'clean' ? ' on' : '') + '" data-frame="' + f.id + '">' + f.e + ' ' + f.n + '</button>';
+        }).join('') + '</div></div>' +
+      '<button class="cbtn" id="mgGo" style="width:100%;min-height:48px" disabled>⑤ 🪄 연성하기</button>' +
+      '<p class="mg-help" id="mgHelp">흰색·단색 배경이면 자동으로 투명하게 지워져요. 사진은 128×128로 가볍게 압축돼요.</p>';
+
+    ui.mount(
+      ui.hero('magic', { cls: 'tall' }) +
+      ui.sheet({
+        title: '🪄 지훈 마법사집',
+        sub: '사진 한 장이 나만의 굿즈가 되는 마법',
+        body: body,
+        note: '사진은 128×128 WebP로 가볍게 저장돼요'
+      })
+    );
     bindMagic();
+    panel.onclick = function (e) {
+      if (e.target.closest('[data-shop-close]')) { closePanel(); }
+    };
     U.sfx.open();
+  }
+
+  /* 단계 표시 — 지금 어디까지 했는지 */
+  function paintSteps() {
+    var box = U.$('#mgSteps');
+    if (!box || !magicState) return;
+    var step = 1;
+    if (magicState.src) step = 2;
+    if (magicState.src && (magicState.name || '').trim()) step = 3;
+    if (magicState.src && (magicState.name || '').trim() && magicState.kind) step = 4;
+    if (magicState.src && (magicState.name || '').trim() && magicState.frame) step = 5;
+    U.$$('span', box).forEach(function (elm) {
+      var n = +elm.dataset.step;
+      elm.classList.toggle('done', n < step);
+      elm.classList.toggle('on', n === step);
+    });
   }
 
   function bindMagic() {
@@ -1353,40 +1563,45 @@
         var img = new Image();
         img.onload = function () {
           magicState.img = img;
-          var prev = U.$('#mgPreview');
-          if (prev) prev.innerHTML = '<img src="' + fr.result + '" alt="올린 사진">';
+          var prev = U.$('#mgPreview'), shot = U.$('#mgShot');
+          if (prev) prev.classList.add('has');
+          if (shot) shot.innerHTML = '<img src="' + fr.result + '" alt="올린 사진">';
           U.sfx.pop();
-          check(); previewProcess();
+          check(); previewProcess(); paintSteps();
+          var sc = U.$('#shopScroll');
+          if (sc) sc.scrollTop = 0;
         };
         img.src = fr.result;
       };
       fr.readAsDataURL(f);
     };
-    nameI.oninput = function () { magicState.name = nameI.value; check(); };
+    nameI.oninput = function () { magicState.name = nameI.value; check(); paintSteps(); };
     U.$('#mgKinds').onclick = function (e) {
       var b = e.target.closest('[data-kind]'); if (!b) return;
       magicState.kind = b.dataset.kind;
       U.$$('.mk', this).forEach(function (x) { x.classList.toggle('on', x === b); });
-      U.sfx.tap();
+      U.sfx.tap(); paintSteps();
     };
     U.$('#mgFrames').onclick = function (e) {
       var b = e.target.closest('[data-frame]'); if (!b) return;
       magicState.frame = b.dataset.frame;
       U.$$('.mf', this).forEach(function (x) { x.classList.toggle('on', x === b); });
-      U.sfx.tap(); previewProcess();
+      U.sfx.tap(); previewProcess(); paintSteps();   // 프레임 선택 즉시 미리보기 반영
     };
     function check() { go.disabled = !(magicState.src && (magicState.name || '').trim().length >= 1); }
     go.onclick = function () { craft(); };
+    paintSteps();
   }
 
   /* 배경 제거 + 프레임 미리보기 */
   function previewProcess() {
     if (!magicState || !magicState.img) return;
-    var prev = U.$('#mgPreview');
+    var prev = U.$('#mgPreview'), shot = U.$('#mgShot');
     if (!prev) return;
     var out = processImage(magicState.img, magicState.frame, 256);
     magicState.preview = out;
-    prev.innerHTML = '<img src="' + out.url + '" alt="연성 미리보기">';
+    if (prev) prev.classList.add('has');
+    if (shot) shot.innerHTML = '<img src="' + out.url + '" alt="연성 미리보기">';
     var help = U.$('#mgHelp');
     if (help) help.textContent = '약 ' + Math.max(1, Math.round(U.dataURLSize(out.url) / 1024)) + 'KB · 128×128 WebP 로 저장돼요';
   }
@@ -1656,7 +1871,8 @@
   }
 
   MV.town = {
-    init: bindNav, open: open, closePanel: closePanel,
+    init: bindNav, open: open, closePanel: closePanel, openShop: openShop, openStickShop: openStickShop,
+    shelfToggle: shelfToggle, previewVoice: previewVoice,
     item: item, allShopItems: allShopItems, itemHTML: itemHTML, stickHTML: stickHTML,
     cellTap: cellTap, bindShelf: bindShelf, shelfAuto: shelfAuto,
     playVoice: playVoice, shakeStick: shakeStick, stickPanel: stickPanel,

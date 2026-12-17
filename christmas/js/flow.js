@@ -28,6 +28,7 @@
     if (S.count() >= MV.data.CONFIG.MAX_HOUSES) { U.toast('앗, 529채가 모두 찼어요 😢'); return; }
     var roof = 'mint', door = 'wood';
     var body =
+      '<button class="cbtn light" id="applyRestore" type="button" style="width:100%;min-height:44px;margin:0 0 12px;font-size:12.5px">🔑 이미 집이 있어요 (스레드 ID로 불러오기)</button>' +
       '<div class="quiz" id="quizBox">' +
       '<div class="q">🎬 박지훈 작품 3개를 적어주세요 <span class="req">*</span></div>' +
       '<div class="field" style="margin-bottom:8px"><input type="text" id="q1" placeholder="첫 번째 작품" autocomplete="off" style="font-size:14px;padding:10px 12px"></div>' +
@@ -44,6 +45,11 @@
       '<div class="apply-foot"><button class="cbtn gold" id="applyGo" style="width:100%">🏡 입주하기 · 선착순 529채</button></div>';
 
     MV.ui.modal({ title: '📜 입주신청서', sub: '메이마을 주민이 되려면 박지훈 작품 3개를 맞혀주세요!', body: body, wide: true, modalClass: 'apply-modal', bodyClass: 'apply-body', onOpen: function () {
+      var rsBtn = U.$('#applyRestore');
+      if (rsBtn) rsBtn.onclick = function () {
+        U.sfx.open();
+        if (MV.restore) MV.restore.open({ handle: (U.$('#threads') || {}).value });
+      };
       swatches(U.$('#roofSw'), MV.data.ROOFS, roof, function (id) { roof = id; });
       swatches(U.$('#doorSw'), MV.data.DOORS, door, function (id) { door = id; });
       var tf = U.$('#threads');
@@ -92,6 +98,9 @@
       busy = true;
       var goBtn = U.$('#applyGo');
       if (goBtn) { goBtn.disabled = true; goBtn.textContent = '🏡 자리 잡는 중…'; }
+
+      // v15 — 이미 이 스레드 아이디로 지은 집이 있으면 '불러올까요?' 로 먼저 안내
+      function proceed() {
       Promise.resolve(S.moveIn({ nickname: nick, threads: threads, roof: roof, door: door })).then(function (r) {
         busy = false;
         if (!r || !r.ok || !r.house) {
@@ -116,6 +125,13 @@
         if (goBtn) { goBtn.disabled = false; goBtn.textContent = '🏡 입주하기 · 선착순 529채'; }
         U.toast('입주를 마무리하지 못했어요. 잠시 뒤 다시 시도해 주세요');
       });
+      }
+
+      if (MV.restore && MV.restore.checkBeforeMoveIn) {
+        MV.restore.checkBeforeMoveIn(handle, proceed).then(function (handled) {
+          if (!handled) { busy = false; if (goBtn) { goBtn.disabled = false; goBtn.textContent = '🏡 입주하기 · 선착순 529채'; } }
+        });
+      } else proceed();
     }
   }
 
@@ -831,88 +847,121 @@
     } });
   }
 
-  /* ============ 마을 상점 ============ */
+  /* ============ 마을 상점 — 🎀 소심이 & 방 데코 숍 (v15 내부 이미지 UI) ============ */
+  var DECO_CAT = { roofsnow: '밖', lamp: '밖', wreath: '방', firewood: '방', garland: '방', snowglobe: '방', dryer: '소모' };
+  var decoCat = 'all';
+
   function openShop() {
+    var ui = MV.shopui;
+    var panel = U.$('#townPanel'); if (!panel) return;
     var me = S.me();
-    var eq = S.equipped();
-    var uses = S.dryerUses ? S.dryerUses() : 0;
-    var rows = MV.data.SHOP.map(function (it) {
-      // 💨 분철용 드라이기 — 3회 소모품 (다 쓰면 사라지고 다시 살 수 있다)
-      if (it.id === 'dryer') {
-        var hold = uses > 0;
-        return '<div class="song dryer-row">' +
-          '<div class="shop-emoji">💨</div>' +
-          '<div class="meta"><b>' + U.esc(it.n) + '</b>' +
-            '<span><em class="dry-chip' + (hold ? ' on' : '') + '">' + (hold ? uses + '회 남음' : '없음') + '</em>' +
-            U.esc(it.d) + '</span></div>' +
-          (hold
-            ? '<button class="pick" data-cutgo="1" style="background:#ffe7bd;color:#8a5a12">✂️ 분철</button>'
-            : '<button class="pick buy" data-buy="dryer" style="background:#ffe7bd;color:#8a5a12">❄️ ' + it.p + ' 구매</button>') +
-        '</div>';
-      }
-      var owned = S.owns(it.id);
+
+    function itemRow(it) {
+      var eq = S.equipped() || [];
+      var owned = it.consumable ? false : S.owns(it.id);
       var on = eq.indexOf(it.id) >= 0;
-      var btn = owned
-        ? '<button class="pick' + (on ? ' on' : '') + '" data-eq="' + it.id + '">' + (on ? '장착중 ✓' : '장착') + '</button>'
-        : '<button class="pick buy" data-buy="' + it.id + '" style="background:#ffe7bd;color:#8a5a12">❄️ ' + it.p + ' 구매</button>';
-      return '<div class="song"><div class="shop-emoji">' + it.e + '</div>' +
-        '<div class="meta"><b>' + U.esc(it.n) + '</b><span>' + U.esc(it.d) + '</span></div>' + btn + '</div>';
-    }).join('');
+      var html;
+      if (it.consumable) {
+        var uses = S.dryerUses ? S.dryerUses() : 0;
+        html = '<div class="goods shop-card dryer-row" data-goods="' + it.id + '">' +
+          '<div class="gd-thumb">' + '<span class="si si-emo" style="display:grid;place-items:center;font-size:30px">💨</span>' + '</div>' +
+          '<div class="gd-meta"><b>' + U.esc(it.n) + '</b><span>' + (uses ? '<em style="color:#2f7d58;font-style:normal">' + uses + '회 남음</em> · ' : '') + U.esc(it.d) + '</span></div>' +
+          (uses
+            ? '<div class="gd-acts"><button class="sb owned" type="button" data-cutgo="1">✂️ 분철</button></div>'
+            : ui.btn(me && S.coins() >= it.p ? 'buy' : 'short', it).replace('data-shop-buy', 'data-shop-buy')) +
+        '</div>';
+        return html;
+      }
+      var state = !me ? 'buy' : (owned ? 'owned' : (S.coins() < it.p ? 'short' : 'buy'));
+      return '<div class="goods shop-card' + (on ? ' on-shelf' : '') + '" data-goods="' + it.id + '">' +
+        '<div class="gd-thumb"><span class="si si-emo" style="display:grid;place-items:center;font-size:30px">' + it.e + '</span></div>' +
+        '<div class="gd-meta"><b>' + U.esc(it.n) + '</b><span>' + U.esc(it.d) + '</span></div>' +
+        '<div class="gd-acts">' + ui.btn(state, it, on ? '장착중 ✓' : '장착하기') + '</div>' +
+      '</div>';
+    }
 
-    var body =
-      '<p class="sub" style="margin:0 0 10px">모은 <b>❄️ 눈송이 ' + S.coins() + '</b> 개로 우리 집을 꾸며보세요.<br>방명록·아침 출석·어드벤트·지훈시 썰매로 모을 수 있어요.</p>' +
-      rows +
-      (me ? '' : '<div class="mrow"><button class="cbtn gold" id="shopApply" style="width:100%">📜 먼저 입주하기</button></div>') +
-      '<p class="note">구매한 소품은 내 집에 바로 나타나요. 장착을 끄면 숨겨집니다.<br>💨 분철용 드라이기는 <b>3회 쓰면 없어지고</b> 다시 살 수 있어요.</p>';
+    function listHTML() {
+      var list = MV.data.SHOP.slice();
+      // 장착중 항목을 위로
+      var eq = S.me() ? (S.equipped() || []) : [];
+      list.sort(function (a, b) {
+        var oa = eq.indexOf(a.id) >= 0 ? 0 : 1, ob = eq.indexOf(b.id) >= 0 ? 0 : 1;
+        if (oa !== ob) return oa - ob;
+        return 0;
+      });
+      if (decoCat !== 'all') list = list.filter(function (it) { return DECO_CAT[it.id] === decoCat; });
+      if (!list.length) return '<p class="note" style="text-align:center;margin:18px 0">여기엔 아직 소품이 없어요</p>';
+      return list.map(itemRow).join('');
+    }
 
-    MV.ui.modal({ title: '🎀 소심이 & 방 데코 숍', sub: '쇼핑마을 상점가 · 내 방 꾸미기 소품', body: body, onOpen: function () {
-      var ap = U.$('#shopApply');
-      if (ap) ap.onclick = function () { MV.ui.close(); openApply(); };
-      U.$('.mbody').onclick = function (e) {
-        var go = e.target.closest('[data-cutgo]');
-        if (go) {
-          U.sfx.open();
-          MV.ui.close();
-          setTimeout(function () { if (MV.cut) MV.cut.open(); }, 160);
-          return;
-        }
-        var buy = e.target.closest('[data-buy]');
-        if (buy) {
-          var item = MV.data.SHOP.filter(function (x) { return x.id === buy.dataset.buy; })[0];
-          if (!item) return;
-          if (S.coins() < item.p) { U.toast('눈송이가 모자라요 (❄️ ' + S.coins() + '/' + item.p + ')'); U.sfx.error(); return; }
-          if (item.consumable) {
-            if (S.buyDryer(item)) {
-              U.sfx.good(); U.sfx.sparkle();
-              U.toast('💨 분철용 드라이기 3회권 구매 완료!', 2600);
-              MV.ui.close();
-              setTimeout(openShop, 150);
-            }
-            return;
-          }
-          if (S.buy(item)) {
-            U.sfx.good(); U.sfx.sparkle();
-            U.toast('🎁 ' + item.n + ' 구매 완료!');
-            MV.village.refresh();
-            if (MV.cabin.renderDecor) MV.cabin.renderDecor();
-          }
-          MV.ui.close();
-          setTimeout(openShop, 150);
-          return;
-        }
-        var eqb = e.target.closest('[data-eq]');
-        if (eqb) {
-          var id = eqb.dataset.eq;
-          var on = S.toggleEquip(id);
-          U.sfx.pop();
-          U.toast(on ? '내 집에 장착했어요' : '잠시 숨겼어요');
-          MV.village.refresh();
-          if (MV.cabin.renderDecor) MV.cabin.renderDecor();
-          MV.ui.close();
-          setTimeout(openShop, 150);
-        }
+    function paint() {
+      ui.mount(
+        ui.hero('deco') +
+        ui.sheet({
+          title: '🎀 소심이 & 방 데코 숍',
+          sub: '모은 눈송이로 내 방을 꾸며요',
+          body: '<div class="chips" id="decoChips">' +
+                  [['all', '전체'], ['밖', '집 밖'], ['방', '방 안'], ['소모', '소모품']].map(function (c) {
+                    return '<button type="button" class="' + (decoCat === c[0] ? 'on' : '') + '" data-deco-cat="' + c[0] + '">' + c[1] + '</button>';
+                  }).join('') +
+                '</div>' +
+                '<div class="tp-list" id="decoList">' + listHTML() + '</div>' +
+                (me ? '' : '<div class="mrow" style="margin-top:10px"><button class="cbtn gold" id="shopApply" style="width:100%">📜 먼저 입주하기</button></div>'),
+          note: me ? '방명록·출석·어드벤트로 눈송이를 모아요' : '입주하면 눈송이로 살 수 있어요'
+        })
+      );
+      var p2 = U.$('#townPanel');
+      ui.bindCommon(p2, buyItem, equipItem);
+      var chips = U.$('#decoChips');
+      if (chips) chips.onclick = function (e) {
+        var b = e.target.closest('[data-deco-cat]');
+        if (!b) return;
+        U.sfx.tap();
+        decoCat = b.dataset.decoCat;
+        paint();
       };
-    } });
+      var ap = U.$('#shopApply');
+      if (ap) ap.onclick = function () { MV.shopui.close(); openApply(); };
+      var cut = p2.querySelector('[data-cutgo]');
+      if (cut) cut.onclick = function () {
+        U.sfx.open(); MV.shopui.close();
+        setTimeout(function () { if (MV.cut) MV.cut.open(); }, 160);
+      };
+    }
+
+    function buyItem(id) {
+      var it = MV.data.SHOP.filter(function (x) { return x.id === id; })[0];
+      if (!it) return;
+      if (!S.me()) { U.sfx.error(); U.toast('먼저 마을에 입주하면 눈송이로 살 수 있어요 🏡', 2600); return; }
+      if (S.coins() < it.p) { U.sfx.error(); U.toast(ui.SHORT_MSG, 2600); return; }
+      if (it.consumable) {
+        if (S.buyDryer(it)) {
+          U.sfx.good(); U.sfx.sparkle();
+          U.toast('💨 분철용 드라이기 3회권 구매 완료!', 2400);
+          paint();
+        }
+        return;
+      }
+      if (S.buy(it)) {
+        U.sfx.good(); U.sfx.sparkle();
+        U.toast('🎁 ' + it.n + ' 구매 완료! 내 방에 나타났어요', 2400);
+        MV.village.refresh();
+        if (MV.cabin.renderDecor) MV.cabin.renderDecor();
+      }
+      paint();
+    }
+
+    function equipItem(id) {
+      var on = S.toggleEquip(id);
+      U.sfx.pop();
+      U.toast(on ? '내 방에 장착했어요' : '잠시 숨겼어요', 1800);
+      MV.village.refresh();
+      if (MV.cabin.renderDecor) MV.cabin.renderDecor();
+      paint();
+    }
+
+    paint();
+    U.sfx.pop();
   }
 
   /* ============ 어드벤트 캘린더 (v11 — 서랍 24개 아이템 + 25일 선물상자) ============ */

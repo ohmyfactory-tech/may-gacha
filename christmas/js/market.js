@@ -331,19 +331,28 @@
   function openPanel() {
     var panel = U.$('#townPanel');
     if (!panel) return;
-    panel.hidden = false;
     var me = S.me();
-    panel.innerHTML =
-      '<div class="tp-grip"></div>' +
-      '<div class="tp-head">' +
-        '<div><h3>🧺 메이 플리마켓</h3><p>메이들이 직접 만든 굿즈를 사고팔아요</p></div>' +
-        '<button class="tp-x" data-close="1" aria-label="닫기">✕</button>' +
-      '</div>' +
-      '<div class="tp-list" id="mkList"><p class="note" style="margin:8px 0">불러오는 중…</p></div>' +
-      '<p class="tp-note">❄️ 눈송이 <b>' + S.coins() + '</b> · 판매 수익은 다음 접속 때 자동 정산돼요</p>';
+    var ui = MV.shopui;
+    ui.mount(
+      ui.hero('market') +
+      ui.sheet({
+        title: '🧺 메이 플리마켓',
+        sub: '메이들이 직접 만든 굿즈를 사고팔아요',
+        body: '<div class="mk-top">' +
+                '<button class="cbtn gold" id="mkUpload" type="button">🪄 내 상품 올리기</button>' +
+              '</div>' +
+              '<div class="tp-list" id="mkList"><p class="note" style="margin:8px 0">불러오는 중…</p></div>',
+        note: '판매 수익은 다음 접속 때 자동 정산돼요'
+      })
+    );
+    var up = U.$('#mkUpload');
+    if (up) up.onclick = function () {
+      U.sfx.open();
+      if (MV.town && MV.town.openMagic) MV.town.openMagic({ id: 'magic', n: '지훈 마법사집', e: '🪄', note: '사진을 넣으면 배경을 지우고 스티커·폴라로이드로 연성해요' });
+    };
 
     panel.onclick = function (e) {
-      if (e.target.closest('[data-close]')) { MV.town.closePanel(); return; }
+      if (e.target.closest('[data-shop-close]')) { MV.town.closePanel(); return; }
       var buyB = e.target.closest('[data-mkbuy]');
       if (buyB) {
         var it = curItems.filter(function (x) { return x.id === buyB.dataset.mkbuy; })[0];
@@ -382,12 +391,12 @@
             ? '<span class="si si-custom si-cf-' + U.esc(it.frame || 'clean') + '"><img src="' + U.esc(it.img) + '" alt=""></span>'
             : '<span class="si si-custom"><span class="si-emo">' + U.esc(it.e || '✨') + '</span></span>';
           var btn = own
-            ? '<button class="owned" data-mkhide="' + it.id + '">' + (isAdmin() ? '🗑 숨김' : '판매중 ✓') + '</button>'
-            : '<button class="buy" data-mkbuy="' + it.id + '">❄️ ' + it.price + '</button>';
+            ? '<button class="sb owned" data-mkhide="' + it.id + '">' + (isAdmin() ? '🗑 숨김' : '판매중 ✓') + '</button>'
+            : '<button class="sb buy" data-mkbuy="' + it.id + '">❄️ ' + it.price + '</button>';
           var adm = (isAdmin() && !own)
             ? '<button class="adm-del" data-mkhide="' + it.id + '" aria-label="관리자 숨김">🗑️</button>' : '';
-          return '<div class="goods mk-row">' +
-            '<div class="gd-thumb">' + art + '</div>' +
+          return '<div class="goods shop-card">' +
+            '<div class="gd-thumb cream">' + art + '</div>' +
             '<div class="gd-meta"><b>' + U.esc(it.n) + '</b>' +
               '<span>' + U.esc(it.sellerNick || '메이') + (it.seed ? ' · 추천' : ' 메이의 굿즈') + '</span></div>' +
             btn + adm + '</div>';

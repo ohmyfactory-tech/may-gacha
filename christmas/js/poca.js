@@ -147,7 +147,7 @@
     var set = ownedSet();
     var h = '';
     if (last) h += resultHTML(last);
-    h += '<div class="pk-tools">' +
+    h += '<div class="pk-tools pk-tools-sticky" id="pkTools">' +
       '<input type="search" id="pkSearch" class="pk-search" placeholder="🔍 앨범·카테고리 검색 (예: BLANK, MD)" autocomplete="off" value="' + U.esc(q) + '">' +
       '<div class="pk-cats" id="pkCats">' +
         '<button type="button" class="pk-catchip' + (cat === 'all' ? ' on' : '') + '" data-pk-cat="all">전체 ' + ALBUMS.length + '</button>' +
@@ -205,23 +205,29 @@
     var me = S.me();
     var coins = S.coins();
     var own = ownedIds().length;
-    p.innerHTML =
-      '<div class="tp-grip"></div>' +
-      '<div class="tp-head">' +
-        '<div><h3>📸 포카 상점</h3><p>지훈 포카 780종 · 앨범별 랜덤팩</p></div>' +
-        '<button class="tp-x" data-close="1" aria-label="닫기">✕</button>' +
-      '</div>' +
-      '<div class="tp-tabs pk-tabs">' +
+    var ui = MV.shopui;
+    var tabs = '<div class="tp-tabs pk-tabs">' +
         '<button type="button" data-pk-tab="pack" class="' + (tab === 'pack' ? 'on' : '') + '">🎁 앨범별 뽑기</button>' +
         '<button type="button" data-pk-tab="book" class="' + (tab === 'book' ? 'on' : '') + '">📖 780종 도감</button>' +
-      '</div>' +
-      '<div class="pk-sum">' +
-        '<span class="pk-sum-own">내 컬렉션 <b>' + own + ' / ' + TOTAL + '장</b></span>' +
-        '<span class="pk-sum-coin">❄️ <b>' + coins + '</b></span>' +
-      '</div>' +
-      '<div class="pk-body" id="pkBody">' + (tab === 'book' ? bookBodyHTML() : packBodyHTML()) + '</div>';
+      '</div>';
+    ui.mount(
+      ui.hero('poca', { cls: 'thin' }) +
+      ui.sheet({
+        title: '📸 포카 상점',
+        sub: '지훈 포카 780종 · 앨범별 랜덤팩',
+        tabs: '<div class="pk-sum" style="margin:0 0 6px">' +
+            '<span class="pk-sum-own">내 컬렉션 <b>' + own + ' / ' + TOTAL + '장</b></span>' +
+            '<span class="pk-sum-coin">❄️ <b>' + coins + '</b></span>' +
+          '</div>' + tabs,
+        body: '<div class="pk-body" id="pkBody">' + (tab === 'book' ? bookBodyHTML() : packBodyHTML()) + '</div>',
+        note: me ? '뽑은 포카는 바인더 · 진열대에 놓을 수 있어요' : '입주하면 눈송이로 뽑을 수 있어요'
+      })
+    );
+    // 탭은 시트 상단(스크롤 밖)에 고정 — sheet() 의 tabs 자리에 넣는다
+    var p2 = U.$('#townPanel');
     bind();
     if (tab === 'pack') applyFilters();
+    ui.syncCoins();
   }
 
   function applyFilters() {
@@ -242,7 +248,7 @@
   function bind() {
     var p = panel(); if (!p) return;
     p.onclick = function (e) {
-      if (e.target.closest('[data-close]')) { close(); return; }
+      if (e.target.closest('[data-shop-close]')) { close(); return; }
       var tb = e.target.closest('[data-pk-tab]');
       if (tb) {
         U.sfx.tap();

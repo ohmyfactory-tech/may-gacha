@@ -167,10 +167,19 @@
 
     U.$('#btnBackV').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
     U.$('#btnCabinVillage').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
-    U.$('#btnGuest').onclick = function () { U.sfx.open(); MV.flow.openGuestbook(hostNo); };
+    U.$('#btnGuest').onclick = function () {
+      U.sfx.open();
+      if (MV.roombooks) MV.roombooks.openGuestbook(hostNo);
+      else MV.flow.openGuestbook(hostNo);
+    };
     U.$('#btnDress').onclick = function () { onDress(); };
     var bb = U.$('#btnBinder');
-    if (bb) bb.onclick = function () { onBinder(); };
+    if (bb) bb.onclick = function () {
+      if (!MV.roombooks) { onBinder(); return; }
+      if (!isMine()) { onBinder(); return; }      // 이웃집·특별관은 안내만
+      U.sfx.open();
+      MV.roombooks.openBinder(hostNo);
+    };
     U.$('#btnHelpC').onclick = function () { U.sfx.tap(); MV.flow.openHelp('cabin'); };
     U.$('#btnEdit').onclick = function () { U.sfx.tap(); toggleEdit(!editMode); };
     U.$('#btnEditDone').onclick = function () { U.sfx.tap(); toggleEdit(false); };
@@ -1209,6 +1218,7 @@
     renderPosters();
     renderZone();
     renderAdventCal();
+    if (MV.roombooks && MV.roombooks.renderProps) { try { MV.roombooks.renderProps(hostNo, isMine()); } catch (e) {} }
     applyFurn();
     applyTvColor();
     renderTvChips();

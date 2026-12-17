@@ -167,6 +167,16 @@
       },
       postTreeRot: function (row) {
         return call(TB.notes, { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: row });
+      },
+      /* v15 — 스레드 아이디로 이미 지은 집 찾기 (앞의 @ 는 있어도 없어도) */
+      findHouse: function (handle) {
+        var h = String(handle || '').replace(/^@+/, '');
+        if (!h) return Promise.resolve(null);
+        var one = function (v) {
+          return call(TB.houses + '?select=' + H_SEL + '&threads=eq.' + encodeURIComponent(v) + '&limit=1')
+            .then(function (rows) { return (Array.isArray(rows) && rows.length) ? rows[0] : null; }, function () { return null; });
+        };
+        return one(h).then(function (row) { return row || one('@' + h); });
       }
     };
   })();
@@ -383,8 +393,9 @@
       var k = String(Number(r.house_no));
       (byHouse[k] = byHouse[k] || []).push(rowNote(r));
     });
+    var hidden = (state.flags && Array.isArray(state.flags.hiddenNotes)) ? state.flags.hiddenNotes : [];
     Object.keys(byHouse).forEach(function (k) {
-      var remote = byHouse[k];
+      var remote = byHouse[k].filter(function (n) { return hidden.indexOf(n.id) < 0; });
       var seen = {};
       remote.forEach(function (n) { seen[n.id] = 1; });
       var local = state.guestbooks[k] || [];
@@ -1073,6 +1084,95 @@
         delete self._pendingNote[note.id];
       });
     },
+    /* v15 — 방 주인이 방명록 글 삭제 (공유 DB 행은 지우지 않고 이 기기에서 숨긴다) */
+    removeNote: function (no, id) {
+      var k = String(no);
+      var list = this.state.guestbooks[k] || [];
+      this.state.guestbooks[k] = list.filter(function (n) { return n.id !== id; });
+      if (!Array.isArray(this.state.flags.hiddenNotes)) this.state.flags.hiddenNotes = [];
+      if (this.state.flags.hiddenNotes.indexOf(id) < 0) this.state.flags.hiddenNotes.push(id);
+      this.save();
+      return true;
+    },
+
+    /* v15 — 🔑 이미 집이 있어요: 스레드 아이디로 내 집 불러오기
+       · 공유 DB(village_houses)에 그 스레드로 지은 집이 있으면 그 행을 그대로 복원
+       · ?cloud=off · 오프라인이면 이 기기 저장소의 집에서 찾는다 */
+    findHouseByThreads: function (handle) {
+      handle = String(handle || '').replace(/^@+/, '').trim().toLowerCase();
+      if (!handle) return Promise.resolve(null);
+      var self = this;
+      var local = this._localByThreads(handle);
+      if (!Cloud.on) return Promise.resolve(local ? { house: local, local: true } : null);
+      return Cloud.findHouse(handle).then(function (row) {
+        if (row) return { row: row, local: false };
+        return local ? { house: local, local: true } : null;
+      }, function () {
+        return local ? { house: local, local: true } : null;
+      });
+    },
+
+    _localByThreads: function (handle) {
+      var s = this.state, found = null;
+      Object.keys(s.houses || {}).forEach(function (k) {
+        var h = s.houses[k];
+        if (!h) return;
+        var t = String(h.threads || '').replace(/^@+/, '').toLowerCase();
+        if (t && t === handle) found = h;
+      });
+      return found;
+    },
+
+    /* 찾은 집을 내 집으로 세팅 (집 번호 · 스레드 ID · cabin_state 복원) */
+    adoptHouse: function (found) {
+      if (!found) return null;
+      var s = this.state;
+      if (found.row) {
+        var r = found.row, cs = (r.cabin_state && typeof r.cabin_state === 'object') ? r.cabin_state : {};
+        var no = Number(r.slot_no);
+        var nick = r.nick || ('@' + (r.threads || ''));
+        s.houses[String(no)] = rowHouse(r);
+        var me = draftMe({ nickname: nick, threads: r.threads || '', roof: r.roof || 'mint', door: r.door || 'wood' }, no, 0);
+        me.coins = Math.max(20, Number(me.coins) || 0);
+        me.equipped = Array.isArray(cs.equipped) ? cs.equipped : me.equipped;
+        me.posters = Array.isArray(cs.posters) && cs.posters.length ? cs.posters : me.posters;
+        me.cabinLayout = cs.cabinLayout || {};
+        me.book = cs.book || null;
+        me.flags = cs.flags || me.flags;
+        me.sosimiOutfit = cs.sosimiOutfit || null;
+        me.shelf = Array.isArray(cs.shelf) ? cs.shelf : me.shelf;
+        me.posterItems = Array.isArray(cs.posterItems) ? cs.posterItems : [];
+        me.pocaIds = Array.isArray(cs.pocaIds) ? cs.pocaIds : [];
+        me.customItems = Array.isArray(cs.custom) ? cs.custom : [];
+        me.stick = cs.stick || me.stick;
+        me.tvColor = cs.tvColor === 'pink' || cs.tvColor === 'purple' ? cs.tvColor : (r.tv_color === 'pink' ? 'pink' : 'purple');
+        s.me = normalize({ me: me, version: 2 }).me;
+        this._houseOwned = true;
+        this._pushedState = canon(cabinStateOf(s.me));
+        this.save();
+        return s.me;
+      }
+      var h = found.house;
+      if (!h) return null;
+      var no2 = Number(h.no);
+      var me2 = draftMe({ nickname: h.nick, threads: h.threads || '', roof: h.roof || 'mint', door: h.door || 'wood' }, no2, 0);
+      me2.coins = Math.max(20, Number(me2.coins) || 0);
+      if (Array.isArray(h.equipped)) me2.equipped = h.equipped;
+      if (Array.isArray(h.posters) && h.posters.length) me2.posters = h.posters;
+      if (h.cabinLayout) me2.cabinLayout = h.cabinLayout;
+      if (h.flags) me2.flags = h.flags;
+      if (Array.isArray(h.shelf)) me2.shelf = h.shelf;
+      if (Array.isArray(h.pocaIds)) me2.pocaIds = h.pocaIds;
+      if (Array.isArray(h.custom)) me2.customItems = h.custom;
+      if (h.stick) me2.stick = h.stick;
+      h.mine = true;
+      s.houses[String(no2)] = h;
+      s.me = normalize({ me: me2, version: 2 }).me;
+      this._houseOwned = null;
+      this.save();
+      return s.me;
+    },
+
     wroteToday: function (no, day) {
       var me = this.state.me;
       if (!me || !me.flags || !me.flags.wrote) return false;

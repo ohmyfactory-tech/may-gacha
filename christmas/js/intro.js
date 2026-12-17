@@ -17,14 +17,16 @@
 
   function refresh() {
     var me = MV.store.me();
-    var apply = U.$('#btnApply'), mine = U.$('#btnMyHouse');
+    var apply = U.$('#btnApply'), mine = U.$('#btnMyHouse'), rs = U.$('#btnRestore');
     if (me) {
       apply.style.display = 'none';
       mine.style.display = '';
       mine.textContent = '🏡 내 집 가기 (No. ' + U.pad3(me.no) + ')';
+      if (rs) rs.style.display = 'none';
     } else {
       apply.style.display = '';
       mine.style.display = 'none';
+      if (rs) rs.style.display = '';
     }
   }
 
@@ -32,6 +34,12 @@
     U.$('#btnApply').onclick = function () { U.sfx.tap(); MV.flow.openApply(); };
     U.$('#btnMyHouse').onclick = function () { U.sfx.open(); MV.app.goVillage(true); };
     U.$('#btnBrowse').onclick = function () { U.sfx.open(); MV.app.goVillage(false); };
+    var rs = U.$('#btnRestore');
+    if (rs) rs.onclick = function () {
+      U.sfx.open();
+      if (MV.restore) MV.restore.open();
+      else U.toast('잠시 뒤 다시 시도해 주세요');
+    };
     var mute = U.$('#btnSoundI');
     if (mute) mute.onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
   }
