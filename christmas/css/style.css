@@ -373,9 +373,12 @@ img{-webkit-user-drag:none;}
 .hs.ping{animation:ping 2.4s ease-in-out infinite;}
 /* v11 — 커진 트리(#fTree)가 핫스팟을 덮지 않게: 트리 핫스팟을 위로 올리고,
    가구 편집 모드에서는 핫스팟을 꺼서 트리를 골라 옮길 수 있게 한다 */
-#hsTree{z-index:12;}
-#cabin.furn-edit #hsTree{pointer-events:none;}
-#cabin.furn-edit #fTree{pointer-events:auto;cursor:pointer;}
+#hsTree{z-index:12;
+  /* v14 — 커진 화분 트리: 핫스팟을 나무 잎 삼각형 모양으로 잘라
+     빈 위쪽 모서리가 책상·벽 핫스팟을 덮지 않게 한다 */
+  clip-path:polygon(50% 2%, 44% 14%, 40% 26%, 33% 40%, 25% 56%, 12% 78%, 20% 86%, 31% 90%, 31% 97%, 69% 97%, 69% 90%, 80% 86%, 88% 78%, 75% 56%, 68% 40%, 60% 26%, 56% 14%);}
+/* 트리 그림 래퍼는 탭을 먹지 않는다(핫스팟이 받는다) — 커진 트리가 책상·TV 탭을 가리는 문제 방지 */
+#fTree{pointer-events:none;}
 @keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(255,214,120,0)}50%{box-shadow:0 0 0 8px rgba(255,214,120,.16)}}
 
 /* 좌우 이동 버튼 — 바닥 쪽 */
@@ -1273,16 +1276,21 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .zone-cell{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;
   border:0;background:none;padding:0;pointer-events:auto;border-radius:8px;
   transition:transform .16s cubic-bezier(.34,1.5,.64,1), background .2s, box-shadow .2s;}
-.zone-cell.mine:not(.has){background:rgba(255,244,220,.16);box-shadow:inset 0 0 0 2px rgba(214,170,110,.55);}
-.zone-cell.mine:not(.has):active{transform:scale(.94);background:rgba(255,232,190,.4);}
+/* v14 — 빈 칸은 투명 + 얇은 점선 + 작은 ＋ (핑크 선반이 그대로 보이게) */
+.zone-cell.mine:not(.has){background:transparent;border:1px dashed rgba(255,232,200,.42);
+  box-shadow:none;border-radius:6px;}
+.zone-cell.mine:not(.has):active{transform:scale(.94);background:rgba(255,240,214,.16);
+  border-color:rgba(255,238,210,.75);}
 .zone-cell.has:active{transform:scale(.94);}
-.zone-cell .zc-plus{font-size:22px;font-weight:900;color:#c9a06a;line-height:1;}
-.zone-cell .zc-word{font-size:8px;font-weight:900;color:#b8905f;letter-spacing:.4px;margin-top:1px;}
+.zone-cell .zc-plus{font-size:13px;font-weight:900;color:rgba(150,96,52,.62);line-height:1;}
+.zone-cell .zc-word{font-size:6px;font-weight:900;color:rgba(150,96,52,.5);letter-spacing:.3px;margin-top:1px;}
 /* v12 — 리본 진열장은 선반 사이가 얇다: 아이템을 잘라내지 않고 선반 위에 세운다 */
 .zone-cell .si img{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:auto;height:auto;
   max-width:100%;max-height:100%;object-fit:contain;}
 .zone-cell .si{overflow:visible;}
-.zone-cell .si-mag-cover{height:100%;}
+/* v14 — 칸을 꽉 채우고 살짝 넘쳐(선반 앞쪽에 선 느낌) 굿즈가 한눈에 보이게 */
+.zone-cell .si{transform:scale(1.18);transform-origin:50% 100%;}
+.zone-cell .si-mag-cover{width:84%;height:96%;}
 .zone-cell .si-voice{display:none;}   /* 진열장에서는 마이크 배지를 감춘다(선반에 떨어져 보임) */
 #cabin.furn-edit .zone-cell{pointer-events:none;}
 
@@ -1371,7 +1379,7 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .book-spot[data-state="half"] .bk-sticker,.book-spot[data-state="open"] .bk-sticker{opacity:0;transform:translateY(-70%) rotate(-3deg) scale(.92);}
 
 /* ---------- 트리 오너먼트 (3D 클레이 이미지) ---------- */
-.cabin-tree .mini.orn-img{width:21%;height:auto;transform:translate(-50%,-50%);object-fit:contain;
+.cabin-tree .mini.orn-img{width:16%;height:auto;transform:translate(-50%,-50%);object-fit:contain;
   filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));pointer-events:none;}
 .orn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
 .orn-pick{position:relative;border:2px solid #ecdcf2;background:linear-gradient(180deg,#fffdf8,#f6ecdc);border-radius:16px;
@@ -1389,13 +1397,11 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .orn-pick.adv{border-color:#f0d9b4;background:linear-gradient(180deg,#fffdf6,#fdf0da);}
 .orn-pick.adv img{width:70%;filter:drop-shadow(0 2px 4px rgba(120,70,20,.25));}
 
-/* 지훈존 책장 — 바닥 접지 그림자 + 바닥틀(방 배경과 사이로 벽이 새어 보이지 않게) */
-.zone-shelf:before{content:"";position:absolute;left:2%;right:2%;bottom:-3.4%;height:7%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(26,12,2,.62),rgba(26,12,2,0) 80%);pointer-events:none;z-index:0;}
-.zone-shelf:after{content:"";position:absolute;left:1.2%;right:1.2%;bottom:-4.6%;height:5.6%;
-  border-radius:0 0 8px 8px;pointer-events:none;z-index:0;
-  background:linear-gradient(180deg,#f6ebd7,#e3cfaf);
-  box-shadow:0 5px 9px rgba(24,10,2,.4), inset 0 1px 0 rgba(255,255,255,.7);}
+/* 지훈존 책장 — 바닥 접지 그림자 (v14: 가짜 바닥틀 제거, 진짜 마루에 서도록) */
+.zone-shelf:before{content:"";position:absolute;left:1.5%;right:1.5%;bottom:-3.4%;height:9%;border-radius:50%;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(closest-side at 50% 46%,rgba(16,6,1,.78),rgba(16,6,1,0) 74%),
+    radial-gradient(closest-side at 50% 54%,rgba(20,8,2,.34),rgba(20,8,2,0) 96%);}
 .zone-art{z-index:1;}
 .zone-cells{z-index:2;}
 

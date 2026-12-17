@@ -15,13 +15,15 @@
   var BW = (MV.data.ROOM && MV.data.ROOM.base) || IW;
   /* 기본 카메라 중심 — 예전 기본값(1672 기준 24.5%)과 같은 절대 위치 */
   var CAM_X = BW * 0.245;
-  var CAM_Y = IH * 0.52;
+  /* v14 — 세로는 방 높이를 꽉 채우므로(CAM_Y 없음) 가로 위치만 쓴다 */
   var pz = null, inited = false, hostNo = null, snowBuilt = false;
+  /* v14 — 클레이 화분 트리의 잎(화분 제외) 위 12자리: 위에서 아래로 4단 가지 끝
+     [가로%, 세로%] — 트리 그림(558×720) 기준 */
   var TREE_POS = [
-    [50, 32], [42, 44], [58, 44],
-    [34, 55], [66, 55], [50, 61],
-    [38, 70], [62, 70], [27, 81],
-    [73, 81], [44, 88], [56, 88]
+    [47, 17], [53, 23],
+    [36, 33], [50, 37],
+    [30, 49], [43, 53], [57, 53], [70, 49],
+    [24, 67], [39, 71], [61, 71], [76, 67]
   ];
 
   /* 가구 슬롯 ↔ DOM 래퍼 */
@@ -87,7 +89,7 @@
       minScale: 0.2, maxScale: 3,
       onTap: null
     });
-    pz.centerOn(CAM_X, CAM_Y, 0.44, false);
+    pz.centerOn(CAM_X, IH / 2, 0.44, false);
     applyCover();
     if (U.$('#panHint')) {
       setTimeout(function () { var e = U.$('#panHint'); if (e) e.classList.add('hide'); }, 9000);
@@ -176,7 +178,10 @@
     U.$('#hsFire').onclick = function () { U.sfx.tap(); onStocking(); };
     U.$('#hsClock').onclick = function () { U.sfx.tap(); MV.flow.openClock(); };
     U.$('#hsDesk').onclick = function () { U.sfx.tap(); onBookTap(); };
-    U.$('#hsTree').onclick = function () { U.sfx.tap(); onTreeTap(); };
+    U.$('#hsTree').onclick = function () {
+      if (editMode) { pickFurn('tree'); return; }   // v14 — 트리 그림은 탭을 받지 않으므로 핫스팟이 선택을 맡는다
+      U.sfx.tap(); onTreeTap();
+    };
 
     // '지훈존' 진열대 (빈 칸 그대로) — 칸 좌표를 미리 잡아 둔다
     renderZone();
@@ -203,31 +208,28 @@
     inited = true;
   }
 
-  /* 카메라 — 방 전체(1992px)가 화면보다 넓다 → 기본은 왼쪽(벽난로·책상·침대) */
+  /* 카메라 — v14: 방 높이가 화면 높이를 100% 채운다(위아래 빈 띠 0).
+     방이 화면보다 넓으므로 좌우 패닝만 허용하고 상하 여백은 0으로 고정한다. */
   function applyCover(keep) {
     var r = U.$('#cabinStage').getBoundingClientRect();
     if (!r.width || !r.height) {                       // 화면이 아직 안 잡혔으면 다음 프레임에
       setTimeout(function () { if (pz) applyCover(keep); }, 60);
       return;
     }
-    var fit = Math.max(r.width / IW, r.height / IH);
-    // 세로로 긴 화면(804×1624 등)에서 방이 가운데 가로 띠로 작아 보이지 않게
-    // 화면이 세로로 길수록 방을 조금 더 키워 화면을 채운다 (예전 0.54 상한)
-    // v11: 넓어진 방의 오른쪽 끝까지 밀었을 때 진열장+여백이 잘리지 않도록 0.59
-    var tall = Math.min(1.28, Math.max(1, (r.height / IH) / 1.2));
-    var cover = Math.max(0.40, Math.min(fit * 0.59 * tall, 1.28));
+    // cover = 화면을 빈틈없이 덮는 배율 (세로는 반드시 꽉 찬다)
+    var cover = Math.max(r.width / IW, r.height / IH);
     var before = pz.s;
-    pz.minScale = Math.max(r.width / IW, cover * 0.76);   // 두 손가락으로 조금 더 넓게 볼 수 있다
-    pz.maxScale = Math.min(cover * 2.6, 1.9);
+    pz.minScale = cover;                                  // 더 멀리(빈 띠) 볼 수 없다 — 좌우만
+    pz.maxScale = Math.min(cover * 2.2, 2.4);
     if (!keep || !before) {
       pz.s = cover;
       pz.resize(true);
-      pz.centerOn(CAM_X, CAM_Y, cover, false);
+      pz.centerOn(CAM_X, IH / 2, cover, false);
     } else {
       pz.vw = r.width; pz.vh = r.height;
       pz.s = Math.max(pz.minScale, Math.min(before, pz.maxScale));
       pz.clampPan(); pz.apply();
-      if (before < pz.minScale) pz.centerOn(CAM_X, CAM_Y, cover, false);
+      if (before < pz.minScale) pz.centerOn(CAM_X, IH / 2, cover, false);
     }
   }
 
@@ -247,7 +249,7 @@
   function panTo(frac) {
     if (!pz) return;
     panHintOff();
-    pz.centerOn(IW * Math.max(0, Math.min(1, frac)), IH * 0.55, pz.s, true);
+    pz.centerOn(IW * Math.max(0, Math.min(1, frac)), IH * 0.5, pz.s, true);
   }
 
   function panBy(frac) {

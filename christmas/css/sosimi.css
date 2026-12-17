@@ -431,9 +431,15 @@
       방 안 배지 글자는 평면 좌표(px) 기준으로 키운다. (화면에서는 약 0.48배)
    -------------------------------------------------------------------------- */
 .cabin-sosimi .sosimi-badge {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.3;
-  padding: 4px 13px;
-  top: -16%;
+  padding: 3px 11px;
+  /* v14 — 방이 세로를 꽉 채우며 확대되어 소심이가 방 왼쪽 끝에 걸린다:
+     배지를 가운데 정렬 대신 소심이 오른쪽 어깨 위에 달아 화면 밖으로 잘리지 않게 */
+  top: -12%;
+  left: 66%;
+  transform: none;
+  animation-name: sosimiFloatBadgeR;
   border-width: 2.5px;
 }
+@keyframes sosimiFloatBadgeR{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
