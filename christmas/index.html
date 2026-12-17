@@ -11,12 +11,12 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=21">
-<link rel="stylesheet" href="css/sosimi.css?v=21">
-<link rel="stylesheet" href="css/popupbook.css?v=21">
-<link rel="stylesheet" href="css/town.css?v=21">
-<link rel="stylesheet" href="css/cutgame.css?v=21">
-<link rel="stylesheet" href="css/binder.css?v=21">
+<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/sosimi.css?v=22">
+<link rel="stylesheet" href="css/popupbook.css?v=22">
+<link rel="stylesheet" href="css/town.css?v=22">
+<link rel="stylesheet" href="css/cutgame.css?v=22">
+<link rel="stylesheet" href="css/binder.css?v=22">
 </head>
 <body>
 <div id="app">
@@ -50,10 +50,12 @@
       <span class="ip-tape r"></span>
       <span class="ip-spark s1">✨</span>
       <span class="ip-spark s2">❄️</span>
-      <div class="ip-say" id="introSay" aria-label="산타 지훈의 인사">
-        <span class="say say-a">메이야 우리 마을에<br>놀러올래?</span>
-        <span class="say say-b">MAY 크리스마스!</span>
-      </div>
+    </div>
+
+    <!-- v12 — 말풍선은 산타 지훈 카드 위가 아니라 왼쪽 눈 언덕 빈 자리에 (꼬리는 사진 쪽으로) -->
+    <div class="ip-say" id="introSay" aria-label="산타 지훈의 인사">
+      <span class="say say-a">메이야 우리 마을에<br>놀러올래?</span>
+      <span class="say say-b">MAY 크리스마스!</span>
     </div>
 
     <div class="intro-wrap">
@@ -97,7 +99,7 @@
         <div id="plazaTree">
           <img src="assets/tree_cut.webp" alt="메이마을 큰 트리">
           <div class="treelight"></div>
-          <span class="tree-hint" id="treeHint">↔ 트리를 좌우로 돌려보세요</span>
+          <span class="tree-hint" id="treeHint">🎄 트리를 누르면 크게 돌려 볼 수 있어요</span>
         </div>
         <div id="houseLayer"></div>
         <div id="ornLayer"></div>
@@ -314,6 +316,9 @@
       <button class="dockbtn primary mini" id="btnEditDone">완료</button>
     </div>
 
+    <!-- v12 — 방 안 지훈 TV 바로 채널 버튼 (모달 없이 바로 튼다) -->
+    <div class="tv-chips" id="tvChipBar" role="group" aria-label="지훈 TV 채널 바로 틀기"></div>
+
     <div class="hud bottom dock4" style="gap:8px">
       <button class="dockbtn" id="btnGuest">📖 <span class="lbl">방명록</span></button>
       <button class="dockbtn" id="btnBinder">📒 <span class="lbl">바인더</span></button>
@@ -385,25 +390,25 @@
   </div>
 </div>
 
-<script src="js/data.js?v=21"></script>
-<script src="js/util.js?v=21"></script>
-<script src="js/sfx.js?v=21"></script>
-<script src="js/store.js?v=21"></script>
-<script src="js/music.js?v=21"></script>
-<script src="js/ui.js?v=21"></script>
-<script src="js/sosimi.js?v=21"></script>
-<script src="js/share.js?v=21"></script>
-<script src="js/pz.js?v=21"></script>
-<script src="js/intro.js?v=21"></script>
-<script src="js/flow.js?v=21"></script>
-<script src="js/village.js?v=21"></script>
-<script src="js/cabin.js?v=21"></script>
-<script src="js/popupbook.js?v=21" defer></script>
-<script src="js/market.js?v=21"></script>
-<script src="js/town.js?v=21"></script>
-<script src="js/cutgame.js?v=21"></script>
-<script src="js/binder.js?v=21"></script>
-<script src="js/admin.js?v=21"></script>
-<script src="js/app.js?v=21"></script>
+<script src="js/data.js?v=22"></script>
+<script src="js/util.js?v=22"></script>
+<script src="js/sfx.js?v=22"></script>
+<script src="js/store.js?v=22"></script>
+<script src="js/music.js?v=22"></script>
+<script src="js/ui.js?v=22"></script>
+<script src="js/sosimi.js?v=22"></script>
+<script src="js/share.js?v=22"></script>
+<script src="js/pz.js?v=22"></script>
+<script src="js/intro.js?v=22"></script>
+<script src="js/flow.js?v=22"></script>
+<script src="js/village.js?v=22"></script>
+<script src="js/cabin.js?v=22"></script>
+<script src="js/popupbook.js?v=22" defer></script>
+<script src="js/market.js?v=22"></script>
+<script src="js/town.js?v=22"></script>
+<script src="js/cutgame.js?v=22"></script>
+<script src="js/binder.js?v=22"></script>
+<script src="js/admin.js?v=22"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>

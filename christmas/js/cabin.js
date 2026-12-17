@@ -59,6 +59,19 @@
     return (k && MV.data.FURN.slots[k]) || null;
   }
 
+  /* v12 — 트리 자리 이동(침대 앞 → 벽난로 앞 왼쪽 마루).
+     예전 기본값(floorR)에 그대로 있는 트리는 새 자리로 한 번만 옮긴다. */
+  function migrateTreeSlot() {
+    var me = S.me();
+    if (!me || !isMine()) return;
+    me.flags = me.flags || {};
+    if (me.flags.treeSlotV12) return;
+    var map = layout();
+    if (map && map.tree === 'floorR') delete map.tree;
+    me.flags.treeSlotV12 = true;
+    S.save();
+  }
+
   function setup() {
     var plane = U.$('#cabinPlane');
     plane.style.width = IW + 'px';
@@ -168,21 +181,23 @@
     // '지훈존' 진열대 (빈 칸 그대로) — 칸 좌표를 미리 잡아 둔다
     renderZone();
 
-    // 벽걸이 어드벤트 달력 — 도어(서랍) 탭은 그 날짜를 바로 열고,
-    // 빈 곳(그림)을 누르면 전체 보기 모달을 연다
-    bindAdventDoors();
+    // 벽걸이 어드벤트 달력 — v12: 방 안에서는 달력 전체가 하나의 버튼이다.
+    // (작은 서랍을 잘못 누르지 않게) 누르면 크게 확대된 달력 모달이 열린다.
     var advc = U.$('#advCalendar');
-    if (advc) advc.addEventListener('click', function (e) {
-      if (editMode) return;
-      e.stopPropagation();
-      if (!isMine()) {
-        U.sfx.error();
-        U.toast('어드벤트 달력은 내 방에서 열 수 있어요 🎄 내 오두막에서 문을 열어 보세요', 2600);
-        return;
-      }
-      U.sfx.open();
-      MV.flow.openAdvent();
-    });
+    if (advc && !advc.dataset.bound) {
+      advc.dataset.bound = '1';
+      advc.addEventListener('click', function (e) {
+        if (editMode) return;
+        e.stopPropagation();
+        if (!isMine()) {
+          U.sfx.error();
+          U.toast('어드벤트 달력은 내 방에서 열 수 있어요 🎄 내 오두막에서 문을 열어 보세요', 2600);
+          return;
+        }
+        U.sfx.open();
+        MV.flow.openAdventZoom();
+      });
+    }
 
     w.addEventListener('resize', function () { if (pz) { applyCover(true); } });
     inited = true;
@@ -343,26 +358,41 @@
     el.insertAdjacentHTML('beforeend', html);
   }
 
-  /* ---------- 양말 ---------- */
+  /* ---------- 양말 ----------
+     v12 — '평생 1회 고정'을 '매일 새로 뽑히는 오늘의 운세'로. (날짜가 바뀌면 다시 뽑는다) */
+  function fortuneDayKey() {
+    var t = U.kstParts();
+    return t.y + '-' + (t.mo < 10 ? '0' : '') + t.mo + '-' + (t.d < 10 ? '0' : '') + t.d;
+  }
   function onStocking() {
     if (!isMine()) { U.toast('이 양말은 주인만 열어볼 수 있어요 🧦'); U.sfx.error(); return; }
     var me = S.me();
-    if (!me.flags.fortune) {
-      me.flags.fortune = Math.floor(Math.random() * MV.data.FORTUNES.length);
+    me.flags = me.flags || {};
+    var N = (MV.data.FORTUNES || []).length;
+    if (!N) return;
+    var day = fortuneDayKey();
+    var fresh = (me.flags.fortuneDay !== day) || me.flags.fortune == null;
+    if (fresh) {
+      var prev = me.flags.fortune;
+      var i = Math.floor(Math.random() * N);
+      if (N > 1 && i === prev) i = (i + 1) % N;      // 어제와 똑같은 운세는 피한다
+      me.flags.fortune = i;
+      me.flags.fortuneDay = day;
       S.save();
       U.sfx.good();
     }
-    var f = MV.data.FORTUNES[me.flags.fortune];
+    var f = MV.data.FORTUNES[me.flags.fortune] || MV.data.FORTUNES[0];
+    var t2 = U.kstParts();
     MV.ui.modal({
       title: '🧦 양말 속 편지',
-      sub: '산타 지훈이 남긴 12월의 운세',
+      sub: '산타 지훈이 남긴 오늘의 운세 · ' + t2.mo + '월 ' + t2.d + '일',
       body:
         '<div style="background:#fff;border-radius:18px;padding:18px;border:2px dashed #f0cf9a;text-align:center">' +
         '<div style="font-size:38px;margin-bottom:6px">🎁</div>' +
         '<div style="font-size:16px;font-weight:900;color:#2f5b46;margin-bottom:8px">' + U.esc(f.t) + '</div>' +
         '<div style="font-size:13.5px;line-height:1.75;color:#5a4636;white-space:pre-wrap">' + U.esc(f.d) + '</div>' +
         '</div>' +
-        '<p class="note">양말은 한 번만 열 수 있어요.</p>'
+        '<p class="note">매일 새로운 오늘의 운세가 들어 있어요 🧦</p>'
     });
   }
 
@@ -766,7 +796,7 @@
   }
 
   /* ---------- 방 안 TV (유튜브 직접 재생) ---------- */
-  var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null, tvFallback = false;
+  var tvApiP = null, tvPlayer = null, tvNow = -1, tvWatch = null, tvFallback = false, tvIframe = false;
 
   /* ---------- TV 색상 (purple | pink) ----------
      내 오두막이면 내 설정(me.tvColor), 이웃집 구경이면 그 집 주인이 저장한
@@ -821,8 +851,96 @@
   function killPlayer() {
     if (tvPlayer && tvPlayer.destroy) { try { tvPlayer.destroy(); } catch (e) {} }
     tvPlayer = null;
+    tvIframe = false;
     var slot = U.$('#tvRoomPlayer');
     if (slot) slot.innerHTML = '';
+  }
+
+  /* 사용자 제스처가 살아 있는 동안 바로 재생기를 붙인다 (iOS 자동재생 차단 방지) */
+  function mountYtPlayer(i, item) {
+    var YT = w.YT;
+    var slot = U.$('#tvRoomPlayer');
+    if (!slot || !YT || !YT.Player) return false;
+    slot.innerHTML = '<div id="tvYtHost"></div>';
+    tvIframe = false;
+    try {
+      tvPlayer = new YT.Player('tvYtHost', {
+        videoId: item.yt,
+        playerVars: {
+          autoplay: 1, playsinline: 1, controls: 0, rel: 0, fs: 0,
+          modestbranding: 1, iv_load_policy: 3, disablekb: 1
+        },
+        events: {
+          onReady: function (ev) {
+            try { ev.target.setVolume(100); ev.target.playVideo(); } catch (err) {}
+          },
+          onStateChange: function (ev) {
+            if (ev.data === 1) {
+              // 실제로 재생이 흐르고 있는지 확인한 뒤에만 대기 화면을 걷는다
+              setTimeout(function () {
+                var ok = false;
+                try { ok = ev.target.getCurrentTime() > 0.15; } catch (e3) { ok = false; }
+                if (!ok) return;
+                var st = U.$('#tvStandby');
+                if (st) { st.classList.add('hide'); st.classList.remove('loading'); }
+                var p = U.$('#tvRoomPoster');
+                if (p) p.hidden = true;
+                if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+              }, 800);
+            }
+            if (ev.data === 0) {
+              standbyText('JIHOON<br>TV', '다음 채널을 골라 주세요');
+              var sd = U.$('#tvStandby');
+              if (sd) sd.classList.remove('hide');
+              var p2 = U.$('#tvRoomPoster');
+              if (p2) { p2.hidden = false; p2.innerHTML = '<span>▶</span>'; }
+            }
+          },
+          onError: function (ev) {
+            try { console.warn('[tv] yt error', ev.data); } catch (e2) {}
+            // 임베드가 막힌 영상(101/150 등) → TV 화면에 썸네일 + '유튜브로 열기' 폴백
+            if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+            tvFallback = true;
+            tvNow = i;
+            var st2 = U.$('#tvStandby');
+            if (st2) { st2.classList.add('hide'); st2.classList.remove('loading'); }
+            var p2 = U.$('#tvRoomPoster');
+            if (p2) {
+              p2.hidden = false;
+              p2.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg)';
+              p2.innerHTML = '<span>↗</span>';
+            }
+            var tv = U.$('#retroTv');
+            if (tv) { tv.classList.remove('tv-on'); tv.classList.add('has-video'); }
+            var cbtn = U.$('#tvChBtn');
+            if (cbtn) cbtn.textContent = '유튜브로 열기 ↗';
+            U.sfx.pop();
+            U.toast('임베드가 막힌 영상이에요 · TV를 누르면 유튜브로 열려요', 2800);
+          }
+        }
+      });
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  /* YT API 가 아직 준비되지 않았을 때 — 제스처 안에서 iframe 을 동기로 붙여 바로 재생 */
+  function mountIframe(i, item) {
+    var slot = U.$('#tvRoomPlayer');
+    if (!slot) return false;
+    tvPlayer = null;
+    tvIframe = true;
+    var q = 'autoplay=1&playsinline=1&controls=0&rel=0&fs=0&modestbranding=1&iv_load_policy=3&disablekb=1';
+    slot.innerHTML = '<iframe id="tvFrame" class="tv-frame" src="https://www.youtube.com/embed/' + item.yt + '?' + q +
+      '" title="지훈 TV" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
+    setTimeout(function () {
+      if (tvNow !== i || !tvIframe) return;
+      var st = U.$('#tvStandby'); if (st) { st.classList.add('hide'); st.classList.remove('loading'); }
+      var p = U.$('#tvRoomPoster'); if (p) p.hidden = true;
+    }, 1400);
+    return true;
   }
 
   function tvScreenEls() {
@@ -880,75 +998,16 @@
       standbyText('JIHOON<br>TV', '▶ 다시 눌러 재생');
     }, 7000);
 
-    loadYt().then(function (YT) {
-      if (!YT || !YT.Player) {
-        standbyText('JIHOON<br>TV', '▶ 다시 눌러 재생');
-        U.toast('TV 신호를 못 잡았어요 · TV를 한 번 더 눌러 주세요', 2600);
-        tvNow = -1;
-        return;
-      }
-      var slot = U.$('#tvRoomPlayer');
-      if (!slot) return;
-      slot.innerHTML = '<div id="tvYtHost"></div>';
-      try {
-        tvPlayer = new YT.Player('tvYtHost', {
-          videoId: item.yt,
-          playerVars: {
-            autoplay: 1, playsinline: 1, controls: 0, rel: 0, fs: 0,
-            modestbranding: 1, iv_load_policy: 3, disablekb: 1
-          },
-          events: {
-            onReady: function (ev) {
-              try { ev.target.setVolume(100); ev.target.playVideo(); } catch (err) {}
-            },
-            onStateChange: function (ev) {
-              if (ev.data === 1) {
-                // 실제로 재생이 흐르고 있는지 확인한 뒤에만 대기 화면을 걷는다
-                setTimeout(function () {
-                  var ok = false;
-                  try { ok = ev.target.getCurrentTime() > 0.15; } catch (e3) { ok = false; }
-                  if (!ok) return;
-                  var st = U.$('#tvStandby');
-                  if (st) { st.classList.add('hide'); st.classList.remove('loading'); }
-                  var p = U.$('#tvRoomPoster');
-                  if (p) p.hidden = true;
-                  if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
-                }, 800);
-              }
-              if (ev.data === 0) {
-                standbyText('JIHOON<br>TV', '다음 채널을 골라 주세요');
-                var sd = U.$('#tvStandby');
-                if (sd) sd.classList.remove('hide');
-                var p2 = U.$('#tvRoomPoster');
-                if (p2) { p2.hidden = false; p2.innerHTML = '<span>▶</span>'; }
-              }
-            },
-            onError: function (ev) {
-              try { console.warn('[tv] yt error', ev.data); } catch (e2) {}
-              // 임베드가 막힌 영상(101/150 등) → TV 화면에 썸네일 + '유튜브로 열기' 폴백
-              if (tvWatch) { clearTimeout(tvWatch); tvWatch = null; }
-              tvFallback = true;
-              tvNow = i;
-              var st2 = U.$('#tvStandby');
-              if (st2) { st2.classList.add('hide'); st2.classList.remove('loading'); }
-              var p2 = U.$('#tvRoomPoster');
-              if (p2) {
-                p2.hidden = false;
-                p2.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + item.yt + '/hqdefault.jpg)';
-                p2.innerHTML = '<span>↗</span>';
-              }
-              var tv = U.$('#retroTv');
-              if (tv) { tv.classList.remove('tv-on'); tv.classList.add('has-video'); }
-              if (btnon) btnon.textContent = '유튜브로 열기 ↗';
-              U.sfx.pop();
-              U.toast('임베드가 막힌 영상이에요 · TV를 누르면 유튜브로 열려요', 2800);
-            }
-          }
-        });
-      } catch (err) {
-        standbyText('JIHOON<br>TV', '다른 채널을 골라 주세요');
-      }
-    });
+    // v12 — 제스처가 살아 있는 지금, 동기적으로 재생기를 붙인다.
+    // (예전엔 loadYt().then 안에서 만들어 iOS 가 자동재생을 막았다)
+    markTvChip(i);
+    if (w.YT && w.YT.Player) {
+      if (!mountYtPlayer(i, item)) mountIframe(i, item);
+    } else {
+      // API 가 아직이면 iframe 으로 즉시 재생. 뒤에서 API 만 미리 준비해둔다
+      mountIframe(i, item);
+      loadYt();
+    }
   }
 
   function stopTv(silent) {
@@ -972,6 +1031,7 @@
   }
 
   function tvPlaying() {
+    if (tvIframe) return true;                 // iframe 은 재생 상태를 읽을 수 없다 — 붙었으면 재생 중으로 본다
     if (!tvPlayer) return false;
     try { return tvPlayer.getPlayerState() === 1; } catch (e) { return false; }
   }
@@ -1013,11 +1073,47 @@
 
   function tvState() { return { i: tvNow, playing: tvPlaying() }; }
 
+  /* ---------- v12 — 방 안 지훈 TV 바로 채널 버튼 ---------- */
+  function renderTvChips() {
+    var bar = U.$('#tvChipBar'); if (!bar) return;
+    var PL = MV.data.TV_PLAYLIST.list || [];
+    var h = '';
+    PL.forEach(function (v, i) {
+      h += '<button type="button" class="tc" data-i="' + i + '" aria-label="' + U.esc(v.t) + '">' +
+        '<b>' + (i + 1) + '</b><span class="tc-em">' + v.em + '</span></button>';
+    });
+    h += '<button type="button" class="tc gear" id="tvChipSet" aria-label="TV 설정">⚙</button>';
+    bar.innerHTML = h;
+    if (!bar.dataset.bound) {
+      bar.dataset.bound = '1';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.tc');
+        if (!b) return;
+        e.stopPropagation();
+        if (b.id === 'tvChipSet') { U.sfx.open(); MV.flow.openTv(); return; }
+        var i = parseInt(b.dataset.i, 10);
+        if (!(i >= 0)) return;
+        U.sfx.pop();
+        playChannel(i);
+      });
+    }
+    markTvChip(tvNow);
+  }
+  function markTvChip(i) {
+    var bar = U.$('#tvChipBar'); if (!bar) return;
+    Array.prototype.forEach.call(bar.querySelectorAll('.tc[data-i]'), function (b) {
+      b.classList.toggle('on', String(i) === b.dataset.i);
+    });
+  }
+  /* 오두막에 들어오면 유튜브 API 를 미리 받아 둔다 — 채널을 누를 때 바로 재생되게 */
+  function warmYt() { try { loadYt(); } catch (e) {} }
+
   /* ---------- 벽걸이 어드벤트 달력 (새 아트 · 침대 위 벽면 · 1~24일) ----------
      v11: 그림(assets/adv_calendar.webp)을 통째로 쓰고, 그림 속 서랍 위치
      (MV.data.ADVENT_CAL 의 cols/rows %)에 투명 도어를 얹는다.
-     도어는 상태(오늘/열림/잠김)만 칠하고, 숫자는 그림에 인쇄된 것을 그대로 쓴다. */
-  var AC_POS = { l: 52.2, t: 7.6, w: 20.4, h: 33.0 };
+     도어는 상태(오늘/열림/잠김)만 칠하고, 숫자는 그림에 인쇄된 것을 그대로 쓴다.
+     v12: 방 안 달력은 지훈 TV와 비슷한 크기로 작게 — 누르면 확대 모달에서 연다. */
+  var AC_POS = { l: 57.2, t: 12.0, w: 10.4, h: 16.7 };
   function adventCalCfg() {
     var C = MV.data.ADVENT_CAL || {};
     if (!C.max) C = { max: 24, art: 'assets/adv_calendar.webp',
@@ -1027,26 +1123,16 @@
              { t: 64.97, h: 7.95 }, { t: 74.03, h: 8.04 }, { t: 83.16, h: 8.04 }] };
     return C;
   }
-  /* 달력 위 도어(서랍) 24칸 + 25일 선물상자 핫스팟 */
-  function renderAdventCal() {
-    var el = U.$('#advCalendar'); if (!el) return;
+  /* 달력 위 도어(서랍) 24칸 + 25일 선물상자 마크업 — 방 달력과 확대 모달이 같이 쓴다 */
+  function adventDoorsHTML() {
     var C = adventCalCfg();
-    el.style.left = AC_POS.l + '%';
-    el.style.top = AC_POS.t + '%';
-    el.style.width = AC_POS.w + '%';
-    el.style.height = AC_POS.h + '%';
-    el.classList.add('art');
-    var im = el.querySelector('.ac-art');
-    if (im && C.art && im.getAttribute('src') !== C.art) im.setAttribute('src', C.art);
-    var grid = U.$('#acGrid'); if (!grid) return;
     var t = U.kstParts();
     var max = C.max || 24;
     var today = (t.mo === 12 && t.d >= 1) ? t.d : 0;
-    var opened = 0, h = '';
+    var h = '';
     var nCol = C.cols.length;
     for (var d = 1; d <= max; d++) {
       var has = !!(S.adventHas && S.adventHas(d));
-      if (has) opened++;
       var c = C.cols[(d - 1) % nCol];
       var r = C.rows[Math.floor((d - 1) / nCol)] || C.rows[0];
       var cls = 'ac-door' + (has ? ' opened' : '') + (d === today ? ' today' : '') + ((today && d > today) ? ' locked' : '');
@@ -1061,33 +1147,34 @@
     h += '<i class="ac-gift' + (gHas ? ' opened' : '') + (gOpen ? ' today' : ' locked') + '" data-day="' + gDay + '"' +
       ' role="img" aria-label="12월 ' + gDay + '일 선물상자"' +
       ' style="left:' + G.l + '%;top:' + G.t + '%;width:' + G.w + '%;height:' + G.h + '%"></i>';
-    grid.innerHTML = h;
-    var cnt = U.$('#acCount'); if (cnt) cnt.textContent = opened + ' / ' + max;
+    return h;
+  }
+  function adventOpenedCount() {
+    var C = adventCalCfg();
+    var max = C.max || 24, n = 0;
+    for (var d = 1; d <= max; d++) if (S.adventHas && S.adventHas(d)) n++;
+    return { opened: n, max: max };
+  }
+  function renderAdventCal() {
+    var el = U.$('#advCalendar'); if (!el) return;
+    var C = adventCalCfg();
+    el.style.left = AC_POS.l + '%';
+    el.style.top = AC_POS.t + '%';
+    el.style.width = AC_POS.w + '%';
+    el.style.height = AC_POS.h + '%';
+    el.classList.add('art');
+    var im = el.querySelector('.ac-art');
+    if (im && C.art && im.getAttribute('src') !== C.art) im.setAttribute('src', C.art);
+    var grid = U.$('#acGrid'); if (!grid) return;
+    grid.innerHTML = adventDoorsHTML();
+    var cnt = U.$('#acCount');
+    if (cnt) { var oc = adventOpenedCount(); cnt.textContent = oc.opened + ' / ' + oc.max; }
     el.classList.toggle('mine', isMine());
-    el.dataset.max = String(max);
+    el.dataset.max = String(C.max || 24);
   }
 
-  /* 달력 안 도어·선물상자 탭 — 그 날짜를 바로 연다(미래는 안내, 이미 연 날은 다시 보기) */
-  function bindAdventDoors() {
-    var grid = U.$('#acGrid');
-    if (!grid || grid.dataset.bound) return;
-    grid.dataset.bound = '1';
-    grid.addEventListener('click', function (e) {
-      var cell = e.target.closest && e.target.closest('[data-day]');
-      if (!cell) return;
-      e.stopPropagation();
-      e.preventDefault();
-      if (editMode) return;
-      if (!isMine()) {
-        U.sfx.error();
-        U.toast('어드벤트 달력은 내 방에서 열 수 있어요 🎄 내 오두막에서 문을 열어 보세요', 2600);
-        return;
-      }
-      var d = parseInt(cell.dataset.day, 10);
-      if (!d) return;
-      if (MV.flow && MV.flow.openAdventDay) MV.flow.openAdventDay(d);
-    });
-  }
+  /* v12 — 방 달력은 통째로 하나의 버튼이므로 서랍별 탭은 두지 않는다.
+     (확대 모달의 서랍 탭은 flow.openAdventZoom 이 직접 연결한다) */
 
   /* ---------- 홈 ---------- */
   function setHost(no) {
@@ -1104,6 +1191,7 @@
     }
     nm.onclick = function () { if (hostNo) MV.flow.openHouse(hostNo); };
     U.$('#cabin').classList.toggle('special', isSpecial());
+    migrateTreeSlot();
 
     if (!inited) setup();
     else applyCover(false);
@@ -1121,6 +1209,8 @@
     renderAdventCal();
     applyFurn();
     applyTvColor();
+    renderTvChips();
+    warmYt();
     var cs = clockState();
     setClockHands(cs.h, cs.m);
 
@@ -1161,10 +1251,14 @@
     renderDecor: renderDecor,
     renderPosters: renderPosters, postersFor: postersFor,
     playChannel: playChannel, stopTv: stopTv, tvState: tvState, tvYoutubeUrl: tvYoutubeUrl,
+    renderTvChips: renderTvChips, warmYt: warmYt,
     tvColor: tvColor, setTvColor: setTvColor, toggleTvColor: toggleTvColor, applyTvColor: applyTvColor,
     applyFurn: applyFurn, toggleEdit: toggleEdit,
     zoneCell: zoneCell, renderShelf: renderShelf, panTo: panTo, renderAdventCal: renderAdventCal,
+    adventDoorsHTML: adventDoorsHTML, adventOpenedCount: adventOpenedCount,
+    adventCalCfg: adventCalCfg, AC_POS: AC_POS,
     get host() { return hostNo; },
-    get editing() { return editMode; }
+    get editing() { return editMode; },
+    get pzView() { return pz; }
   };
 })(window, document);

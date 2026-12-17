@@ -190,6 +190,7 @@ img{-webkit-user-drag:none;}
   .intro-btns{margin-top:20px;gap:9px;}
   .intro-btns .cbtn{padding:13px 16px;font-size:14.5px;}
   .intro-photo{width:33vw;bottom:4dvh;}
+  #intro .ip-say{right:calc(4vw + 33vw + 13px);bottom:11.5dvh;max-width:min(62vw,290px);}
   .sleigh-glide{bottom:9dvh;width:44vw;}
 }
 
@@ -209,7 +210,7 @@ img{-webkit-user-drag:none;}
 #houseLayer,#ornLayer{position:absolute;inset:0;pointer-events:none;}
 .house,.jhouse,.snowman-spot,.orn{pointer-events:auto;}
 
-#plazaTree{position:absolute;width:520px;height:900px;pointer-events:auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;}
+#plazaTree{position:absolute;width:520px;height:900px;pointer-events:auto;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}}
 #plazaTree img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 26px rgba(20,40,60,.26));pointer-events:none;-webkit-user-drag:none;}
 .treelight{position:absolute;inset:0;pointer-events:none;border-radius:50%;
   background:radial-gradient(circle at 50% 42%, rgba(255,226,150,.32), transparent 62%);animation:treeglow 4s ease-in-out infinite;}
@@ -925,6 +926,8 @@ img{-webkit-user-drag:none;}
   .intro-btns{flex-direction:row;justify-content:center;}
   .intro-photo{width:auto;max-width:none;right:8vw;bottom:9dvh;}
   .ip-frame{width:220px;}
+  #intro .ip-say{right:calc(8vw + 220px + 6px);bottom:21dvh;max-width:300px;}
+  #intro .ip-say .say{font-size:14.5px;padding:11px 16px;border-radius:18px;}
 }
 @media (min-width:900px){
   .intro-wrap{padding-bottom:calc(var(--safe-b) + 16dvh);}
@@ -933,6 +936,46 @@ img{-webkit-user-drag:none;}
   .moon{right:14%;top:9%;width:110px;height:110px;}
   .intro-photo{right:10vw;bottom:12dvh;}
 }
+
+/* ============================================================
+   v12 — 마을 메인트리 확대 모달 (마을 화면에서는 돌리지 않고 여기서만)
+   ============================================================ */
+.modal.treezoom{max-width:min(560px,96vw);max-height:94dvh;padding:12px 10px calc(12px + var(--safe-b)*.4);}
+.modal.treezoom h2{font-size:17px;}
+.modal.treezoom .sub{margin-bottom:8px;}
+.tz-stage{position:relative;margin:0 auto;height:min(70dvh,680px);aspect-ratio:500/875;
+  touch-action:none;border-radius:18px;cursor:grab;
+  background:radial-gradient(60% 40% at 50% 12%, rgba(255,234,180,.28), transparent 70%);}
+.tz-stage.dragging{cursor:grabbing;}
+.tz-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;
+  filter:drop-shadow(0 14px 22px rgba(10,25,45,.35));}
+.tz-orns{position:absolute;inset:0;pointer-events:none;}
+.tz-orn{pointer-events:auto;-webkit-tap-highlight-color:transparent;}
+.modal.treezoom .note{font-size:11.5px;line-height:1.6;margin:8px 2px 0;}
+.modal.treezoom .mrow{margin-top:10px;}
+
+/* ============================================================
+   v12 — 방 안 지훈 TV 바로 채널 버튼 (모달 없이 바로 튼다)
+   ============================================================ */
+.tv-chips{position:absolute;left:68px;right:68px;bottom:calc(var(--safe-b) + 85px);z-index:23;
+  display:flex;align-items:center;justify-content:center;gap:1px;pointer-events:none;
+  padding:2px 0;}
+.tv-chips::-webkit-scrollbar{display:none;}
+.tv-chips .tc{pointer-events:auto;flex:0 0 auto;display:flex;align-items:center;gap:1px;height:30px;
+  padding:0 5px;border-radius:10px;border:1.3px solid rgba(255,246,226,.5);
+  background:rgba(30,17,14,.68);color:#ffeccd;font-size:10.5px;font-weight:900;font-family:inherit;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 12px rgba(0,0,0,.35);
+  transition:transform .12s, background .2s, box-shadow .2s;letter-spacing:-.2px;line-height:1;}
+.tv-chips .tc:active{transform:scale(.93);}
+.tv-chips .tc b{font-size:9px;color:#ffd98a;font-weight:900;}
+.tv-chips .tc .tc-em{font-size:11px;}
+.tv-chips .tc.on{background:linear-gradient(180deg,#ffe4a6,#dfa63f);color:#3f2606;
+  border-color:rgba(255,252,240,.92);box-shadow:0 0 0 2px rgba(255,226,160,.45),0 6px 14px rgba(0,0,0,.4);}
+.tv-chips .tc.on b{color:#8a5308;}
+.tv-chips .tc.gear{padding:0 6px;font-size:12px;}
+#cabin.furn-edit .tv-chips{opacity:0;pointer-events:none;}
+@media (max-width:370px){ .tv-chips{left:60px;right:60px;gap:0;} .tv-chips .tc{padding:0 4px;} }
 
 /* ============================================================
    v2.2 — 시간대 분위기 / 빈 터 팻말 / 눈사람 / 상점·방명록·어드벤트
@@ -1205,17 +1248,23 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
   .sign-title .st3{font-size:12px;padding:3px 9px;}
 }
 
-/* ---------- 산타 지훈 말풍선 (두 멘트 번갈아) ---------- */
-.ip-say{position:absolute;left:50%;bottom:106%;transform:translateX(-46%);z-index:3;pointer-events:none;
-  width:max-content;max-width:64vw;}
-.ip-say .say{display:block;padding:9px 13px;border-radius:16px;font-size:12.5px;font-weight:900;line-height:1.35;
+/* ---------- 산타 지훈 말풍선 (두 멘트 번갈아) ----------
+   v12 — 사진 위에 붙어 버튼·하단 문구를 덮던 것을, 사진 왼쪽 눈 언덕 빈 자리로 옮겼다.
+   꼬리는 오른쪽(산타 지훈 사진 쪽)을 향한다. */
+.ip-say{position:absolute;right:calc(4vw + 35vw + 13px);bottom:17dvh;z-index:9;pointer-events:none;
+  width:max-content;max-width:min(60vw,290px);transform:rotate(-2deg);
+  animation:sayfloat 7.4s ease-in-out infinite;}
+@keyframes sayfloat{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-5px)}}
+.ip-say .say{display:block;width:100%;padding:9px 13px;border-radius:16px;font-size:12.5px;font-weight:900;line-height:1.35;
   letter-spacing:-.3px;color:#4a2f1c;background:linear-gradient(180deg,#fffdf7,#fdf0d8);
-  border:1.6px solid #ffd9a0;box-shadow:0 8px 18px rgba(20,10,0,.4),inset 0 1px 0 #fff;text-align:center;}
+  border:1.6px solid #ffd9a0;box-shadow:0 8px 18px rgba(20,10,0,.4),inset 0 1px 0 #fff;text-align:center;box-sizing:border-box;}
 .ip-say .say-a{position:relative;animation:sayA 5.6s ease-in-out infinite;}
 .ip-say .say-b{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;
   animation:sayB 5.6s ease-in-out infinite;}
-.ip-say:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:6px;width:0;height:0;
-  border:9px solid transparent;border-top-color:#fdf0d8;border-bottom:0;filter:drop-shadow(0 2px 0 #ffd9a0);}
+/* 꼬리 — 오른쪽(산타 지훈 쪽)을 향해 살짝 아래로 */
+.ip-say:after{content:"";position:absolute;right:-9px;bottom:19px;width:0;height:0;
+  border:10px solid transparent;border-left-color:#fdf0d8;border-right:0;
+  filter:drop-shadow(2.5px 0 0 #ffd9a0);}
 @keyframes sayA{0%,44%{opacity:1;transform:none}50%,92%{opacity:0;transform:translateY(-3px)}100%{opacity:1}}
 @keyframes sayB{0%,44%{opacity:0;transform:translateX(-50%) translateY(-3px)}50%,92%{opacity:1;transform:translateX(-50%)}100%{opacity:0}}
 
@@ -1229,6 +1278,12 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .zone-cell.has:active{transform:scale(.94);}
 .zone-cell .zc-plus{font-size:22px;font-weight:900;color:#c9a06a;line-height:1;}
 .zone-cell .zc-word{font-size:8px;font-weight:900;color:#b8905f;letter-spacing:.4px;margin-top:1px;}
+/* v12 — 리본 진열장은 선반 사이가 얇다: 아이템을 잘라내지 않고 선반 위에 세운다 */
+.zone-cell .si img{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:auto;height:auto;
+  max-width:100%;max-height:100%;object-fit:contain;}
+.zone-cell .si{overflow:visible;}
+.zone-cell .si-mag-cover{height:100%;}
+.zone-cell .si-voice{display:none;}   /* 진열장에서는 마이크 배지를 감춘다(선반에 떨어져 보임) */
 #cabin.furn-edit .zone-cell{pointer-events:none;}
 
 /* 공통 아이템 아트 */
@@ -1381,3 +1436,22 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
   font-size:9.5px;font-weight:900;color:#6b4a2a;letter-spacing:.2px;
   background:rgba(255,248,232,.93);border:1.4px solid rgba(220,180,110,.8);border-radius:9px;
   padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none;}
+
+/* v12 — 방 달력은 통째로 하나의 버튼(작은 서랍을 잘못 누르지 않게) */
+.adv-cal .ac-door,.adv-cal .ac-gift{pointer-events:none;}
+.adv-cal .ac-mark{display:none;}
+/* 방 달력 위 '눌러서 크게' 표시는 달력 그림 위에 떠 보여서 뺐다(하단 안내 칩이 대신한다) */
+
+/* v12 — 확대 어드벤트 달력 모달 */
+.adv-zoom{position:relative;width:100%;aspect-ratio:1312/1182;margin:2px 0 6px;
+  border-radius:16px;overflow:hidden;filter:drop-shadow(0 10px 16px rgba(20,8,0,.3));}
+.adv-zoom-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  pointer-events:none;-webkit-user-select:none;user-select:none;}
+.adv-zoom .ac-door,.adv-zoom .ac-gift{pointer-events:auto;}
+.adv-zoom .ac-door:hover{background:rgba(255,236,180,.24);}
+.adv-zoom .ac-mark{width:15px;height:15px;font-size:10px;right:6%;top:3%;}
+.adv-zoom .ac-count-chip{bottom:1.5%;font-size:11px;padding:3px 9px;border-radius:10px;}
+.mbody .adv-zoom + .note{margin-top:2px;}
+@media (max-height:700px){
+  .adv-zoom{aspect-ratio:auto;height:min(56dvh,360px);}
+}

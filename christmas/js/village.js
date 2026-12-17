@@ -91,8 +91,17 @@
     return out;
   }
 
-  /* ---------- 트리 360° 손회전 ---------- */
-  var treeRot = 0.4, ornList = [], treeDrag = null, treeVel = 0, treeRaf = null, treeMoved = 0;
+  /* ---------- 트리 360° 회전 ----------
+     v12 — 마을 화면에서는 드래그 회전을 끊었다(마을 좌우 이동과 부딪히지 않게).
+     트리를 탭하면 확대 모달이 열리고, 그 안에서만 360°로 돌린다.
+     돌려놓은 각도는 닫을 때 localStorage + (공유 켜짐이면) DB 에 저장된다. */
+  var ROT_KEY = 'maytree.rot.v12';
+  var treeRot = 0.4, ornList = [], treeVel = 0, treeRaf = null, treeMoved = 0;
+  var rotTouched = false;
+  try {
+    var rot0 = U.ls.get(ROT_KEY, null);
+    if (rot0 != null && isFinite(Number(rot0))) treeRot = Number(rot0);
+  } catch (e) {}
 
   function paintOrns() {
     for (var i = 0; i < ornList.length; i++) {
@@ -112,6 +121,7 @@
         o.on = false;
       }
     }
+    if (zState) paintZoom();
   }
 
   function treeHintOff() {
@@ -133,60 +143,182 @@
     treeRaf = requestAnimationFrame(inertiaStep);
   }
 
-  function bindTreeDrag() {
-    var el = U.$('#plazaTree');
-    if (!el) return;
-    el.addEventListener('pointerdown', treeDown);
-    w.addEventListener('pointermove', treeMove);
-    w.addEventListener('pointerup', treeUp);
-    w.addEventListener('pointercancel', treeUp);
-    var hint = U.$('#treeHint');
-    if (hint) hint.addEventListener('click', function () { treeRot += 0.6; paintOrns(); });
+  /* ---------- v12: 마을 메인트리 — 드래그 회전 없음 · 탭하면 확대 모달 ---------- */
+  function saveTreeRot() {
+    try { U.ls.set(ROT_KEY, Number(treeRot.toFixed(4))); } catch (e) {}
+    if (MV.store && MV.store.pushTreeRot) { try { MV.store.pushTreeRot(treeRot); } catch (e2) {} }
+  }
+  function loadTreeRotCloud() {
+    if (!MV.store || !MV.store.pullTreeRot) return;
+    MV.store.pullTreeRot().then(function (r) {
+      if (r == null || !isFinite(Number(r))) return;
+      if (rotTouched) return;                 // 내가 이번에 돌렸으면 그 각도를 지킨다
+      treeRot = Number(r);
+      paintOrns();
+    }, function () {});
   }
 
-  /* 구슬(장식) 위에서 시작해도 드래그로 돌릴 수 있게 — 짧은 탭만 카드 */
-  function treeDown(e) {
-    if (e.button != null && e.button > 0) return;
-    stopInertia();
-    treeDrag = { id: e.pointerId, last: e.clientX, lastT: performance.now() };
-    treeMoved = 0;
-    var el = U.$('#plazaTree');
-    if (el) el.classList.add('dragging');
-    treeHintOff();
-    e.stopPropagation();
+  /* 확대 모달 상태 — 열려 있을 때만 채운다 */
+  var zState = null;
+  function paintZoom() {
+    if (!zState) return;
+    var zs = zState.scale || 1, arr = zState.orns;
+    for (var i = 0; i < arr.length; i++) {
+      var o = arr[i];
+      var a = o.theta + treeRot;
+      var c = Math.cos(a), sn = Math.sin(a);
+      if (c > 0.02) {
+        var k = 0.66 + 0.34 * c;
+        o.el.style.transform = 'translate(-50%,-50%) translate(' + (o.r * zs * sn).toFixed(1) + 'px,' +
+          (c * 3 * zs).toFixed(1) + 'px) scale(' + k.toFixed(3) + ')';
+        o.el.style.opacity = (0.55 + 0.45 * c).toFixed(2);
+        if (!o.on) { o.el.style.visibility = 'visible'; o.el.style.pointerEvents = 'auto'; o.on = true; }
+      } else if (o.on) {
+        o.el.style.opacity = '0';
+        o.el.style.visibility = 'hidden';
+        o.el.style.pointerEvents = 'none';
+        o.on = false;
+      }
+    }
   }
 
-  function treeMove(e) {
-    if (!treeDrag || e.pointerId !== treeDrag.id) return;
-    var now = performance.now();
-    var dx = e.clientX - treeDrag.last;
-    var dt = Math.max(8, now - treeDrag.lastT);
-    var s = (pz && pz.s) ? pz.s : 1;
-    var d = (dx / s) * 0.0063;
-    treeMoved += Math.abs(dx);
-    treeRot += d;
-    treeVel = (d / dt) * 16;          // 관성용 각속도
-    treeDrag.last = e.clientX;
-    treeDrag.lastT = now;
+  function openTreeZoom() {
+    var list = S.ornaments();
+    var body =
+      '<div class="tz-stage" id="tzStage">' +
+        '<img class="tz-art" src="assets/tree_cut.webp" alt="메이마을 큰 트리">' +
+        '<div class="tz-orns" id="tzOrns"></div>' +
+      '</div>' +
+      '<p class="note">' +
+        (list.length ? '↔ 트리를 좌우로 드래그해 360° 돌려 보세요. 오너먼트를 누르면 누가 단 장식인지 볼 수 있어요.'
+                     : '↔ 트리를 좌우로 드래그해 360° 돌려 보세요.') +
+        '<br>마지막으로 돌린 각도가 마을 트리에 그대로 저장돼요.' +
+      '</p>' +
+      '<div class="mrow">' +
+        '<button class="cbtn light" id="tzReset" style="flex:1">↺ 각도 초기화</button>' +
+        '<button class="cbtn gold" id="tzDone" style="flex:1">이 각도로 닫기</button>' +
+      '</div>';
+    MV.ui.modal({
+      title: '🎄 메이마을 큰 트리', sub: '529채의 집과 하나의 큰 트리', body: body, wide: true,
+      modalClass: 'treezoom',
+      onOpen: initTreeZoom,
+      onClose: function () { closeTreeZoom(); }
+    });
+  }
+
+  function initTreeZoom() {
+    var stage = U.$('#tzStage'), host = U.$('#tzOrns');
+    if (!stage || !host) return;
+    var rect = stage.getBoundingClientRect();
+    var wpx = rect.width || 300;
+    var zs = wpx / TW;
+    host.innerHTML = '';
+    var arr = [];
+    var list = S.ornaments().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    var used = {};
+    list.forEach(function (o) {
+      var idx = (o.no * 149) % 529;
+      var guard = 0;
+      while (used[idx] && guard++ < 529) idx = (idx + 1) % 529;
+      used[idx] = 1;
+      var sl = slots[idx] || slots[0]; if (!sl) return;
+      var b = U.el('button', 'orn rot3d tz-orn' + (o.gold ? ' gold' : '') + ((S.me() && S.me().no === o.no) ? ' pulse' : ''));
+      b.type = 'button';
+      b.dataset.id = o.id;
+      b.style.left = '50%';
+      b.style.top = ((sl.y - treeTop) / TH * 100) + '%';
+      var depth = U.clamp((sl.y - treeTop) / TH, 0, 1);
+      var size = (34 + depth * 15) * zs;
+      b.style.width = size.toFixed(1) + 'px';
+      b.style.height = size.toFixed(1) + 'px';
+      b.innerHTML =
+        '<span class="gb">' +
+          '<span class="hanger"></span><span class="hook"></span><span class="cap"></span>' +
+          '<span class="ball">' +
+            (o.img ? '<img src="' + o.img + '" alt="">' : '<span class="emo">' + U.esc(o.emoji || '🎄') + '</span>') +
+          '</span><span class="glass"></span>' +
+        '</span>';
+      host.appendChild(b);
+      arr.push({ el: b, theta: sl.theta, r: sl.r, on: false });
+    });
+    zState = { stage: stage, orns: arr, scale: zs, rot0: treeRot, moved: 0, drag: null, vel: 0, raf: null };
+    paintZoom();
+
+    function zStop() { if (zState.raf) cancelAnimationFrame(zState.raf); zState.raf = null; zState.vel = 0; }
+    function zStep() {
+      if (!zState) return;
+      zState.raf = null;
+      if (Math.abs(zState.vel) < 0.0004) { zState.vel = 0; return; }
+      treeRot += zState.vel;
+      paintOrns();
+      zState.vel *= 0.94;
+      zState.raf = requestAnimationFrame(zStep);
+    }
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button != null && e.button > 0) return;
+      if (!zState) return;
+      zStop();
+      zState.drag = { id: e.pointerId, last: e.clientX, lastT: performance.now() };
+      zState.moved = 0;
+      stage.classList.add('dragging');
+      try { stage.setPointerCapture(e.pointerId); } catch (e1) {}
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!zState || !zState.drag || e.pointerId !== zState.drag.id) return;
+      var now = performance.now();
+      var dx = e.clientX - zState.drag.last;
+      var dt = Math.max(8, now - zState.drag.lastT);
+      var d = dx * 0.014;
+      zState.moved += Math.abs(dx);
+      treeRot += d;
+      rotTouched = true;
+      zState.vel = (d / dt) * 16;
+      zState.drag.last = e.clientX;
+      zState.drag.lastT = now;
+      paintOrns();
+    });
+    function zUp(e) {
+      if (!zState || !zState.drag || e.pointerId !== zState.drag.id) return;
+      zState.drag = null;
+      stage.classList.remove('dragging');
+      if (Math.abs(zState.vel) > 0.0008) { zStop(); zState.raf = requestAnimationFrame(zStep); }
+      else zState.vel = 0;
+      setTimeout(function () { if (zState) zState.moved = 0; }, 300);
+    }
+    stage.addEventListener('pointerup', zUp);
+    stage.addEventListener('pointercancel', zUp);
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.tz-orn');
+      if (!b) return;
+      e.stopPropagation();
+      if (zState && zState.moved > 8) return;
+      U.sfx.pop();
+      MV.ui.close();
+      setTimeout(function () { MV.flow.openCard(b.dataset.id); }, 140);
+    });
+    var rst = U.$('#tzReset');
+    if (rst) rst.onclick = function () { U.sfx.tap(); treeRot = 0.4; rotTouched = true; zStop(); paintOrns(); };
+    var done = U.$('#tzDone');
+    if (done) done.onclick = function () { U.sfx.tap(); MV.ui.close(); };
+    zState.zStop = zStop;
+  }
+
+  function closeTreeZoom() {
+    if (!zState) return;
+    var changed = Math.abs(treeRot - zState.rot0) > 0.005;
+    if (zState.zStop) zState.zStop();
+    zState = null;
+    if (changed) { saveTreeRot(); rotTouched = true; }
     paintOrns();
-    if (treeMoved > 6) e.stopPropagation();
-  }
-
-  function treeUp(e) {
-    if (!treeDrag || e.pointerId !== treeDrag.id) return;
-    treeDrag = null;
-    var el = U.$('#plazaTree');
-    if (el) el.classList.remove('dragging');
-    if (Math.abs(treeVel) > 0.0008) { stopInertia(); treeRaf = requestAnimationFrame(inertiaStep); }
-    else treeVel = 0;
-    setTimeout(function () { treeMoved = 0; }, 360);
   }
 
   MV.villageTree = {
-    rotate: function (r) { treeRot += r; paintOrns(); },
+    rotate: function (r) { treeRot += r; rotTouched = true; paintOrns(); },
     spin: function () { treeVel = 0.05; stopInertia(); treeRaf = requestAnimationFrame(inertiaStep); },
     rot: function () { return treeRot; },
-    reset: function () { treeRot = 0.4; stopInertia(); paintOrns(); }
+    reset: function () { treeRot = 0.4; rotTouched = true; stopInertia(); paintOrns(); },
+    openZoom: openTreeZoom, save: saveTreeRot,
+    get zooming() { return !!zState; }
   };
 
   /* ---------- 빈 터 마커 ---------- */
@@ -359,7 +491,6 @@
             (o.img ? '<img src="' + o.img + '" alt="">' : '<span class="emo">' + U.esc(o.emoji || '🎄') + '</span>') +
           '</span><span class="glass"></span>' +
         '</span>';
-      b.addEventListener('pointerdown', treeDown);
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         if (treeMoved > 8) { treeMoved = 0; return; }   // 드래그였으면 카드 열지 않음
@@ -617,8 +748,19 @@
     }, 9400);
   }
 
-  /* ---------- 탭(빈 터) ---------- */
+  /* ---------- 탭(빈 터 · 큰 트리) ---------- */
   function onStageTap(clientX, clientY) {
+    // v12 — 큰 트리를 탭하면 확대 모달 (마을 화면에서는 회전하지 않는다)
+    var tw = U.$('#plazaTree');
+    if (tw) {
+      var tr = tw.getBoundingClientRect();
+      if (clientX >= tr.left && clientX <= tr.right && clientY >= tr.top && clientY <= tr.bottom) {
+        treeHintOff();
+        U.sfx.open();
+        openTreeZoom();
+        return;
+      }
+    }
     var r = U.$('#villageStage').getBoundingClientRect();
     var mx = (clientX - r.left - pz.x) / pz.s;
     var my = (clientY - r.top - pz.y) / pz.s;
@@ -691,7 +833,7 @@
       if (o) { U.sfx.pop(); MV.flow.openCard(o.id); } else { U.sfx.open(); MV.flow.openOrnamentForm(); }
     };
     U.$('#btnHelpV').onclick = function () { U.sfx.tap(); MV.flow.openHelp('village'); };
-    bindTreeDrag();
+    loadTreeRotCloud();
     U.$('#btnSoundV').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.$('#btnSoundC').onclick = function () { U.setSound(!U.getSound()); U.sfx.tap(); };
     U.setSound(U.getSound());
@@ -708,10 +850,8 @@
   function refresh() { if (built) render(); }
 
   function openTree3D() {
-    // 3D 뷰어는 없앴다 — 마을 트리를 손으로 직접 돌린다
-    U.toast('↔ 마을 트리를 좌우로 드래그해서 돌려보세요 🎄', 2600);
-    var hint = U.$('#treeHint');
-    if (hint) hint.classList.remove('hide');
+    // v12 — 마을 화면에서 직접 돌리지 않고, 트리를 눌러 확대 모달에서 돌린다
+    openTreeZoom();
   }
 
   MV.village = {

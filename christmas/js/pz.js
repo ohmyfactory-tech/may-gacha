@@ -97,7 +97,7 @@
 
     st.addEventListener('pointerdown', function (e) {
       // 버튼·집·장식·핫스팟 위에서 시작한 누름은 그 요소가 처리하게 둔다
-      if (e.target.closest && e.target.closest('button,a,input,textarea,select,label,.hud,.hs,.book-spot,.cabin-tree,.cabin-sosimi,.wall-frame,.retro-tv,.jhouse,.plaza-tree,#plazaTree,.poster,.tv-live,.furn')) return;
+      if (e.target.closest && e.target.closest('button,a,input,textarea,select,label,.hud,.hs,.book-spot,.cabin-tree,.cabin-sosimi,.wall-frame,.retro-tv,.jhouse,.poster,.tv-live,.furn')) return;
       st.setPointerCapture && st.setPointerCapture(e.pointerId);
       self.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
       self.moved = 0;

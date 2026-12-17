@@ -996,7 +996,74 @@
 
     MV.ui.modal({
       title: title, sub: sub, body: body, wide: false,
-      onOpen: function () { U.$('#advOk').onclick = function () { MV.ui.close(); }; }
+      onOpen: function () { U.$('#advOk').onclick = function () { MV.ui.close(); }; },
+      onClose: advZoomBackHook
+    });
+  }
+
+  /* v12 — 확대 어드벤트 달력 모달 (방 안의 작은 달력을 누르면 열린다)
+     방에서는 달력 전체가 하나의 버튼 — 여기서만 1~24번 서랍·25일 선물상자를 직접 누른다. */
+  var advZoomReturn = false;
+  function advZoomBackHook() {
+    if (!advZoomReturn) return;
+    advZoomReturn = false;
+    setTimeout(function () { openAdventZoom(); }, 170);
+  }
+  function openAdventZoom() {
+    var me = S.me();
+    if (!me) {
+      U.sfx.error();
+      U.toast('입주하면 어드벤트 달력을 열 수 있어요 🏡', 2400);
+      return;
+    }
+    var C = MV.data.ADVENT_CAL || {};
+    var st = adventState();
+    var doors = (MV.cabin && MV.cabin.adventDoorsHTML) ? MV.cabin.adventDoorsHTML() : '';
+    var oc = (MV.cabin && MV.cabin.adventOpenedCount) ? MV.cabin.adventOpenedCount() : { opened: 0, max: 24 };
+    var body =
+      '<div class="adv-zoom" id="advZoom">' +
+        '<img class="adv-zoom-art" src="' + (C.art || 'assets/adv_calendar.webp') + '" alt="어드벤트 달력">' +
+        '<span class="ac-grid" id="acGridZoom">' + doors + '</span>' +
+        '<span class="ac-count-chip" id="acCountZoom">' + oc.opened + ' / ' + oc.max + '</span>' +
+      '</div>' +
+      '<p class="note">서랍을 누르면 그 날짜 선물이 열려요 · 지난 날짜도 지금 열 수 있어요.<br>' +
+        (st.isDec ? '오늘은 <b>12월 ' + st.today + '일</b>' : '어드벤트는 12월에 열려요') +
+        ' · ❄️ 보유 눈송이 <b>' + S.coins() + '</b></p>' +
+      '<div class="mrow">' +
+        '<button class="cbtn light" id="advListBtn" style="flex:1">☰ 목록으로 보기</button>' +
+        '<button class="cbtn gold" id="advZoomClose" style="flex:1">닫기</button>' +
+      '</div>';
+    MV.ui.modal({
+      title: '🎄 어드벤트 달력', sub: '서랍 24개 + 25일 선물상자 · 서랍을 눌러 열어 보세요',
+      body: body, wide: true,
+      onOpen: function () {
+        var grid = U.$('#acGridZoom');
+        if (grid) grid.onclick = function (e) {
+          var cell = e.target.closest && e.target.closest('[data-day]');
+          if (!cell) return;
+          e.stopPropagation();
+          var d = parseInt(cell.dataset.day, 10);
+          if (!d) return;
+          if (!adventCanOpen(d)) {
+            U.sfx.error();
+            U.toast(d === st.giftDay ? '🎁 25일에 열 수 있어요' : '12월 ' + d + '일에 열 수 있어요', 2200);
+            return;
+          }
+          U.sfx.pop();
+          advZoomReturn = true;
+          MV.ui.close();
+          setTimeout(function () { openAdventDay(d); }, 130);
+        };
+        var cl = U.$('#advZoomClose');
+        if (cl) cl.onclick = function () { U.sfx.tap(); MV.ui.close(); };
+        var lb = U.$('#advListBtn');
+        if (lb) lb.onclick = function () {
+          U.sfx.tap();
+          advZoomReturn = false;
+          MV.ui.close();
+          setTimeout(function () { openAdvent(); }, 140);
+        };
+      }
     });
   }
 
@@ -1045,6 +1112,7 @@
     openTv: openTv, openPoster: openPoster,
     openHelp: openHelp, welcome: welcome,
     openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent,
+    openAdventZoom: openAdventZoom,
     openAdventDay: openAdventDay, adventCanOpen: adventCanOpen, adventItemFor: adventItemFor,
     adventState: adventState
   };

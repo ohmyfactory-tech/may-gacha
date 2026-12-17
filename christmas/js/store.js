@@ -154,6 +154,19 @@
       },
       postNote: function (row) {
         return call(TB.notes, { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: row });
+      },
+      /* v12 — 마을 메인트리 각도 (방명록 테이블의 house_no=0 메타 행을 그대로 쓴다)
+         · 새 테이블/새 SQL 없이 동작하고, 실제 집 방명록(1~529)과는 절대 섞이지 않는다. */
+      getTreeRot: function () {
+        return call(TB.notes + '?select=id,text,created_at&house_no=eq.0&order=created_at.desc&limit=1')
+          .then(function (rows) {
+            if (!Array.isArray(rows) || !rows.length) return null;
+            var v = parseFloat(String(rows[0].text || '').replace(/[^0-9.\-]/g, ''));
+            return isFinite(v) ? v : null;
+          });
+      },
+      postTreeRot: function (row) {
+        return call(TB.notes, { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: row });
       }
     };
   })();
@@ -356,6 +369,7 @@
     if (!Array.isArray(rows)) return;
     var byHouse = {};
     rows.forEach(function (r) {
+      if (Number(r.house_no) === 0) return;      // v12 — 트리 각도 메타 행은 방명록에 넣지 않는다
       var k = String(Number(r.house_no));
       (byHouse[k] = byHouse[k] || []).push(rowNote(r));
     });
@@ -1023,6 +1037,23 @@
       var me = this.state.me;
       if (!me || !me.flags || !me.flags.wrote) return false;
       return !!me.flags.wrote[String(no) + '@' + day];
+    },
+
+    /* ---------- v12 마을 메인트리 회전 각도 — 모두에게 마지막 각도 공유 ----------
+       방명록 테이블(village_guestbooks)의 house_no=0 메타 행을 쓴다(새 테이블 없음).
+       ?cloud=off 이면 DB 요청 금지 — 호출부(village.js)가 localStorage 로만 동작한다. */
+    pullTreeRot: function () {
+      if (!Cloud.on) return Promise.resolve(null);
+      return Cloud.getTreeRot().then(function (v) { return v; }, function () { return null; });
+    },
+    pushTreeRot: function (rot) {
+      if (!Cloud.on) return Promise.resolve(false);
+      var v = Number(Number(rot).toFixed(4));
+      if (!isFinite(v)) return Promise.resolve(false);
+      return Cloud.postTreeRot({
+        id: 'trot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        house_no: 0, nick: '__tree_rot__', text: String(v)
+      }).then(function () { return true; }, function () { return false; });
     },
 
     /* ---------- 어드벤트 ---------- */
