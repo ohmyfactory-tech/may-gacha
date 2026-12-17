@@ -1,0 +1,356 @@
+{
+  "total_magazines": 76,
+  "cover_count": 35,
+  "covers": [
+    {
+      "github_slug": "topclass-2026-12",
+      "original_slug": "topclass-톱클래스-2026-12-no-259",
+      "title": "topclass 톱클래스",
+      "issue": "2026.12 No.259",
+      "variant": null,
+      "file": "covers/topclass-2026-12.jpg",
+      "bytes": 52116,
+      "sha256": "77fa8b1bbf88b72a72dbfa11c2a90d48d1925bc5b8247f2bc93116935b1ba68e"
+    },
+    {
+      "github_slug": "jubu-2026-12",
+      "original_slug": "주부생활-2026-12",
+      "title": "주부생활",
+      "issue": "2026.12",
+      "variant": null,
+      "file": "covers/jubu-2026-12.jpg",
+      "bytes": 63541,
+      "sha256": "d58162ea3220886d3b91b0a193069c53d88af1effe03b545f4f6b136dcbc2c47"
+    },
+    {
+      "github_slug": "esquire-2026-12",
+      "original_slug": "esquire-korea-에스콰이어-2026-12",
+      "title": "Esquire Korea 에스콰이어",
+      "issue": "2026.12",
+      "variant": null,
+      "file": "covers/esquire-2026-12.jpg",
+      "bytes": 42130,
+      "sha256": "07ae2542d04e24a4a1d6f916d67bcc1c1ee0a6843d9aff2a5d3024d251b48758"
+    },
+    {
+      "github_slug": "marieclaire-2026-11",
+      "original_slug": "marie-claire-korea-마리끌레르-2026-11-추정",
+      "title": "Marie Claire Korea 마리끌레르",
+      "issue": "2026.11 추정",
+      "variant": null,
+      "file": "covers/marieclaire-2026-11.jpg",
+      "bytes": 70164,
+      "sha256": "f605c1c944f52bf4ec083bebf33ccae8a0aa187626647d43fae911383b04de93"
+    },
+    {
+      "github_slug": "cine21-1576",
+      "original_slug": "씨네21-1576호-2026-10",
+      "title": "씨네21",
+      "issue": "1576호, 2026-10-06~10-13",
+      "variant": null,
+      "file": "covers/cine21-1576.jpg",
+      "bytes": 88458,
+      "sha256": "489d0d1e23667b0cfe48d12d33f0098715325163cbed64adb6c09c592bdee5c2"
+    },
+    {
+      "github_slug": "cine21-1565",
+      "original_slug": "씨네21-1565호-2026-07",
+      "title": "씨네21",
+      "issue": "1565호, 2026-07-14~07-21",
+      "variant": null,
+      "file": "covers/cine21-1565.jpg",
+      "bytes": 65921,
+      "sha256": "ffd55e531e6e5fdaa99d665633a0b3be08984974a6f7a7adb7b9e8f6626c28fc"
+    },
+    {
+      "github_slug": "elle-d-2026-06",
+      "original_slug": "elle-korea-d-edition-2026-06-북인북",
+      "title": "ELLE Korea D EDITION",
+      "issue": "2026.06 북인북",
+      "variant": null,
+      "file": "covers/elle-d-2026-06.jpg",
+      "bytes": 217827,
+      "sha256": "a8e11b69249d5e4afca5ec105be5650f7797dfed3dbddc12aed5eb24d43d2347"
+    },
+    {
+      "github_slug": "singles-kr-2026-05-a",
+      "original_slug": "singles-korea-싱글즈-2026-05-a형",
+      "title": "SINGLES Korea 싱글즈",
+      "issue": "2026.05 · A형",
+      "variant": "A형",
+      "file": "covers/singles-kr-2026-05-a.jpg",
+      "bytes": 64889,
+      "sha256": "89647e948629da5f4c8b1284d86ad7b0f9f2a22cba3a7056b11c4401e0ac8f3f"
+    },
+    {
+      "github_slug": "singles-kr-2026-05-b",
+      "original_slug": "singles-korea-싱글즈-2026-05-b형",
+      "title": "SINGLES Korea 싱글즈",
+      "issue": "2026.05 · B형",
+      "variant": "B형",
+      "file": "covers/singles-kr-2026-05-b.jpg",
+      "bytes": 179003,
+      "sha256": "e8d5762443a33ec7897ee85d00fac54b569bf3375cf40f916874f2f966ae8f6c"
+    },
+    {
+      "github_slug": "singles-kr-2026-05-c",
+      "original_slug": "singles-korea-싱글즈-2026-05-c형",
+      "title": "SINGLES Korea 싱글즈",
+      "issue": "2026.05 · C형",
+      "variant": "C형",
+      "file": "covers/singles-kr-2026-05-c.jpg",
+      "bytes": 38550,
+      "sha256": "cb2ca63c9ac18e499b5ce2b84a636a41194a9671327fc5457a6f370362acfc23"
+    },
+    {
+      "github_slug": "singles-kr-2026-05-d",
+      "original_slug": "singles-korea-싱글즈-2026-05-d형",
+      "title": "SINGLES Korea 싱글즈",
+      "issue": "2026.05 · D형",
+      "variant": "D형",
+      "file": "covers/singles-kr-2026-05-d.jpg",
+      "bytes": 212460,
+      "sha256": "fdf92165fd0e9b3076a32210dbb349528de20a04cedd3a952d1662fe3517245e"
+    },
+    {
+      "github_slug": "singles-jp-17",
+      "original_slug": "singles-japan-vol-17-2026-05",
+      "title": "SINGLES Japan",
+      "issue": "VOL.17, 2026.05",
+      "variant": null,
+      "file": "covers/singles-jp-17.jpg",
+      "bytes": 35947,
+      "sha256": "7bdb1eb03286ef860b17c8ffe7e3b281018a5971b5f0ddaf01627121597fd901"
+    },
+    {
+      "github_slug": "eorini-2026-04",
+      "original_slug": "어린이동산-2026-04",
+      "title": "어린이동산",
+      "issue": "2026.04",
+      "variant": null,
+      "file": "covers/eorini-2026-04.jpg",
+      "bytes": 165330,
+      "sha256": "e4c7bcabe64d4e4a614a03f819f8eec16476892b895a52ca319174b2921899ff"
+    },
+    {
+      "github_slug": "cine21-1543",
+      "original_slug": "씨네21-1543호-2026-02-03-02-10",
+      "title": "씨네21",
+      "issue": "1543호, 2026-02-03~02-10",
+      "variant": null,
+      "file": "covers/cine21-1543.jpg",
+      "bytes": 100321,
+      "sha256": "53a1981ad55e78b3de8d4e12c6d0bf681252d72a2ee3d44a74398c94658ff792"
+    },
+    {
+      "github_slug": "marieclaire-2026-02",
+      "original_slug": "marie-claire-korea-마리끌레르-2026-02",
+      "title": "Marie Claire Korea 마리끌레르",
+      "issue": "2026.02",
+      "variant": null,
+      "file": "covers/marieclaire-2026-02.jpg",
+      "bytes": 183523,
+      "sha256": "2273e85c50139c4432019102523d45971d831b3b0a626a0d332f7a67066e1886"
+    },
+    {
+      "github_slug": "citer-2025-09-a",
+      "original_slug": "citer-중국-2025-09-issue-14-a형",
+      "title": "CITER(중국)",
+      "issue": "2025.09 Issue 14 · A형",
+      "variant": "A형",
+      "file": "covers/citer-2025-09-a.jpg",
+      "bytes": 444918,
+      "sha256": "6967b227409725d2bd1f5b6657e17494f29b790018ab7b8de76ab8833aa0e7f5"
+    },
+    {
+      "github_slug": "citer-2025-09-b",
+      "original_slug": "citer-중국-2025-09-issue-14-b형",
+      "title": "CITER(중국)",
+      "issue": "2025.09 Issue 14 · B형",
+      "variant": "B형",
+      "file": "covers/citer-2025-09-b.jpg",
+      "bytes": 370710,
+      "sha256": "4e50bc79da2a140047c43e7b1c007f573dc2813d413280b059fd8c7b6dc11db9"
+    },
+    {
+      "github_slug": "citer-2025-09-c",
+      "original_slug": "citer-중국-2025-09-issue-14-c형",
+      "title": "CITER(중국)",
+      "issue": "2025.09 Issue 14 · C형",
+      "variant": "C형",
+      "file": "covers/citer-2025-09-c.jpg",
+      "bytes": 418402,
+      "sha256": "fc43b8e86bf6406460f24873835a666e8578e42eed543214cbc95c3872bfe4c2"
+    },
+    {
+      "github_slug": "cine21-1506",
+      "original_slug": "씨네21-1506호-2025-05",
+      "title": "씨네21",
+      "issue": "1506호, 2025-05-13~05-20",
+      "variant": null,
+      "file": "covers/cine21-1506.jpg",
+      "bytes": 96058,
+      "sha256": "297042b2fdd73f60441212f13135c899adc25126b38532414730d34ad71b93eb"
+    },
+    {
+      "github_slug": "cine21-1502-a",
+      "original_slug": "씨네21-1502호-2025-04-a형",
+      "title": "씨네21",
+      "issue": "1502호, 2025-04-15~04-22 · A형",
+      "variant": "A형",
+      "file": "covers/cine21-1502-a.jpg",
+      "bytes": 376926,
+      "sha256": "c9655349a0fc435ad15f83db67cb6e037e9f8ac424f5df7dedbe50076ab7df80"
+    },
+    {
+      "github_slug": "cine21-1502-b",
+      "original_slug": "씨네21-1502호-2025-04-b형",
+      "title": "씨네21",
+      "issue": "1502호, 2025-04-15~04-22 · B형",
+      "variant": "B형",
+      "file": "covers/cine21-1502-b.jpg",
+      "bytes": 93751,
+      "sha256": "9abfe8483def97eefdb455155322d661668223bb6617e3b29ae1dd611b7f9e5e"
+    },
+    {
+      "github_slug": "cine21-1478",
+      "original_slug": "씨네21-1478호-2024-10",
+      "title": "씨네21",
+      "issue": "1478호, 2024-10-22~10-29",
+      "variant": null,
+      "file": "covers/cine21-1478.jpg",
+      "bytes": 70575,
+      "sha256": "ff5cc531bbec4608b189d652cb172f29aa8d7a3d661ad2653ece49ba3c965a12"
+    },
+    {
+      "github_slug": "1stlook-255",
+      "original_slug": "1st-look-퍼스트룩-vol-255-2023-04-07-발매",
+      "title": "1st LOOK 퍼스트룩",
+      "issue": "Vol.255, 2023-04-07 발매",
+      "variant": null,
+      "file": "covers/1stlook-255.jpg",
+      "bytes": 92452,
+      "sha256": "49388f1ea9c1989fdd3b47ed7f65b27fe89e7eda10257fb47e157ae7fcdd7e56"
+    },
+    {
+      "github_slug": "cine21-1381",
+      "original_slug": "씨네21-1381호-2022-11",
+      "title": "씨네21",
+      "issue": "1381호, 2022-11-15~11-22",
+      "variant": null,
+      "file": "covers/cine21-1381.jpg",
+      "bytes": 113951,
+      "sha256": "9ec86420047fdbb7800f6f6b5598357bfd100043344bc3b36a3fa27cd10e9ade"
+    },
+    {
+      "github_slug": "maps-2022-01-b",
+      "original_slug": "maps-맵스-2022-01-b타입",
+      "title": "MAPS 맵스",
+      "issue": "2022.01 · B타입",
+      "variant": "B타입",
+      "file": "covers/maps-2022-01-b.jpg",
+      "bytes": 59031,
+      "sha256": "f7bda1c2eadb3011e082ffa8c437287aa3f57f251dbfd7dd3b9ef54fc238bb9a"
+    },
+    {
+      "github_slug": "knight-2021-08",
+      "original_slug": "knight-중국-2021-08",
+      "title": "KNIGHT(중국)",
+      "issue": "2021.08",
+      "variant": null,
+      "file": "covers/knight-2021-08.jpg",
+      "bytes": 115202,
+      "sha256": "f108b2a757f1a3c0a2221a937527fb757d1440732c998881d61b0788eed4a9f7"
+    },
+    {
+      "github_slug": "cine21-1273",
+      "original_slug": "씨네21-1273호-2020-09-15-09-22",
+      "title": "씨네21",
+      "issue": "1273호, 2020-09-15~09-22",
+      "variant": null,
+      "file": "covers/cine21-1273.jpg",
+      "bytes": 117383,
+      "sha256": "a23d0911da0614ab839daf9297df537c0f582c9fae08193a779fc0d2acbe80e2"
+    },
+    {
+      "github_slug": "singles-2019-11-black",
+      "original_slug": "singles-싱글즈-2019-11-검은옷표지",
+      "title": "SINGLES 싱글즈",
+      "issue": "2019.11 · 검은 옷 표지",
+      "variant": "검은 옷 표지",
+      "file": "covers/singles-2019-11-black.jpg",
+      "bytes": 304971,
+      "sha256": "ccf560e4713e264215e3a37a8e5cdbc7abba9ec6dc5f03bb002d10a02a2db447"
+    },
+    {
+      "github_slug": "singles-2019-11-blue",
+      "original_slug": "singles-싱글즈-2019-11-파란니트표지",
+      "title": "SINGLES 싱글즈",
+      "issue": "2019.11 · 파란 니트 표지",
+      "variant": "파란 니트 표지",
+      "file": "covers/singles-2019-11-blue.jpg",
+      "bytes": 84952,
+      "sha256": "75b4271703e1f70bb57655359aa26d025dc7d5fff3a457afb686279a29105962"
+    },
+    {
+      "github_slug": "singles-2019-03-flower",
+      "original_slug": "singles-싱글즈-2019-03-꽃표지",
+      "title": "SINGLES 싱글즈",
+      "issue": "2019.03 · 꽃 표지",
+      "variant": "꽃 표지",
+      "file": "covers/singles-2019-03-flower.jpg",
+      "bytes": 244520,
+      "sha256": "3fdd2b3303aeeccf47434f3b7c30827df4b4563e18b35d2982245ff8183d72d1"
+    },
+    {
+      "github_slug": "singles-2019-03-cream",
+      "original_slug": "singles-싱글즈-2019-03-크림니트표지",
+      "title": "SINGLES 싱글즈",
+      "issue": "2019.03 · 크림 니트 표지",
+      "variant": "크림 니트 표지",
+      "file": "covers/singles-2019-03-cream.jpg",
+      "bytes": 128030,
+      "sha256": "77dc1ede8a2feb6b77a93922b62b2778e34c9b9472e5ed1c6618f3fc3ebb12e4"
+    },
+    {
+      "github_slug": "daehak-879",
+      "original_slug": "대학내일-879호-2019-02-25-공개",
+      "title": "대학내일",
+      "issue": "879호, 2019-02-25 공개",
+      "variant": null,
+      "file": "covers/daehak-879.jpg",
+      "bytes": 147496,
+      "sha256": "42921651b51f8f3e94625aac7b9cf1f38ff49f5420b9fc140cc865678438d208"
+    },
+    {
+      "github_slug": "highcut-216-a",
+      "original_slug": "하이컷-high-cut-vol-216-2018-02-a타입",
+      "title": "하이컷 HIGH CUT",
+      "issue": "Vol.216, 2018.02 · A타입",
+      "variant": "A타입",
+      "file": "covers/highcut-216-a.webp",
+      "bytes": 134992,
+      "sha256": "60bfbd9e98cbe239bfbac0c7da26879e0956b9e91db31cec8624bcce0eb61a4d"
+    },
+    {
+      "github_slug": "highcut-216-b",
+      "original_slug": "하이컷-high-cut-vol-216-2018-02-b타입",
+      "title": "하이컷 HIGH CUT",
+      "issue": "Vol.216, 2018.02 · B타입",
+      "variant": "B타입",
+      "file": "covers/highcut-216-b.webp",
+      "bytes": 96038,
+      "sha256": "e2a777fc7a7e611c9d73bc3923a71a04d732c54f11a500c407e56e9c2ab575a8"
+    },
+    {
+      "github_slug": "gq-2017-11",
+      "original_slug": "gq-korea-2017-11",
+      "title": "GQ Korea",
+      "issue": "2017.11",
+      "variant": null,
+      "file": "covers/gq-2017-11.jpg",
+      "bytes": 133026,
+      "sha256": "a8c24401c1670d07a0eecd64f01dfb5d8f2a11888a7787a7343755a6eaa22911"
+    }
+  ]
+}

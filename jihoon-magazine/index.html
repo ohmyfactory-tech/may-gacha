@@ -45,6 +45,7 @@
   .badge.light{background:rgba(255,255,255,.88);color:#1d1d1f}
   .photoBtn{position:relative;z-index:2;border:0;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer}
   .removeBtn{position:absolute;right:10px;top:10px;z-index:3;border:0;background:rgba(255,255,255,.92);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .swapBtn{position:absolute;right:10px;bottom:10px;z-index:3;border:0;background:rgba(255,255,255,.9);color:#1d1d1f;border-radius:999px;padding:7px 11px;font-size:12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   .meta{padding:10px 2px 0}
   .meta b{display:block;font-size:15px;letter-spacing:-.01em;line-height:1.3}
   .meta span{color:#86868b;font-size:13px;display:block;margin-top:2px}
@@ -121,10 +122,12 @@
 
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="covers.js"></script>
 <script>
 (function(){
 "use strict";
 var MAGS = window.MAGAZINES || [];
+var DEFAULT_COVERS = window.DEFAULT_COVERS || {};
 var SB_URL = (window.SUPABASE_URL||"").replace(/\/$/,"");
 var SB_KEY = window.SUPABASE_ANON_KEY||"";
 var ONLINE = !!(SB_URL && SB_KEY);
@@ -145,9 +148,15 @@ function saveLocal(){
   try{localStorage.setItem("mag_checks",JSON.stringify(checks));}catch(e){}
   try{localStorage.setItem("mag_photos",JSON.stringify(localPhotos));}catch(e){}
 }
+// 표지 우선순위: 사람이 올린 공유 사진 > 이 기기에 넣은 사진 > 기본 표지(정적 파일)
 function photoOf(m){
   if(sharedPhotos[m.slug]) return sharedPhotos[m.slug].url;
-  return localPhotos[m.slug]||null;
+  if(localPhotos[m.slug]) return localPhotos[m.slug];
+  return DEFAULT_COVERS[m.slug]||null;
+}
+// 기본 표지만 있는 상태인지 (이때는 '사진 제거' 대신 '내 사진 넣기'를 보여 줌)
+function isDefaultCover(m){
+  return !sharedPhotos[m.slug] && !localPhotos[m.slug] && !!DEFAULT_COVERS[m.slug];
 }
 
 function sbHeaders(extra){
@@ -242,17 +251,23 @@ function render(){
   $("count").textContent=list.length+"종";
   $("empty").style.display=list.length?"none":"block";
   $("grid").innerHTML=list.map(function(m){
-    var photo=photoOf(m), c=checks[m.slug]||{};
+    var photo=photoOf(m), c=checks[m.slug]||{}, def=isDefaultCover(m);
     var badges="";
     if(m.variant) badges+='<span class="badge light">'+esc(m.variant)+'</span>';
     badges+='<span class="badge">'+esc(m.region)+" · "+esc(m.appearance)+'</span>';
     if(uncertain(m)) badges+='<span class="badge warn">추정·미확인</span>';
     if(c.cut) badges+='<span class="badge light">분철함</span>';
-    var cover = photo
-      ? '<img src="'+esc(photo)+'" alt="'+esc(m.title)+' 표지"><button class="removeBtn" data-remove="'+esc(m.slug)+'">사진 제거</button>'
-      : '<div class="t">'+esc(m.title)+'</div><div class="i">'+esc(m.issue)+'</div>'
+    var cover;
+    if(photo){
+      cover = '<img src="'+esc(photo)+'" alt="'+esc(m.title)+' 표지" loading="lazy" decoding="async">'
+        + (def
+            ? '<button class="swapBtn" data-photo="'+esc(m.slug)+'">＋ 내 사진</button>'
+            : '<button class="removeBtn" data-remove="'+esc(m.slug)+'">사진 제거</button>');
+    }else{
+      cover = '<div class="t">'+esc(m.title)+'</div><div class="i">'+esc(m.issue)+'</div>'
         +'<button class="photoBtn" data-photo="'+esc(m.slug)+'">＋ 사진 넣기</button>'
         +'<div class="i">'+esc(m.category)+'</div>';
+    }
     return '<article class="card" data-open="'+esc(m.slug)+'">'
       +'<div class="cover"><div class="badges">'+badges+'</div>'+cover+'</div>'
       +'<div class="meta"><b>'+esc(m.title)+'</b><span>'+esc(m.issue)+'</span><span>'+esc(m.category)+'</span></div>'
@@ -283,7 +298,7 @@ function toggleOwn(slug){
 
 function openDetail(slug){
   var m=MAGS.filter(function(x){return x.slug===slug;})[0]; if(!m) return;
-  var c=checks[slug]||{}, photo=photoOf(m);
+  var c=checks[slug]||{}, photo=photoOf(m), def=isDefaultCover(m);
   var shared=sharedPhotos[slug];
   $("detail").innerHTML=
     '<button class="x" data-close="detailWrap">×</button>'
@@ -298,7 +313,8 @@ function openDetail(slug){
     +'<button class="btn" id="dOwn">'+(c.owned?"보유 중 ✓ (누르면 해제)":"보유 체크")+'</button>'
     +'<button class="btn ghost" id="dCut">'+(c.cut?"분철함 ✓ (누르면 해제)":"분철 체크")+'</button>'
     +(photo
-      ? '<button class="btn ghost" id="dPhoto">사진 바꾸기</button><button class="btn danger" id="dRemove">사진 제거</button>'
+      ? '<button class="btn ghost" id="dPhoto">'+(def?'＋ 내 사진 넣기':'사진 바꾸기')+'</button>'
+        +(def?'':'<button class="btn danger" id="dRemove">사진 제거</button>')
       : '<button class="btn ghost" id="dPhoto">＋ 사진 넣기</button>')
     +'<p class="note">'+(ONLINE?"사진은 다 같이 볼 수 있게 공유돼요.":"지금은 로컬 모드예요. 사진과 체크는 이 기기에만 저장돼요.")+'</p>';
   $("detailWrap").classList.add("open");
