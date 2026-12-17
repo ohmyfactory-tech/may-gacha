@@ -440,6 +440,16 @@ $("yearSel").addEventListener("change",function(){state.year=this.value;render()
 $("onlyUncertain").addEventListener("change",function(){state.uncertain=this.checked;render();});
 $("onlyOwned").addEventListener("change",function(){state.ownedOnly=this.checked;render();});
 
+// 표지 이미지가 잠깐 실패(503 등)하면 잠시 뒤 다시 불러옵니다 (최대 2번)
+document.addEventListener("error",function(e){
+  var img=e.target;
+  if(!img||img.tagName!=="IMG") return;
+  var n=+(img.dataset.retry||0);
+  if(n>=2) return;
+  img.dataset.retry=n+1;
+  setTimeout(function(){ img.src=img.src.split("?")[0]+"?r="+Date.now(); },600*(n+1));
+},true);
+
 render();
 loadSharedPhotos().then(loadServerChecks).then(render);
 })();
