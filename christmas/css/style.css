@@ -1389,9 +1389,13 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
 .orn-pick.adv{border-color:#f0d9b4;background:linear-gradient(180deg,#fffdf6,#fdf0da);}
 .orn-pick.adv img{width:70%;filter:drop-shadow(0 2px 4px rgba(120,70,20,.25));}
 
-/* 지훈존 책장 — 바닥 접지 그림자 */
-.zone-shelf:before{content:"";position:absolute;left:3%;right:3%;bottom:-1.5%;height:5%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(26,12,2,.55),rgba(26,12,2,0) 78%);pointer-events:none;z-index:0;}
+/* 지훈존 책장 — 바닥 접지 그림자 + 바닥틀(방 배경과 사이로 벽이 새어 보이지 않게) */
+.zone-shelf:before{content:"";position:absolute;left:2%;right:2%;bottom:-3.4%;height:7%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(26,12,2,.62),rgba(26,12,2,0) 80%);pointer-events:none;z-index:0;}
+.zone-shelf:after{content:"";position:absolute;left:1.2%;right:1.2%;bottom:-4.6%;height:5.6%;
+  border-radius:0 0 8px 8px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,#f6ebd7,#e3cfaf);
+  box-shadow:0 5px 9px rgba(24,10,2,.4), inset 0 1px 0 rgba(255,255,255,.7);}
 .zone-art{z-index:1;}
 .zone-cells{z-index:2;}
 
