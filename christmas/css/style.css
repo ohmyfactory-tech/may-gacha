@@ -1277,10 +1277,10 @@ body[data-tod="night"] #vHint,body[data-tod="night"] .hint-line{background:rgba(
   border:0;background:none;padding:0;pointer-events:auto;border-radius:8px;
   transition:transform .16s cubic-bezier(.34,1.5,.64,1), background .2s, box-shadow .2s;}
 /* v14 — 빈 칸은 투명 + 얇은 점선 + 작은 ＋ (핑크 선반이 그대로 보이게) */
-.zone-cell.mine:not(.has){background:transparent;border:1px dashed rgba(255,232,200,.42);
+.zone-cell.mine:not(.has){background:transparent;border:1px dashed rgba(190,140,110,.5);
   box-shadow:none;border-radius:6px;}
-.zone-cell.mine:not(.has):active{transform:scale(.94);background:rgba(255,240,214,.16);
-  border-color:rgba(255,238,210,.75);}
+.zone-cell.mine:not(.has):active{transform:scale(.94);background:rgba(255,240,214,.18);
+  border-color:rgba(150,96,60,.8);}
 .zone-cell.has:active{transform:scale(.94);}
 .zone-cell .zc-plus{font-size:13px;font-weight:900;color:rgba(150,96,52,.62);line-height:1;}
 .zone-cell .zc-word{font-size:6px;font-weight:900;color:rgba(150,96,52,.5);letter-spacing:.3px;margin-top:1px;}
