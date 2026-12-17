@@ -1,7 +1,7 @@
 {
-  "total_magazines": 95,
-  "cover_count": 92,
-  "magazines_with_cover": 92,
+  "total_magazines": 85,
+  "cover_count": 82,
+  "magazines_with_cover": 82,
   "covers": [
     {
       "github_slug": "topclass-2026-12",
@@ -80,16 +80,6 @@
       "file": "covers/cine21-1576.jpg",
       "bytes": 88458,
       "sha256": "489d0d1e23667b0cfe48d12d33f0098715325163cbed64adb6c09c592bdee5c2"
-    },
-    {
-      "github_slug": "hallyupia-2026-09",
-      "original_slug": "한류피아-2026-09",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2026.09, 2026-07-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2026-09.jpg",
-      "bytes": 73176,
-      "sha256": "7d4d99e156580e89817f6888ecfa9e1c2b0f1ec3e531aad2cfed3d574193cd18"
     },
     {
       "github_slug": "eorini-2026-09",
@@ -350,16 +340,6 @@
       "sha256": "6bb4181d77f0998741e1919e06d19d6e768a691a2f2e5fe1046e666493f228f9"
     },
     {
-      "github_slug": "hallyupia-2023-07",
-      "original_slug": "한류피아-2023-07",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2023.07, 2023-06-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2023-07.webp",
-      "bytes": 173882,
-      "sha256": "d097ada0be8f855d8001be91e45adbe8618a980e600e2c3e3fd7f4314ddf47b8"
-    },
-    {
       "github_slug": "gq-2023-05",
       "original_slug": "gq-korea-2023-05",
       "title": "GQ Korea",
@@ -460,26 +440,6 @@
       "sha256": "443f0d0882f8a2672024d9c2231da848798968897c0baa2e4c594e7bdfe27512"
     },
     {
-      "github_slug": "hallyupia-2021-10",
-      "original_slug": "한류피아-2021-10",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2021.10, 2021-09-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2021-10.jpg",
-      "bytes": 39778,
-      "sha256": "c97aaf10052db4a3993520ef737a00f5196a506d3852199b4dba4c6fbccb4775"
-    },
-    {
-      "github_slug": "hallyupia-2021-09",
-      "original_slug": "한류피아-2021-09",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2021.09, 2021-08-20 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2021-09.jpg",
-      "bytes": 69615,
-      "sha256": "8e60fe42f0edcf1f3ce8c61f1e175792840b571d0bc3b3cda5ec19355befb8c9"
-    },
-    {
       "github_slug": "singles-2021-09",
       "original_slug": "singles-싱글즈-2021-09",
       "title": "SINGLES 싱글즈",
@@ -488,16 +448,6 @@
       "file": "covers/singles-2021-09.jpg",
       "bytes": 187041,
       "sha256": "aa2e9a5fb6777f22266d56899c85b4c31e7ab91d9e36a6cfa44e39fbf1aebc68"
-    },
-    {
-      "github_slug": "hallyupia-2021-08",
-      "original_slug": "한류피아-2021-08",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2021.08, 2021-07-20 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2021-08.jpg",
-      "bytes": 726169,
-      "sha256": "50b3382730532e78b9d5561bd751aa63528723ad319a2674ec52a14e2cd63716"
     },
     {
       "github_slug": "rollingstone-2021-08",
@@ -550,36 +500,6 @@
       "sha256": "5c2d6fa930f20623b58b89d466b5adcf3ad292fdf70aab34fe52f330a93c3f0b"
     },
     {
-      "github_slug": "hallyupia-2021-06",
-      "original_slug": "한류피아-2021-06",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2021.06, 2021-05-21 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2021-06.jpg",
-      "bytes": 71580,
-      "sha256": "53a2ed88ff7df7ae1c94d716b86050a24cb962538b01595ce3986ba1014cbe28"
-    },
-    {
-      "github_slug": "hallyupia-2021-05",
-      "original_slug": "한류피아-2021-05",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2021.05, 2021-04-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2021-05.jpg",
-      "bytes": 57427,
-      "sha256": "87f384ae7c9fc13f76027fb8a26cdda9b23e809cddda5b7cbafadc689971e2f6"
-    },
-    {
-      "github_slug": "hallyupia-2021-04",
-      "original_slug": "한류피아-2021-04",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2021.04, 2021-03-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2021-04.webp",
-      "bytes": 27022,
-      "sha256": "b8eb881cfb911fb78b0f784cfedc5a726c0a86d67ab2c387950a398cbb2c1b80"
-    },
-    {
       "github_slug": "hallyupia-2021-01",
       "original_slug": "한류피아-2021-01",
       "title": "한류피아 韓流ぴあ",
@@ -598,16 +518,6 @@
       "file": "covers/hallyupia-2020-12.jpg",
       "bytes": 248455,
       "sha256": "8b2482b0e0e9be33e129b64f9146c788a17e0129190ea33fef5de326108a65e1"
-    },
-    {
-      "github_slug": "hallyupia-2020-11",
-      "original_slug": "한류피아-2020-11",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2020.11, 2020-10-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2020-11.jpg",
-      "bytes": 98938,
-      "sha256": "6b423c818406c79322378c638cbb4df84b977e14e427e85eea74269ef293ebf7"
     },
     {
       "github_slug": "atstar1-2020-10",
@@ -688,16 +598,6 @@
       "file": "covers/hallyupia-2019-11.jpg",
       "bytes": 69823,
       "sha256": "dcccab62920d834e3a4b7580aa2cb5260613707783e8ee579d452075cfdeade7"
-    },
-    {
-      "github_slug": "hallyupia-2019-08",
-      "original_slug": "한류피아-2019-08",
-      "title": "한류피아 韓流ぴあ",
-      "issue": "2019.08, 2019-07-22 발매",
-      "variant": null,
-      "file": "covers/hallyupia-2019-08.jpg",
-      "bytes": 70767,
-      "sha256": "64b5ab0bbbf3bcba6937a9f232491bf2553bb6a7fadca1e9a46315e2ca32f72b"
     },
     {
       "github_slug": "hallyupia-2019-06",
