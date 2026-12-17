@@ -1,6 +1,7 @@
 {
-  "total_magazines": 76,
-  "cover_count": 35,
+  "total_magazines": 95,
+  "cover_count": 92,
+  "magazines_with_cover": 92,
   "covers": [
     {
       "github_slug": "topclass-2026-12",
@@ -11,6 +12,14 @@
       "file": "covers/topclass-2026-12.jpg",
       "bytes": 52116,
       "sha256": "77fa8b1bbf88b72a72dbfa11c2a90d48d1925bc5b8247f2bc93116935b1ba68e"
+    },
+    {
+      "github_slug": "gifts-styler-2026",
+      "original_slug": "gifts-styler-holiday-gift-book-2026-주부생활-12월호-부록-별책",
+      "title": "Gifts STYLER Holiday Gift Book",
+      "issue": "2026.12(주부생활 12월호 부록 별책)",
+      "variant": null,
+      "file": null
     },
     {
       "github_slug": "jubu-2026-12",
@@ -33,6 +42,16 @@
       "sha256": "07ae2542d04e24a4a1d6f916d67bcc1c1ee0a6843d9aff2a5d3024d251b48758"
     },
     {
+      "github_slug": "esquire-e-2026-11",
+      "original_slug": "esquire-korea-e-issue-2026-11-디지털",
+      "title": "Esquire Korea E-Issue",
+      "issue": "2026.11 디지털",
+      "variant": null,
+      "file": "covers/esquire-e-2026-11.webp",
+      "bytes": 80666,
+      "sha256": "ae5b78584d6e987059d683fe4218b47a11b309c9ba893f2857ca6345c1bb0b13"
+    },
+    {
       "github_slug": "marieclaire-2026-11",
       "original_slug": "marie-claire-korea-마리끌레르-2026-11-추정",
       "title": "Marie Claire Korea 마리끌레르",
@@ -41,6 +60,16 @@
       "file": "covers/marieclaire-2026-11.jpg",
       "bytes": 70164,
       "sha256": "f605c1c944f52bf4ec083bebf33ccae8a0aa187626647d43fae911383b04de93"
+    },
+    {
+      "github_slug": "eorini-2026-11",
+      "original_slug": "어린이동산-2026-11",
+      "title": "어린이동산",
+      "issue": "2026.11",
+      "variant": null,
+      "file": "covers/eorini-2026-11.jpg",
+      "bytes": 230753,
+      "sha256": "edf20c69809caeea7a36b4c7ad323bc6d449ae83e3a901b35a4fcf6c5d6c2d2d"
     },
     {
       "github_slug": "cine21-1576",
@@ -53,6 +82,26 @@
       "sha256": "489d0d1e23667b0cfe48d12d33f0098715325163cbed64adb6c09c592bdee5c2"
     },
     {
+      "github_slug": "hallyupia-2026-09",
+      "original_slug": "한류피아-2026-09",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2026.09, 2026-07-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2026-09.jpg",
+      "bytes": 73176,
+      "sha256": "7d4d99e156580e89817f6888ecfa9e1c2b0f1ec3e531aad2cfed3d574193cd18"
+    },
+    {
+      "github_slug": "eorini-2026-09",
+      "original_slug": "어린이동산-2026-09",
+      "title": "어린이동산",
+      "issue": "2026.09",
+      "variant": null,
+      "file": "covers/eorini-2026-09.jpg",
+      "bytes": 163629,
+      "sha256": "3c1c543061c0f2f161e848c0046519b21bde3a66a461f98bf3a9ac83cd7860d7"
+    },
+    {
       "github_slug": "cine21-1565",
       "original_slug": "씨네21-1565호-2026-07",
       "title": "씨네21",
@@ -61,6 +110,36 @@
       "file": "covers/cine21-1565.jpg",
       "bytes": 65921,
       "sha256": "ffd55e531e6e5fdaa99d665633a0b3be08984974a6f7a7adb7b9e8f6626c28fc"
+    },
+    {
+      "github_slug": "topclass-2026-07",
+      "original_slug": "topclass-톱클래스-2026-07",
+      "title": "topclass 톱클래스",
+      "issue": "2026.07 No.254",
+      "variant": null,
+      "file": "covers/topclass-2026-07.jpg",
+      "bytes": 43669,
+      "sha256": "28db401e58ddbaf09d33631b58b999eec14fe4a8351dc1481176ab91b546ff54"
+    },
+    {
+      "github_slug": "esquire-2026-07",
+      "original_slug": "esquire-korea-에스콰이어-2026-07-no-370",
+      "title": "Esquire Korea 에스콰이어",
+      "issue": "2026.07 No.370",
+      "variant": null,
+      "file": "covers/esquire-2026-07.jpg",
+      "bytes": 251624,
+      "sha256": "8358f5041f8a5b84e957cae045b00b80e71bd2987b64b3af06927fcc35f0634d"
+    },
+    {
+      "github_slug": "eorini-2026-07",
+      "original_slug": "어린이동산-2026-07",
+      "title": "어린이동산",
+      "issue": "2026.07",
+      "variant": null,
+      "file": "covers/eorini-2026-07.jpg",
+      "bytes": 324620,
+      "sha256": "ef24d63633767a6ab092b640941335fe5ba1bded6d023817d4fcab7723023799"
     },
     {
       "github_slug": "elle-d-2026-06",
@@ -113,6 +192,16 @@
       "sha256": "fdf92165fd0e9b3076a32210dbb349528de20a04cedd3a952d1662fe3517245e"
     },
     {
+      "github_slug": "esquire-e-2026-05",
+      "original_slug": "esquire-korea-e이슈-2026-05-디지털",
+      "title": "Esquire Korea E이슈",
+      "issue": "2026.05 디지털",
+      "variant": null,
+      "file": "covers/esquire-e-2026-05.jpg",
+      "bytes": 246599,
+      "sha256": "d1fc100b1f2bc59bade9b9f71e48d5661c9a7e21f97d0dbd5b3ae538ac4e5141"
+    },
+    {
       "github_slug": "singles-jp-17",
       "original_slug": "singles-japan-vol-17-2026-05",
       "title": "SINGLES Japan",
@@ -121,6 +210,16 @@
       "file": "covers/singles-jp-17.jpg",
       "bytes": 35947,
       "sha256": "7bdb1eb03286ef860b17c8ffe7e3b281018a5971b5f0ddaf01627121597fd901"
+    },
+    {
+      "github_slug": "eorini-2026-05",
+      "original_slug": "어린이동산-2026-05",
+      "title": "어린이동산",
+      "issue": "2026.05",
+      "variant": null,
+      "file": "covers/eorini-2026-05.jpg",
+      "bytes": 188232,
+      "sha256": "b19dfda130de1f0cf9cf10326ac5986be993b4f61269c717ffa42bd9b7f843cf"
     },
     {
       "github_slug": "eorini-2026-04",
@@ -151,6 +250,14 @@
       "file": "covers/marieclaire-2026-02.jpg",
       "bytes": 183523,
       "sha256": "2273e85c50139c4432019102523d45971d831b3b0a626a0d332f7a67066e1886"
+    },
+    {
+      "github_slug": "weekly-cinema-279",
+      "original_slug": "weekly-시네마-제279호-2026",
+      "title": "Weekly 시네마",
+      "issue": "제279호, 2026",
+      "variant": null,
+      "file": null
     },
     {
       "github_slug": "citer-2025-09-a",
@@ -193,6 +300,16 @@
       "sha256": "297042b2fdd73f60441212f13135c899adc25126b38532414730d34ad71b93eb"
     },
     {
+      "github_slug": "esquire-2025-05",
+      "original_slug": "esquire-korea-에스콰이어-2025-05",
+      "title": "Esquire Korea 에스콰이어",
+      "issue": "2025.05",
+      "variant": null,
+      "file": "covers/esquire-2025-05.jpg",
+      "bytes": 98674,
+      "sha256": "99f75b0f475d1ea0464e0348125060187e0234357c882995db0a629a9ff0b39f"
+    },
+    {
       "github_slug": "cine21-1502-a",
       "original_slug": "씨네21-1502호-2025-04-a형",
       "title": "씨네21",
@@ -223,6 +340,36 @@
       "sha256": "ff5cc531bbec4608b189d652cb172f29aa8d7a3d661ad2653ece49ba3c965a12"
     },
     {
+      "github_slug": "hallyupia-2024-05",
+      "original_slug": "한류피아-2024-05",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2024.05, 2024-03-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2024-05.jpg",
+      "bytes": 62261,
+      "sha256": "6bb4181d77f0998741e1919e06d19d6e768a691a2f2e5fe1046e666493f228f9"
+    },
+    {
+      "github_slug": "hallyupia-2023-07",
+      "original_slug": "한류피아-2023-07",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2023.07, 2023-06-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2023-07.webp",
+      "bytes": 173882,
+      "sha256": "d097ada0be8f855d8001be91e45adbe8618a980e600e2c3e3fd7f4314ddf47b8"
+    },
+    {
+      "github_slug": "gq-2023-05",
+      "original_slug": "gq-korea-2023-05",
+      "title": "GQ Korea",
+      "issue": "2023.05",
+      "variant": null,
+      "file": "covers/gq-2023-05.webp",
+      "bytes": 136658,
+      "sha256": "593f67b0c959d9620f93e3438365407b6cc995b5bfa7c7041415b34eb1ebccae"
+    },
+    {
       "github_slug": "1stlook-255",
       "original_slug": "1st-look-퍼스트룩-vol-255-2023-04-07-발매",
       "title": "1st LOOK 퍼스트룩",
@@ -231,6 +378,26 @@
       "file": "covers/1stlook-255.jpg",
       "bytes": 92452,
       "sha256": "49388f1ea9c1989fdd3b47ed7f65b27fe89e7eda10257fb47e157ae7fcdd7e56"
+    },
+    {
+      "github_slug": "allure-2023-01",
+      "original_slug": "allure-korea-얼루어-2023-01-추정-2022-12-22-공개",
+      "title": "Allure Korea 얼루어",
+      "issue": "2023.01 추정(2022-12-22 공개)",
+      "variant": null,
+      "file": "covers/allure-2023-01.jpg",
+      "bytes": 74898,
+      "sha256": "d43b5bf38b7f807f55b087d1684d054d9b6b40a5b1c2162cfd6b27ad6d854b64"
+    },
+    {
+      "github_slug": "marieclaire-2022-12",
+      "original_slug": "marie-claire-korea-마리끌레르-2022-12-웹-공개-2022-11-29-팬-가이드는-2022-11-표기",
+      "title": "Marie Claire Korea 마리끌레르",
+      "issue": "2022.12(웹 공개 2022-11-29, 팬 가이드는 2022.11 표기)",
+      "variant": null,
+      "file": "covers/marieclaire-2022-12.jpg",
+      "bytes": 121185,
+      "sha256": "a823743ef47ce4116a6564dc527f02f47e2561f24080408f438fd63be3e141c8"
     },
     {
       "github_slug": "cine21-1381",
@@ -243,6 +410,26 @@
       "sha256": "9ec86420047fdbb7800f6f6b5598357bfd100043344bc3b36a3fa27cd10e9ade"
     },
     {
+      "github_slug": "thestar-2022-10",
+      "original_slug": "더스타-the-star-2022-10",
+      "title": "더스타 THE STAR",
+      "issue": "2022.10",
+      "variant": null,
+      "file": "covers/thestar-2022-10.jpg",
+      "bytes": 69758,
+      "sha256": "79724f395105ba3960d0c81fd281407406d4c6574cdd10e79065bbddfe9da4a4"
+    },
+    {
+      "github_slug": "maps-2022-01-a",
+      "original_slug": "maps-맵스-2022-01-a타입",
+      "title": "MAPS 맵스",
+      "issue": "2022.01 · A타입",
+      "variant": "A타입",
+      "file": "covers/maps-2022-01-a.webp",
+      "bytes": 55896,
+      "sha256": "addc145f42d677fd834932789d007809380d0b97a6716269f3353fe76ea32f80"
+    },
+    {
       "github_slug": "maps-2022-01-b",
       "original_slug": "maps-맵스-2022-01-b타입",
       "title": "MAPS 맵스",
@@ -251,6 +438,76 @@
       "file": "covers/maps-2022-01-b.jpg",
       "bytes": 59031,
       "sha256": "f7bda1c2eadb3011e082ffa8c437287aa3f57f251dbfd7dd3b9ef54fc238bb9a"
+    },
+    {
+      "github_slug": "hallyupia-2021-11",
+      "original_slug": "한류피아-2021-11",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.11, 2021-10-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-11.jpg",
+      "bytes": 71798,
+      "sha256": "f1117facde1ac1d41bc2f41bdaebb2fe19da65cc60ea7da54c21f5343b24e2b5"
+    },
+    {
+      "github_slug": "hitchhiker-2021",
+      "original_slug": "the-1st-photobook-hitchhiker-park-jihoon-with-may-2021-11-08",
+      "title": "THE 1ST PHOTOBOOK [HITCHHIKER: PARK JIHOON WITH MAY]",
+      "issue": "2021-11-08",
+      "variant": null,
+      "file": "covers/hitchhiker-2021.jpg",
+      "bytes": 26333,
+      "sha256": "443f0d0882f8a2672024d9c2231da848798968897c0baa2e4c594e7bdfe27512"
+    },
+    {
+      "github_slug": "hallyupia-2021-10",
+      "original_slug": "한류피아-2021-10",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.10, 2021-09-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-10.jpg",
+      "bytes": 39778,
+      "sha256": "c97aaf10052db4a3993520ef737a00f5196a506d3852199b4dba4c6fbccb4775"
+    },
+    {
+      "github_slug": "hallyupia-2021-09",
+      "original_slug": "한류피아-2021-09",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.09, 2021-08-20 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-09.jpg",
+      "bytes": 69615,
+      "sha256": "8e60fe42f0edcf1f3ce8c61f1e175792840b571d0bc3b3cda5ec19355befb8c9"
+    },
+    {
+      "github_slug": "singles-2021-09",
+      "original_slug": "singles-싱글즈-2021-09",
+      "title": "SINGLES 싱글즈",
+      "issue": "2021.09",
+      "variant": null,
+      "file": "covers/singles-2021-09.jpg",
+      "bytes": 187041,
+      "sha256": "aa2e9a5fb6777f22266d56899c85b4c31e7ab91d9e36a6cfa44e39fbf1aebc68"
+    },
+    {
+      "github_slug": "hallyupia-2021-08",
+      "original_slug": "한류피아-2021-08",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.08, 2021-07-20 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-08.jpg",
+      "bytes": 726169,
+      "sha256": "50b3382730532e78b9d5561bd751aa63528723ad319a2674ec52a14e2cd63716"
+    },
+    {
+      "github_slug": "rollingstone-2021-08",
+      "original_slug": "rolling-stone-korea-2021-08-웹진-지면-호수-미확인",
+      "title": "Rolling Stone Korea",
+      "issue": "2021.08 웹진(웹 전용)",
+      "variant": null,
+      "file": "covers/rollingstone-2021-08.jpg",
+      "bytes": 315561,
+      "sha256": "d989b87cd48c82788955d60c89181e4ba1be0d4c6788a1b81e35e88f89ccc9e1"
     },
     {
       "github_slug": "knight-2021-08",
@@ -263,6 +520,106 @@
       "sha256": "f108b2a757f1a3c0a2221a937527fb757d1440732c998881d61b0788eed4a9f7"
     },
     {
+      "github_slug": "arena-2021-08",
+      "original_slug": "arena-homme-아레나-옴므-플러스-2021-08",
+      "title": "Arena Homme+ 아레나 옴므 플러스",
+      "issue": "2021.08",
+      "variant": null,
+      "file": "covers/arena-2021-08.jpg",
+      "bytes": 285226,
+      "sha256": "efb32c994363e7dae03ffe425085a46d9f9c735fe3467b2cc759b50e63c9ec14"
+    },
+    {
+      "github_slug": "hallyupia-2021-07",
+      "original_slug": "한류피아-2021-07",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.07, 2021-06-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-07.jpg",
+      "bytes": 117273,
+      "sha256": "fb6fa4b431fd45826f37530892e63e6b5f9dfad55e94904eb88d62a281c5cb22"
+    },
+    {
+      "github_slug": "wkorea-2021-07",
+      "original_slug": "w-korea-2021-07",
+      "title": "W Korea",
+      "issue": "2021.07",
+      "variant": null,
+      "file": "covers/wkorea-2021-07.jpg",
+      "bytes": 85327,
+      "sha256": "5c2d6fa930f20623b58b89d466b5adcf3ad292fdf70aab34fe52f330a93c3f0b"
+    },
+    {
+      "github_slug": "hallyupia-2021-06",
+      "original_slug": "한류피아-2021-06",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.06, 2021-05-21 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-06.jpg",
+      "bytes": 71580,
+      "sha256": "53a2ed88ff7df7ae1c94d716b86050a24cb962538b01595ce3986ba1014cbe28"
+    },
+    {
+      "github_slug": "hallyupia-2021-05",
+      "original_slug": "한류피아-2021-05",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.05, 2021-04-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-05.jpg",
+      "bytes": 57427,
+      "sha256": "87f384ae7c9fc13f76027fb8a26cdda9b23e809cddda5b7cbafadc689971e2f6"
+    },
+    {
+      "github_slug": "hallyupia-2021-04",
+      "original_slug": "한류피아-2021-04",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.04, 2021-03-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-04.webp",
+      "bytes": 27022,
+      "sha256": "b8eb881cfb911fb78b0f784cfedc5a726c0a86d67ab2c387950a398cbb2c1b80"
+    },
+    {
+      "github_slug": "hallyupia-2021-01",
+      "original_slug": "한류피아-2021-01",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2021.01, 2020-12-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2021-01.jpg",
+      "bytes": 55467,
+      "sha256": "7df306ac882f1b89ad5466b93f32985bbdbabc00d99b7740fe038a057ee412c0"
+    },
+    {
+      "github_slug": "hallyupia-2020-12",
+      "original_slug": "한류피아-2020-12",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2020.12, 2020-11-21 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2020-12.jpg",
+      "bytes": 248455,
+      "sha256": "8b2482b0e0e9be33e129b64f9146c788a17e0129190ea33fef5de326108a65e1"
+    },
+    {
+      "github_slug": "hallyupia-2020-11",
+      "original_slug": "한류피아-2020-11",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2020.11, 2020-10-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2020-11.jpg",
+      "bytes": 98938,
+      "sha256": "6b423c818406c79322378c638cbb4df84b977e14e427e85eea74269ef293ebf7"
+    },
+    {
+      "github_slug": "atstar1-2020-10",
+      "original_slug": "앳스타일-star1-2020-10-no-105",
+      "title": "앳스타일 @star1",
+      "issue": "2020.10 No.105",
+      "variant": null,
+      "file": "covers/atstar1-2020-10.jpg",
+      "bytes": 90976,
+      "sha256": "8be4cbcd394492188c0e8d75fdc9bd9e254165fc1776d18e603fc96f1d427518"
+    },
+    {
       "github_slug": "cine21-1273",
       "original_slug": "씨네21-1273호-2020-09-15-09-22",
       "title": "씨네21",
@@ -273,31 +630,91 @@
       "sha256": "a23d0911da0614ab839daf9297df537c0f582c9fae08193a779fc0d2acbe80e2"
     },
     {
-      "github_slug": "singles-2019-11-black",
-      "original_slug": "singles-싱글즈-2019-11-검은옷표지",
-      "title": "SINGLES 싱글즈",
-      "issue": "2019.11 · 검은 옷 표지",
-      "variant": "검은 옷 표지",
-      "file": "covers/singles-2019-11-black.jpg",
-      "bytes": 304971,
-      "sha256": "ccf560e4713e264215e3a37a8e5cdbc7abba9ec6dc5f03bb002d10a02a2db447"
+      "github_slug": "dazed-2020-09",
+      "original_slug": "데이즈드-앤-컨퓨즈드-dazed-2020-09",
+      "title": "데이즈드 앤 컨퓨즈드 DAZED",
+      "issue": "2020.09",
+      "variant": null,
+      "file": "covers/dazed-2020-09.jpg",
+      "bytes": 65729,
+      "sha256": "cdbf2a5804c7fe617b46fe672d4932153611657db651d16254bed614c855e1c3"
+    },
+    {
+      "github_slug": "gq-2020-06",
+      "original_slug": "gq-korea-2020-06",
+      "title": "GQ Korea",
+      "issue": "2020.06",
+      "variant": null,
+      "file": "covers/gq-2020-06.webp",
+      "bytes": 135800,
+      "sha256": "6d40e008330c9dca98ad5a819737aeacdf32f159eb2193d8f391a74614d76b0c"
+    },
+    {
+      "github_slug": "yeoseong-2020-01",
+      "original_slug": "여성동아-2020-01",
+      "title": "여성동아",
+      "issue": "2020.01",
+      "variant": null,
+      "file": "covers/yeoseong-2020-01.jpg",
+      "bytes": 107868,
+      "sha256": "d27aa1993afa2f5e44486dd60542d1d2090b983f48de8d47099f7b6baa4ab5d8"
     },
     {
       "github_slug": "singles-2019-11-blue",
       "original_slug": "singles-싱글즈-2019-11-파란니트표지",
       "title": "SINGLES 싱글즈",
-      "issue": "2019.11 · 파란 니트 표지",
-      "variant": "파란 니트 표지",
+      "issue": "2019.11 · A형 (파란 니트 표지)",
+      "variant": "A형 (파란 니트 표지)",
       "file": "covers/singles-2019-11-blue.jpg",
       "bytes": 84952,
       "sha256": "75b4271703e1f70bb57655359aa26d025dc7d5fff3a457afb686279a29105962"
     },
     {
+      "github_slug": "singles-2019-11-black",
+      "original_slug": "singles-싱글즈-2019-11-검은옷표지",
+      "title": "SINGLES 싱글즈",
+      "issue": "2019.11 · B형 (검은 옷 표지)",
+      "variant": "B형 (검은 옷 표지)",
+      "file": "covers/singles-2019-11-black.jpg",
+      "bytes": 304971,
+      "sha256": "ccf560e4713e264215e3a37a8e5cdbc7abba9ec6dc5f03bb002d10a02a2db447"
+    },
+    {
+      "github_slug": "hallyupia-2019-11",
+      "original_slug": "한류피아-2019-11",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2019.11, 2019-10-18 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2019-11.jpg",
+      "bytes": 69823,
+      "sha256": "dcccab62920d834e3a4b7580aa2cb5260613707783e8ee579d452075cfdeade7"
+    },
+    {
+      "github_slug": "hallyupia-2019-08",
+      "original_slug": "한류피아-2019-08",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2019.08, 2019-07-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2019-08.jpg",
+      "bytes": 70767,
+      "sha256": "64b5ab0bbbf3bcba6937a9f232491bf2553bb6a7fadca1e9a46315e2ca32f72b"
+    },
+    {
+      "github_slug": "hallyupia-2019-06",
+      "original_slug": "한류피아-2019-06",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2019.06, 2019-05-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2019-06.jpg",
+      "bytes": 173593,
+      "sha256": "2aade2590774166a9f7dc09398bb34b3f6956ea282fe9680ebe934ea459eaa9b"
+    },
+    {
       "github_slug": "singles-2019-03-flower",
       "original_slug": "singles-싱글즈-2019-03-꽃표지",
       "title": "SINGLES 싱글즈",
-      "issue": "2019.03 · 꽃 표지",
-      "variant": "꽃 표지",
+      "issue": "2019.03 · A형 (꽃 표지)",
+      "variant": "A형 (꽃 표지)",
       "file": "covers/singles-2019-03-flower.jpg",
       "bytes": 244520,
       "sha256": "3fdd2b3303aeeccf47434f3b7c30827df4b4563e18b35d2982245ff8183d72d1"
@@ -306,11 +723,21 @@
       "github_slug": "singles-2019-03-cream",
       "original_slug": "singles-싱글즈-2019-03-크림니트표지",
       "title": "SINGLES 싱글즈",
-      "issue": "2019.03 · 크림 니트 표지",
-      "variant": "크림 니트 표지",
+      "issue": "2019.03 · B형 (크림 니트 표지)",
+      "variant": "B형 (크림 니트 표지)",
       "file": "covers/singles-2019-03-cream.jpg",
       "bytes": 128030,
       "sha256": "77dc1ede8a2feb6b77a93922b62b2778e34c9b9472e5ed1c6618f3fc3ebb12e4"
+    },
+    {
+      "github_slug": "vogue-2019-03",
+      "original_slug": "vogue-korea-보그-2019-03",
+      "title": "Vogue Korea 보그",
+      "issue": "2019.03",
+      "variant": null,
+      "file": "covers/vogue-2019-03.png",
+      "bytes": 569173,
+      "sha256": "3e8a3e8db56cc4da932a177fc45a2fbfde74d5de99b6fbc9ae5093dee74b694c"
     },
     {
       "github_slug": "daehak-879",
@@ -321,6 +748,96 @@
       "file": "covers/daehak-879.jpg",
       "bytes": 147496,
       "sha256": "42921651b51f8f3e94625aac7b9cf1f38ff49f5420b9fc140cc865678438d208"
+    },
+    {
+      "github_slug": "instar-2019-01",
+      "original_slug": "인스타-in-star-2019-01-wanna-one-special-edition",
+      "title": "인스타 in Star",
+      "issue": "2019.01 Wanna One Special Edition",
+      "variant": null,
+      "file": "covers/instar-2019-01.webp",
+      "bytes": 69700,
+      "sha256": "0a4e8dcc4bd74410cf89245377d5d83f8d31962918b99f8de032a693d52bdc7b"
+    },
+    {
+      "github_slug": "dicon-vol4",
+      "original_slug": "dicon-디아이콘-vol-4-wanna-one-2019-01-16-발매",
+      "title": "DICON 디아이콘",
+      "issue": "Vol.4 Wanna One, 2019-01-16 발매",
+      "variant": null,
+      "file": "covers/dicon-vol4.jpg",
+      "bytes": 85747,
+      "sha256": "58c6f3a9df2a5a2eb8123cfea725614a68d1da91575a33a06878ed98ff7d71c7"
+    },
+    {
+      "github_slug": "photo360-2019",
+      "original_slug": "박지훈-360-photo-magazine-2019",
+      "title": "박지훈 360 Photo Magazine",
+      "issue": "2019",
+      "variant": null,
+      "file": "covers/photo360-2019.webp",
+      "bytes": 35134,
+      "sha256": "a5241594a10cd5984ebf47f98e8be9a109ceac5739213f96d5d1e15fad39fff3"
+    },
+    {
+      "github_slug": "wannaone-essay2",
+      "original_slug": "워너원-포토에세이-시즌2-고마워-우리-함께했던-모든-순간들-2018-12-31-2019-01-02",
+      "title": "워너원 포토에세이 시즌2 〈고마워, 우리 함께했던 모든 순간들〉",
+      "issue": "2018-12-31/2019-01-02",
+      "variant": null,
+      "file": "covers/wannaone-essay2.jpg",
+      "bytes": 68693,
+      "sha256": "5b0cba998bb0aaf6e5bb9d26eed550f20d28efff38ca8df33bd709f943838d28"
+    },
+    {
+      "github_slug": "1stlook-162",
+      "original_slug": "1st-look-퍼스트룩-162호-2018-09",
+      "title": "1st LOOK 퍼스트룩",
+      "issue": "162호, 2018.09",
+      "variant": null,
+      "file": "covers/1stlook-162.jpg",
+      "bytes": 76993,
+      "sha256": "2f9d243d9cf22bce1c751f9797710d9496ff37cb2ef3ba6e5811f3f4d020bb22"
+    },
+    {
+      "github_slug": "dazed-2018-07",
+      "original_slug": "데이즈드-앤-컨퓨즈드-dazed-2018-07",
+      "title": "데이즈드 앤 컨퓨즈드 DAZED",
+      "issue": "2018.07",
+      "variant": null,
+      "file": "covers/dazed-2018-07.jpg",
+      "bytes": 65976,
+      "sha256": "7de711aad1aa47836075beb059a7f500bfd13996ac7858b50e36bd8bc8761dfa"
+    },
+    {
+      "github_slug": "hallyupia-2018-06",
+      "original_slug": "한류피아-2018-06",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2018.06, 2018-05-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2018-06.jpg",
+      "bytes": 32795,
+      "sha256": "a85bf89fc1f6d0aed7c3a62d5ba8a1d04613eb2f8641ddb25571e8d2f5fdfaf2"
+    },
+    {
+      "github_slug": "wannaone-essay1",
+      "original_slug": "워너원-포토에세이-시즌1-우리-기억-잃어버리지-않게-2018-04-출간",
+      "title": "워너원 포토에세이 시즌1 〈우리 기억 잃어버리지 않게〉",
+      "issue": "2018.04 출간",
+      "variant": null,
+      "file": "covers/wannaone-essay1.jpg",
+      "bytes": 74357,
+      "sha256": "ee715e129ce7c32a83ef64b499eb163efb59b4f8181a13a41c8bcae662a4331c"
+    },
+    {
+      "github_slug": "atstar1-2018-04",
+      "original_slug": "앳스타일-star1-2018-04",
+      "title": "앳스타일 @star1",
+      "issue": "2018.04",
+      "variant": null,
+      "file": "covers/atstar1-2018-04.jpg",
+      "bytes": 80524,
+      "sha256": "d6cb1aa453c750fe2f3b17082ad017d34201bb4ca03b8af40e45fb151985f2a9"
     },
     {
       "github_slug": "highcut-216-a",
@@ -343,6 +860,26 @@
       "sha256": "e2a777fc7a7e611c9d73bc3923a71a04d732c54f11a500c407e56e9c2ab575a8"
     },
     {
+      "github_slug": "1stlook-147",
+      "original_slug": "1st-look-퍼스트룩-147호-2018-01",
+      "title": "1st LOOK 퍼스트룩",
+      "issue": "147호, 2018.01",
+      "variant": null,
+      "file": "covers/1stlook-147.jpg",
+      "bytes": 293557,
+      "sha256": "2a2dc8a9d1d547ffa8adcde8b1c7607275bdb4afff2424b0597b2243c245989f"
+    },
+    {
+      "github_slug": "atstar1-2017-11",
+      "original_slug": "앳스타일-star1-2017-11",
+      "title": "앳스타일 @star1",
+      "issue": "2017.11",
+      "variant": null,
+      "file": "covers/atstar1-2017-11.jpg",
+      "bytes": 94846,
+      "sha256": "fea3c25cbe9195ac2d87f5b7713422e484746648f977586ec1bb721e5b84479d"
+    },
+    {
       "github_slug": "gq-2017-11",
       "original_slug": "gq-korea-2017-11",
       "title": "GQ Korea",
@@ -351,6 +888,64 @@
       "file": "covers/gq-2017-11.jpg",
       "bytes": 133026,
       "sha256": "a8c24401c1670d07a0eecd64f01dfb5d8f2a11888a7787a7343755a6eaa22911"
+    },
+    {
+      "github_slug": "hallyupia-2017-10",
+      "original_slug": "한류피아-2017-10",
+      "title": "한류피아 韓流ぴあ",
+      "issue": "2017.10, 2017-09-22 발매",
+      "variant": null,
+      "file": "covers/hallyupia-2017-10.jpg",
+      "bytes": 637591,
+      "sha256": "9d92d283e8aad2fb59d3af81d1a0cff32b6ffed1b746eec75e52ab570d24087e"
+    },
+    {
+      "github_slug": "ceci-2017-10",
+      "original_slug": "쎄씨-ceci-특별호-2017-10",
+      "title": "쎄씨 CeCi",
+      "issue": "특별호 2017.10",
+      "variant": null,
+      "file": "covers/ceci-2017-10.webp",
+      "bytes": 137270,
+      "sha256": "659e6462e4c1ad379aa4a4c34d98ebc0db0368e5238b97041130f0eb6ac7a9e4"
+    },
+    {
+      "github_slug": "jugal-1104",
+      "original_slug": "주간동아-no-1104-2017-09-06-09-12",
+      "title": "주간동아",
+      "issue": "No.1104, 2017.09.06–09.12",
+      "variant": null,
+      "file": "covers/jugal-1104.jpg",
+      "bytes": 619632,
+      "sha256": "3193e150af0d1fb8f4942869066739bff215e9607014d58e9a21991babe3c624"
+    },
+    {
+      "github_slug": "ceci-2017-08",
+      "original_slug": "쎄씨-ceci-특별호-2017-08",
+      "title": "쎄씨 CeCi",
+      "issue": "특별호 2017.08",
+      "variant": null,
+      "file": "covers/ceci-2017-08.webp",
+      "bytes": 107200,
+      "sha256": "4eabf08633c00debbf3a89139287b4243364642078d2ab17f10cb131db1a6a97"
+    },
+    {
+      "github_slug": "1stlook-137",
+      "original_slug": "1st-look-퍼스트룩-137호-2017-07-06",
+      "title": "1st LOOK 퍼스트룩",
+      "issue": "137호, 2017-07-06",
+      "variant": null,
+      "file": "covers/1stlook-137.jpg",
+      "bytes": 79056,
+      "sha256": "c81c35492f73bef6f4ecafcd235edad61d5f5a8c88b70510483cc8036e622229"
+    },
+    {
+      "github_slug": "may-i-love-you",
+      "original_slug": "may-i-love-you-photo-magazine-생일파티-연도-미확인",
+      "title": "May I Love You? Photo Magazine(생일파티)",
+      "issue": "연도 미확인",
+      "variant": null,
+      "file": null
     }
   ]
 }

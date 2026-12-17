@@ -47,11 +47,21 @@
   .photoBtn{position:relative;z-index:2;border:0;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer}
   .removeBtn{position:absolute;right:10px;top:10px;z-index:3;border:0;background:rgba(255,255,255,.92);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   .swapBtn{position:absolute;right:10px;bottom:10px;z-index:3;border:0;background:rgba(255,255,255,.9);color:#1d1d1f;border-radius:999px;padding:7px 11px;font-size:12px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .stack{position:absolute;inset:0;z-index:1;cursor:pointer}
+  .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ph.off{display:none}
+  .flipChip{position:absolute;left:10px;bottom:10px;z-index:4;border:0;border-radius:999px;background:rgba(29,29,31,.82);color:#fff;font-size:12px;padding:7px 11px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .flipChip .fi{opacity:.7;margin-left:2px}
+  .bigWrap{position:relative;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#f5f5f7;margin-bottom:4px}
+  .bigWrap .flipChip{left:14px;bottom:14px;font-size:13px;padding:9px 14px}
   .meta{padding:10px 2px 0}
   .meta b{display:block;font-size:15px;letter-spacing:-.01em;line-height:1.3}
   .meta span{color:#86868b;font-size:13px;display:block;margin-top:2px}
-  .ownBtn{margin-top:9px;width:100%;border:0;border-radius:12px;padding:11px;font-size:14px;background:#f5f5f7;cursor:pointer}
+  .ownRow{display:flex;gap:8px;margin-top:9px}
+  .ownBtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:14px;background:#f5f5f7;cursor:pointer}
   .ownBtn.on{background:#1d1d1f;color:#fff}
+  .shareBtn{flex:none;border:0;border-radius:12px;padding:11px 14px;font-size:14px;background:#f5f5f7;color:#1d1d1f;cursor:pointer}
+  .ownRow .ownBtn{flex:1;margin:0}
   .sheetWrap{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;align-items:flex-end;justify-content:center}
   .sheetWrap.open{display:flex}
   .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:24px 22px 36px}
@@ -111,7 +121,7 @@
 <div class="sheetWrap" id="loginWrap"><div class="sheet">
   <button class="x" data-close="loginWrap">×</button>
   <h2>닉네임으로 로그인</h2>
-  <p class="sub">카톡에서든 쓰레드에서든 같은 닉네임+비밀번호면 체크가 동기화돼요.</p>
+  <p class="sub">로그인은 <b>선택 사항</b>이에요. 구경하기·사진 올리기는 로그인 없이도 되고, 보유·분철 체크를 다른 기기와 맞추고 싶을 때만 하세요.</p>
   <input type="text" id="nick" placeholder="닉네임 (실명은 쓰지 마세요)" autocomplete="username">
   <input type="password" id="pin" placeholder="비밀번호 (숫자 4자리 이상)" autocomplete="current-password">
   <button class="btn" id="doLogin">로그인 / 처음이면 가입</button>
@@ -129,6 +139,7 @@
 "use strict";
 var MAGS = window.MAGAZINES || [];
 var DEFAULT_COVERS = window.DEFAULT_COVERS || {};
+var DEFAULT_COVER_EXTRA = window.DEFAULT_COVER_EXTRA || {};
 var SB_URL = (window.SUPABASE_URL||"").replace(/\/$/,"");
 var SB_KEY = window.SUPABASE_ANON_KEY||"";
 var ONLINE = !!(SB_URL && SB_KEY);
@@ -150,14 +161,87 @@ function saveLocal(){
   try{localStorage.setItem("mag_photos",JSON.stringify(localPhotos));}catch(e){}
 }
 // 표지 우선순위: 사람이 올린 공유 사진 > 이 기기에 넣은 사진 > 기본 표지(정적 파일)
+// 한 잡지의 사진이 2장 이상이면 첫 장이 대표 사진, 카드/상세에서 눌러서 뒤집어 보기
+function sharedList(slug){
+  var s = sharedPhotos[slug];
+  if(!s) return [];
+  if(s.all && s.all.length) return s.all;
+  return [s];
+}
+function photoList(m){
+  var out=[], seen={};
+  function push(u){ if(u && !seen[u]){ seen[u]=1; out.push(u); } }
+  sharedList(m.slug).forEach(function(p){ push(p.url); });
+  push(localPhotos[m.slug]);
+  push(DEFAULT_COVERS[m.slug]);
+  (DEFAULT_COVER_EXTRA[m.slug]||[]).forEach(push);
+  return out;
+}
 function photoOf(m){
-  if(sharedPhotos[m.slug]) return sharedPhotos[m.slug].url;
-  if(localPhotos[m.slug]) return localPhotos[m.slug];
-  return DEFAULT_COVERS[m.slug]||null;
+  var list = photoList(m);
+  return list.length ? list[0] : null;
 }
 // 기본 표지만 있는 상태인지 (이때는 '사진 제거' 대신 '내 사진 넣기'를 보여 줌)
 function isDefaultCover(m){
   return !sharedPhotos[m.slug] && !localPhotos[m.slug] && !!DEFAULT_COVERS[m.slug];
+}
+// 사진 안에 넣는 뒤집기 버튼 (사진이 2장 이상일 때만 붙임)
+function flipChip(n){
+  return n>1 ? '<button class="flipChip" type="button">눌러서 뒤집기 <span class="fi">1/'+n+'</span></button>' : '';
+}
+function flipBox(box){
+  var imgs = Array.prototype.slice.call(box.querySelectorAll("img.ph"));
+  if(imgs.length<2) return;
+  var idx = (+(box.dataset.idx||0)+1) % imgs.length;
+  box.dataset.idx = idx;
+  imgs.forEach(function(im,i){ im.classList.toggle("off", i!==idx); });
+  var fi = box.querySelector(".flipChip .fi");
+  if(fi) fi.textContent = (idx+1)+"/"+imgs.length;
+}
+function bindFlips(root){
+  Array.prototype.slice.call(root.querySelectorAll("[data-flip]")).forEach(function(box){
+    if(box.querySelectorAll("img.ph").length<2){ box.style.cursor=""; return; }
+    box.onclick=function(e){ e.stopPropagation(); e.preventDefault(); flipBox(box); };
+  });
+}
+// 잡지별 공유 링크 (?m=slug 로 열면 그 잡지 상세가 바로 열림)
+function shareUrl(slug){
+  return location.origin + location.pathname + "?m=" + encodeURIComponent(slug);
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  return new Promise(function(resolve,reject){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    ok ? resolve() : reject(new Error("copy"));
+  });
+}
+function shareMag(slug){
+  var url = shareUrl(slug);
+  copyText(url).then(function(){
+    toast("링크를 복사했어요. 붙여넣으면 이 잡지가 바로 열려요.");
+  }).catch(function(){
+    toast(url);
+  });
+}
+function syncUrl(slug){
+  try{
+    var u = new URL(location.href);
+    if(slug) u.searchParams.set("m",slug); else u.searchParams.delete("m");
+    history.replaceState(null,"",u.pathname+u.search+u.hash);
+  }catch(e){}
+}
+function openFromUrl(){
+  var slug=null;
+  try{ slug = new URLSearchParams(location.search).get("m"); }catch(e){}
+  if(!slug) return;
+  var found = MAGS.filter(function(x){return x.slug===slug;})[0];
+  if(!found){ toast("공유된 잡지를 찾을 수 없어요."); return; }
+  openDetail(slug);
 }
 
 function sbHeaders(extra){
@@ -183,8 +267,9 @@ function loadSharedPhotos(){
     .then(function(rows){
       sharedPhotos={};
       (rows||[]).forEach(function(row){
-        if(!sharedPhotos[row.magazine_slug])
-          sharedPhotos[row.magazine_slug]={id:row.id,url:row.photo_url,uploader:row.uploader_nickname};
+        var s=sharedPhotos[row.magazine_slug];
+        if(!s) s=sharedPhotos[row.magazine_slug]={id:row.id,url:row.photo_url,uploader:row.uploader_nickname,all:[]};
+        s.all.push({id:row.id,url:row.photo_url,uploader:row.uploader_nickname});
       });
     }).catch(function(){});
 }
@@ -252,7 +337,7 @@ function render(){
   $("count").textContent=list.length+"종";
   $("empty").style.display=list.length?"none":"block";
   $("grid").innerHTML=list.map(function(m){
-    var photo=photoOf(m), c=checks[m.slug]||{}, def=isDefaultCover(m);
+    var photos=photoList(m), photo=photos[0], c=checks[m.slug]||{}, def=isDefaultCover(m);
     var badges="";
     if(m.variant) badges+='<span class="badge light">'+esc(m.variant)+'</span>';
     badges+='<span class="badge">'+esc(m.region)+" · "+esc(m.appearance)+'</span>';
@@ -260,7 +345,12 @@ function render(){
     if(c.cut) badges+='<span class="badge light">분철함</span>';
     var cover;
     if(photo){
-      cover = '<img src="'+esc(photo)+'" alt="'+esc(m.title)+' 표지" loading="lazy" decoding="async">'
+      cover = '<div class="stack" data-flip="'+esc(m.slug)+'" data-idx="0">'
+        + photos.map(function(u,i){
+            return '<img class="ph'+(i?" off":"")+'" src="'+esc(u)+'" data-idx="'+i+'" alt="'+esc(m.title)+' 사진 '+(i+1)+'" loading="lazy" decoding="async">';
+          }).join("")
+        + flipChip(photos.length)
+        + '</div>'
         + (def
             ? '<button class="swapBtn" data-photo="'+esc(m.slug)+'">＋ 내 사진</button>'
             : '<button class="removeBtn" data-remove="'+esc(m.slug)+'">사진 제거</button>');
@@ -272,7 +362,10 @@ function render(){
     return '<article class="card" data-open="'+esc(m.slug)+'">'
       +'<div class="cover"><div class="badges">'+badges+'</div>'+cover+'</div>'
       +'<div class="meta"><b>'+esc(m.title)+'</b><span>'+esc(m.issue)+'</span><span>'+esc(m.category)+'</span></div>'
+      +'<div class="ownRow">'
       +'<button class="ownBtn'+(c.owned?" on":"")+'" data-own="'+esc(m.slug)+'">'+(c.owned?"보유 중 ✓":"보유 체크")+'</button>'
+      +'<button class="shareBtn" title="공유 링크 복사" data-share="'+esc(m.slug)+'">공유</button>'
+      +'</div>'
       +'</article>';
   }).join("");
   bindGrid();
@@ -281,12 +374,16 @@ function bindGrid(){
   Array.from(document.querySelectorAll("[data-own]")).forEach(function(b){
     b.onclick=function(e){e.stopPropagation();toggleOwn(b.dataset.own);};
   });
+  Array.from(document.querySelectorAll("[data-share]")).forEach(function(b){
+    b.onclick=function(e){e.stopPropagation();shareMag(b.dataset.share);};
+  });
   Array.from(document.querySelectorAll("[data-photo]")).forEach(function(b){
     b.onclick=function(e){e.stopPropagation();pickPhoto(b.dataset.photo);};
   });
   Array.from(document.querySelectorAll("[data-remove]")).forEach(function(b){
     b.onclick=function(e){e.stopPropagation();removePhoto(b.dataset.remove);};
   });
+  bindFlips($("grid"));
   Array.from(document.querySelectorAll("[data-open]")).forEach(function(card){
     card.onclick=function(){openDetail(card.dataset.open);};
   });
@@ -297,45 +394,66 @@ function toggleOwn(slug){
   pushCheck(slug); render();
 }
 
+var currentDetail=null;
 function openDetail(slug){
   var m=MAGS.filter(function(x){return x.slug===slug;})[0]; if(!m) return;
-  var c=checks[slug]||{}, photo=photoOf(m), def=isDefaultCover(m);
+  var c=checks[slug]||{}, photos=photoList(m), def=isDefaultCover(m);
   var shared=sharedPhotos[slug];
+  currentDetail=slug;
+  var gallery = photos.length
+    ? '<div class="bigWrap" data-flip="'+esc(slug)+'" data-idx="0">'
+        + photos.map(function(u,i){
+            return '<img class="ph'+(i?" off":"")+'" src="'+esc(u)+'" data-idx="'+i+'" alt="'+esc(m.title)+' 사진 '+(i+1)+'">';
+          }).join("")
+        + flipChip(photos.length)
+      +'</div>'
+    : "";
   $("detail").innerHTML=
     '<button class="x" data-close="detailWrap">×</button>'
     +'<h2>'+esc(m.title)+'</h2><p class="sub">'+esc(m.issue)+'</p>'
-    +(photo?'<img class="big" src="'+esc(photo)+'" alt="표지">':"")
+    + gallery
     +'<div class="kv"><span>분류</span><span>'+esc(m.region)+" · "+esc(m.category)+'</span></div>'
-    +'<div class="kv"><span>표지/수록</span><span>'+esc(m.appearance)+(m.variant?" · "+esc(m.variant):"")+'</span></div>'
+    +'<div class="kv"><span>실린 곳</span><span>'+esc(m.appearance)+(m.variant?" · "+esc(m.variant):"")+'</span></div>'
     +'<div class="kv"><span>수록 내용</span><span>'+esc(m.kind)+'</span></div>'
     +(m.supplement?'<div class="kv"><span>부록</span><span>'+esc(m.supplement)+'</span></div>':"")
     +(shared&&shared.uploader?'<div class="kv"><span>사진 올린 사람</span><span>'+esc(shared.uploader)+'</span></div>':"")
     +(m.source?'<div class="kv"><span>출처</span><span><a href="'+esc(m.source)+'" target="_blank" rel="noopener">링크 열기</a></span></div>':"")
     +'<button class="btn" id="dOwn">'+(c.owned?"보유 중 ✓ (누르면 해제)":"보유 체크")+'</button>'
     +'<button class="btn ghost" id="dCut">'+(c.cut?"분철함 ✓ (누르면 해제)":"분철 체크")+'</button>'
-    +(photo
+    +'<button class="btn ghost" id="dShare">공유 링크 복사</button>'
+    +(photos.length
       ? '<button class="btn ghost" id="dPhoto">'+(def?'＋ 내 사진 넣기':'사진 바꾸기')+'</button>'
         +(def?'':'<button class="btn danger" id="dRemove">사진 제거</button>')
       : '<button class="btn ghost" id="dPhoto">＋ 사진 넣기</button>')
     +'<p class="note">'+(ONLINE?"사진은 다 같이 볼 수 있게 공유돼요.":"지금은 로컬 모드예요. 사진과 체크는 이 기기에만 저장돼요.")+'</p>';
   $("detailWrap").classList.add("open");
+  syncUrl(slug);
   bindClose($("detail"));
+  bindFlips($("detail"));
   $("dOwn").onclick=function(){toggleOwn(slug);openDetail(slug);};
   $("dCut").onclick=function(){
     checks[slug]=checks[slug]||{owned:false,cut:false};
     checks[slug].cut=!checks[slug].cut; pushCheck(slug); render(); openDetail(slug);
   };
+  $("dShare").onclick=function(){shareMag(slug);};
   $("dPhoto").onclick=function(){pickPhoto(slug);};
   var rm=$("dRemove"); if(rm) rm.onclick=function(){removePhoto(slug);};
 }
 function bindClose(root){
   Array.from(root.querySelectorAll("[data-close]")).forEach(function(b){
-    b.onclick=function(){$(b.dataset.close).classList.remove("open");};
+    b.onclick=function(){
+      $(b.dataset.close).classList.remove("open");
+      if(b.dataset.close==="detailWrap"){ currentDetail=null; syncUrl(null); }
+    };
   });
 }
 bindClose(document);
 ["detailWrap","loginWrap"].forEach(function(id){
-  $(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
+  $(id).addEventListener("click",function(e){
+    if(e.target!==this) return;
+    this.classList.remove("open");
+    if(id==="detailWrap"){ currentDetail=null; syncUrl(null); }
+  });
 });
 
 var pendingSlug=null;
@@ -390,24 +508,30 @@ function uploadShared(slug,blob){
       return r2.json();
     }).then(function(rows){
       var row=rows&&rows[0];
-      sharedPhotos[slug]={id:row?row.id:null,url:publicUrl,uploader:user?user.nickname:null};
+      var item={id:row?row.id:null,url:publicUrl,uploader:user?user.nickname:null};
+      var prev=sharedPhotos[slug];
+      var rest=(prev&&prev.all)?prev.all:(prev?[prev]:[]);
+      sharedPhotos[slug]={id:item.id,url:item.url,uploader:item.uploader,all:[item].concat(rest)};
     });
   });
 }
 function removePhoto(slug){
   if(!confirm("이 사진을 제거할까요?")) return;
   var shared=sharedPhotos[slug];
-  function done(){
-    delete sharedPhotos[slug]; delete localPhotos[slug]; saveLocal(); render();
-    if($("detailWrap").classList.contains("open")) openDetail(slug);
-    toast("사진을 제거했어요.");
+  function refresh(){
+    var wait=(ONLINE&&shared)?loadSharedPhotos():Promise.resolve();
+    return wait.then(function(){
+      delete localPhotos[slug]; saveLocal(); render();
+      if(currentDetail===slug) openDetail(slug);
+      toast("사진을 제거했어요.");
+    });
   }
   if(ONLINE&&shared&&shared.id){
     if(!user){ toast("공유 사진은 올린 사람이 로그인해야 지울 수 있어요."); return; }
     rpc("app_delete_photo",{p_nickname:user.nickname,p_pin_hash:user.pinHash,p_photo_id:shared.id})
-      .then(done)
+      .then(refresh)
       .catch(function(){ toast("본인이 올린 사진만 지울 수 있어요."); });
-  }else done();
+  }else refresh();
 }
 
 $("loginBtn").onclick=function(){
@@ -451,7 +575,7 @@ document.addEventListener("error",function(e){
 },true);
 
 render();
-loadSharedPhotos().then(loadServerChecks).then(render);
+loadSharedPhotos().then(loadServerChecks).then(function(){ render(); openFromUrl(); });
 })();
 </script>
 </body>
