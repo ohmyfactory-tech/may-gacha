@@ -234,12 +234,78 @@
     fortunes: [0, 1, 2, 3, 4, 5, 6, 7]
   };
 
+  /* ---- v11 벽걸이 어드벤트 달력 — 새 아트(1312×1182 · 4열×6행 = 24칸) ----
+     · max  : 서랍(도어) 개수. 나중에 25일을 넣을 때 여기부터 손대면 된다
+     · art  : 배경 그림. 숫자는 그림 안에 인쇄되어 있고, 그 위에 투명 도어를 얹는다
+     · cols/rows : 그림 안에서 각 도어의 위치·크기(%) — 이미지 리사이즈와 무관
+     · 번호는 행 우선(1~4 / 5~8 / 9~12 / 13~16 / 17~20 / 21~24) */
+  var ADVENT_CAL = {
+    max: 24,                 // 서랍(도어) 24칸 — 25일은 달력 옆 선물상자(gift)로 따로
+    art: 'assets/adv_calendar.webp',
+    gift: { l: 7.2, t: 80.4, w: 19.1, h: 12.2, day: 25 },   // 그림 속 빨간·초록 선물상자 자리
+    cols: [
+      { l: 27.13, w: 10.98 },
+      { l: 39.10, w: 11.05 },
+      { l: 51.07, w: 11.13 },
+      { l: 63.11, w: 11.13 }
+    ],
+    rows: [
+      { t: 38.41, h: 7.61 },
+      { t: 47.04, h: 7.87 },
+      { t: 56.01, h: 7.87 },
+      { t: 64.97, h: 7.95 },
+      { t: 74.03, h: 8.04 },
+      { t: 83.16, h: 8.04 }
+    ]
+  };
+
+  /* ---- 🎁 어드벤트 서랍 아이템 (1~24일) ----
+     서랍을 열면 그 날 아이템이 나온다. 파일명 순서 = 날짜.
+     · 25일(선물상자) 아이템은 아직 미정 — 배열에 25번째를 더하면 그대로 쓰인다
+     · 이름만 바꾸고 싶으면 n 만 고치면 된다. */
+  var ADVENT_ITEM_SRC = [
+    ['01-hollyberry', '홀리베리'],
+    ['02-moongi-doll', '문기 인형'],
+    ['03-poca-top-loader', '포카 탑로더'],
+    ['04-strawberry-juice', '딸기 주스'],
+    ['05-ppoomi-doll', '쁘미 인형'],
+    ['06-alien', '외계인'],
+    ['07-wink-eye-mask', '윙크 안대'],
+    ['08-grape-ade', '포도 에이드'],
+    ['09-mint-ball', '민트 볼'],
+    ['10-highball-bottle', '하이볼 병'],
+    ['11-strawberry-cream-donut', '딸기 크림 도넛'],
+    ['12-milk-cleanser', '밀크 클렌저'],
+    ['13-cotton-clean-perfume', '코튼 클린 퍼퓸'],
+    ['14-sosimi-doll', '소심이 인형'],
+    ['15-spaceship', '우주선'],
+    ['16-jihoon-ornament', '지훈 오너먼트'],
+    ['17-white-choco-popcorn', '화이트초코 팝콘'],
+    ['18-red-ribbon-ornament', '빨간 리본 오너먼트'],
+    ['19-wink-snowman', '윙크 눈사람'],
+    ['20-glass-marble', '유리구슬'],
+    ['21-highball-can', '하이볼 캔'],
+    ['22-lavender-toothpaste', '라벤더 치약'],
+    ['23-sun-serum', '썬 세럼'],
+    ['24-may-ornament', '메이 오너먼트']
+  ];
+  var ADVENT_ITEMS = ADVENT_ITEM_SRC.map(function (it, i) {
+    return { d: i + 1, id: it[0].replace(/^\d+-/, ''), n: it[1],
+      img: 'assets/advent/' + it[0] + '.webp',          // 흰 배경 카드(모달 썸네일)
+      cut: 'assets/advent/cut/' + it[0] + '.webp' };    // 투명 컷아웃(트리 오너먼트)
+  });
+
   /* ==================================================================
-     오두막 방 배경 1672 × 941 (아늑한 통나무 오두막 — v8.1 그대로 유지)
-     · 오른쪽 대형 진열대 자리만 '정면 3×3 화이트+오크 책장'(assets/shelf_modern.svg)으로 교체
-     아래 좌표는 모두 배경 이미지 대비 % — left/top 은 왼쪽·위 기준
+     오두막 방 배경 — v11 넓은 방 (1992 × 941)
+     · 왼쪽 1672 × 941 은 원래 장면(cabin_bg.webp) 그대로 — 그 위에 얹히는
+       모든 요소 좌표는 지금처럼 '원래 장면(1672) 기준 %' 를 쓴다.
+       (index.html 의 #cabinScene 래퍼가 1672/1992 = 81.96% 폭을 차지한다)
+     · 오른쪽 320px 은 통나무 벽 + 마루가 이어지는 확장 영역(assets/cabin_bg_wide.webp)
+     · 확장 폭만큼 진열장(JIHOON_ZONE)이 방 끝에 붙지 않고 벽 여백을 갖는다
+     · 배경 아트를 새로 받으면 CABIN_BG / ROOM / JIHOON_ZONE 만 갈아 끼우면 된다
      ================================================================== */
-  var ROOM = { w: 1672, h: 941 };
+  var ROOM = { w: 1992, h: 941, base: 1672, ext: 320 };
+  var CABIN_BG = { src: 'assets/cabin_bg_wide.webp', base: 'assets/cabin_bg.webp' };
 
   /* 시계 바늘 위치(배경 %) — 배경에 그려진 벽시계 얼굴 위에 바늘만 얹는다 */
   var CLOCK = { cx: 20.5, cy: 26.4, d: 6.0 };
@@ -255,7 +321,11 @@
   /* '지훈존' 정면 3×3 모던 책장 — 오두막 오른쪽 대형 진열대 자리를 덮는다
      l/t/w/h = 배경 % (좌상단 기준). cells = 책장 상자 안에서의 비율(0~1) */
   var JIHOON_ZONE = {
-    l: 75.96, t: 19.77, w: 22.13, h: 51.22,
+    /* 좌표는 다른 방 요소와 같이 '원래 장면(1672) 기준 %' 다 (#cabinScene 안).
+       예전 값: l 75.96 · w 22.13 → 오른쪽 끝 98.1% = 방 끝에 붙어 잘렸다.
+       v11: 원래 장면 오른쪽 끝(100%)까지 덮어 옛 나무 진열대를 가리고,
+            넓어진 방(1992) 안에서는 오른쪽으로 16% 벽 여백을 낸다. */
+    l: 75.96, t: 19.77, w: 24.04, h: 51.22,
     art: 'assets/shelf_modern.svg',
     cells: [
       { l: 0.0595, t: 0.0809, w: 0.2788, h: 0.2462, n: '왼쪽 위' },
@@ -297,7 +367,7 @@
       { id: 'book',   n: '팝업북',         w: 9.6,  h: 5.7,  slot: 'desk' },
       { id: 'globe',  n: '스노우볼',       w: 3.6,  h: 6.4,  slot: 'deskR' },
       { id: 'sosimi', n: '소심이 인형',    w: 8.6,  h: 20.3, slot: 'floorFire' },
-      { id: 'tree',   n: '오두막 미니 트리', w: 7.4, h: 22.9, slot: 'floorR' }
+      { id: 'tree',   n: '오두막 트리', w: 10.5, h: 33.0, slot: 'floorR' }
     ]
   };
 
@@ -414,10 +484,11 @@
     CONFIG: CONFIG, TITLES: TITLES, QUIZ_WORKS: QUIZ_WORKS, ROOFS: ROOFS, DOORS: DOORS,
     SEED_HOUSES: SEED_HOUSES, SEED_ORNAMENTS: SEED_ORNAMENTS,
     FORTUNES: FORTUNES, SONGS: SONGS, BGM: BGM, CLOCK: CLOCK,
-    WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT,
+    WINDOW: WINDOW, SHOP: SHOP, SEED_NOTES: SEED_NOTES, ADVENT: ADVENT, ADVENT_CAL: ADVENT_CAL,
+    ADVENT_ITEMS: ADVENT_ITEMS,
     TV_PLAYLIST: TV_PLAYLIST, JIHOON: JIHOON, POSTERS: POSTERS, FURN: FURN,
     JIHOON_ZONE: JIHOON_ZONE,
-    ROOM: ROOM, HOTSPOTS: HOTSPOTS,
+    ROOM: ROOM, CABIN_BG: CABIN_BG, HOTSPOTS: HOTSPOTS,
     TOWN: TOWN, MAGIC_VIDEO_ID: MAGIC_VIDEO_ID, MAGIC_KINDS: MAGIC_KINDS,
     MAGIC_FRAMES: MAGIC_FRAMES, STICK_COLORS: STICK_COLORS, VOICE_LINES: VOICE_LINES, MARKET: MARKET, TREE_ORNAMENTS: TREE_ORNAMENTS,
     MAG_CUT_PAGES: MAG_CUT_PAGES, MAG_CUT: MAG_CUT

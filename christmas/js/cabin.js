@@ -11,10 +11,17 @@
 
   var IW = (MV.data.ROOM && MV.data.ROOM.w) || 1672;
   var IH = (MV.data.ROOM && MV.data.ROOM.h) || 941;
+  /* v11 — 원래 장면(1672) 좌표계 폭. 이 안의 요소 % 는 전부 예전 값 그대로다 */
+  var BW = (MV.data.ROOM && MV.data.ROOM.base) || IW;
+  /* 기본 카메라 중심 — 예전 기본값(1672 기준 24.5%)과 같은 절대 위치 */
+  var CAM_X = BW * 0.245;
+  var CAM_Y = IH * 0.52;
   var pz = null, inited = false, hostNo = null, snowBuilt = false;
   var TREE_POS = [
-    [42, 26], [58, 34], [34, 42], [50, 48], [66, 44],
-    [40, 58], [58, 62], [30, 68], [70, 70], [48, 78]
+    [50, 32], [42, 44], [58, 44],
+    [34, 55], [66, 55], [50, 61],
+    [38, 70], [62, 70], [27, 81],
+    [73, 81], [44, 88], [56, 88]
   ];
 
   /* 가구 슬롯 ↔ DOM 래퍼 */
@@ -56,6 +63,9 @@
     var plane = U.$('#cabinPlane');
     plane.style.width = IW + 'px';
     plane.style.height = IH + 'px';
+    // 원래 장면 좌표계 래퍼 — 넓어진 방에서도 예전 % 좌표를 그대로 쓴다
+    var scene = U.$('#cabinScene');
+    if (scene) scene.style.width = (BW / IW * 100) + '%';
 
     pz = new MV.PZ({
       stage: U.$('#cabinStage'),
@@ -64,7 +74,7 @@
       minScale: 0.2, maxScale: 3,
       onTap: null
     });
-    pz.centerOn(IW * 0.28, IH * 0.54, 0.44, false);
+    pz.centerOn(CAM_X, CAM_Y, 0.44, false);
     applyCover();
     if (U.$('#panHint')) {
       setTimeout(function () { var e = U.$('#panHint'); if (e) e.classList.add('hide'); }, 9000);
@@ -144,6 +154,8 @@
     U.$('#btnCabinVillage').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
     U.$('#btnGuest').onclick = function () { U.sfx.open(); MV.flow.openGuestbook(hostNo); };
     U.$('#btnDress').onclick = function () { onDress(); };
+    var bb = U.$('#btnBinder');
+    if (bb) bb.onclick = function () { onBinder(); };
     U.$('#btnHelpC').onclick = function () { U.sfx.tap(); MV.flow.openHelp('cabin'); };
     U.$('#btnEdit').onclick = function () { U.sfx.tap(); toggleEdit(!editMode); };
     U.$('#btnEditDone').onclick = function () { U.sfx.tap(); toggleEdit(false); };
@@ -156,7 +168,9 @@
     // '지훈존' 진열대 (빈 칸 그대로) — 칸 좌표를 미리 잡아 둔다
     renderZone();
 
-    // 벽걸이 어드벤트 달력
+    // 벽걸이 어드벤트 달력 — 도어(서랍) 탭은 그 날짜를 바로 열고,
+    // 빈 곳(그림)을 누르면 전체 보기 모달을 연다
+    bindAdventDoors();
     var advc = U.$('#advCalendar');
     if (advc) advc.addEventListener('click', function (e) {
       if (editMode) return;
@@ -174,7 +188,7 @@
     inited = true;
   }
 
-  /* 카메라 — 방 전체(1993px)가 화면보다 넓다 → 기본은 왼쪽 절반(벽난로·책상) */
+  /* 카메라 — 방 전체(1992px)가 화면보다 넓다 → 기본은 왼쪽(벽난로·책상·침대) */
   function applyCover(keep) {
     var r = U.$('#cabinStage').getBoundingClientRect();
     if (!r.width || !r.height) {                       // 화면이 아직 안 잡혔으면 다음 프레임에
@@ -184,20 +198,21 @@
     var fit = Math.max(r.width / IW, r.height / IH);
     // 세로로 긴 화면(804×1624 등)에서 방이 가운데 가로 띠로 작아 보이지 않게
     // 화면이 세로로 길수록 방을 조금 더 키워 화면을 채운다 (예전 0.54 상한)
+    // v11: 넓어진 방의 오른쪽 끝까지 밀었을 때 진열장+여백이 잘리지 않도록 0.59
     var tall = Math.min(1.28, Math.max(1, (r.height / IH) / 1.2));
-    var cover = Math.max(0.40, Math.min(fit * 0.64 * tall, 1.28));
+    var cover = Math.max(0.40, Math.min(fit * 0.59 * tall, 1.28));
     var before = pz.s;
     pz.minScale = Math.max(r.width / IW, cover * 0.76);   // 두 손가락으로 조금 더 넓게 볼 수 있다
     pz.maxScale = Math.min(cover * 2.6, 1.9);
     if (!keep || !before) {
       pz.s = cover;
       pz.resize(true);
-      pz.centerOn(IW * 0.245, IH * 0.52, cover, false);
+      pz.centerOn(CAM_X, CAM_Y, cover, false);
     } else {
       pz.vw = r.width; pz.vh = r.height;
       pz.s = Math.max(pz.minScale, Math.min(before, pz.maxScale));
       pz.clampPan(); pz.apply();
-      if (before < pz.minScale) pz.centerOn(IW * 0.245, IH * 0.52, cover, false);
+      if (before < pz.minScale) pz.centerOn(CAM_X, CAM_Y, cover, false);
     }
   }
 
@@ -364,6 +379,19 @@
     if (MV.sosimi && MV.sosimi.openModal) MV.sosimi.openModal();
   }
 
+  /* ---------- 📒 메이 바인더 (포카 · 잡지 분철 · 포스터) ---------- */
+  function onBinder() {
+    if (!isMine()) {
+      U.sfx.error();
+      U.toast(isSpecial()
+        ? '지훈이의 바인더는 구경만 할 수 있어요 📒'
+        : '바인더는 내 오두막에서만 열 수 있어요 · 내 방에서 확인해 주세요 📒', 2600);
+      return;
+    }
+    U.sfx.open();
+    if (MV.binder && MV.binder.open) MV.binder.open();
+  }
+
   /* ---------- 가구 배치 편집 (슬롯 스왑) ---------- */
   function layout() {
     var me = S.me();
@@ -495,12 +523,30 @@
         s = U.el('img', 'mini orn-img');
         if (o) { s.src = o.img; s.alt = o.n; } else { s = U.el('span', 'mini', '🎄'); }
         s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
+      } else if (typeof em === 'string' && em.indexOf('adv:') === 0) {
+        // 🎁 어드벤트에서 나온 아이템 — 방 트리 전용 오너먼트
+        var a = adventOrn(em.slice(4));
+        if (a) {
+          s = U.el('img', 'mini orn-img adv-orn');
+          s.src = a.cut || a.img;
+          s.alt = a.n;
+        } else {
+          s = U.el('span', 'mini', '🎁');
+        }
+        s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
       } else {
         s = U.el('span', 'mini', em);   // 예전 이모지 장식도 그대로
         s.style.left = p[0] + '%'; s.style.top = p[1] + '%';
       }
       box.appendChild(s);
     });
+  }
+
+  /* 어드벤트 아이템 id → 오너먼트 정보 (투명 컷아웃 우선) */
+  function adventOrn(id) {
+    var L = MV.data.ADVENT_ITEMS || [];
+    for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
+    return null;
   }
 
   function ornById(id) {
@@ -967,27 +1013,80 @@
 
   function tvState() { return { i: tvNow, playing: tvPlaying() }; }
 
-  /* ---------- 벽걸이 어드벤트 달력 (침대 위 벽면 · 1~25일) ---------- */
-  var AC_POS = { l: 52.6, t: 9.2, w: 22.8, h: 28.6 };
+  /* ---------- 벽걸이 어드벤트 달력 (새 아트 · 침대 위 벽면 · 1~24일) ----------
+     v11: 그림(assets/adv_calendar.webp)을 통째로 쓰고, 그림 속 서랍 위치
+     (MV.data.ADVENT_CAL 의 cols/rows %)에 투명 도어를 얹는다.
+     도어는 상태(오늘/열림/잠김)만 칠하고, 숫자는 그림에 인쇄된 것을 그대로 쓴다. */
+  var AC_POS = { l: 52.2, t: 7.6, w: 20.4, h: 33.0 };
+  function adventCalCfg() {
+    var C = MV.data.ADVENT_CAL || {};
+    if (!C.max) C = { max: 24, art: 'assets/adv_calendar.webp',
+      gift: { l: 7.2, t: 80.4, w: 19.1, h: 12.2, day: 25 },
+      cols: [{ l: 27.13, w: 10.98 }, { l: 39.10, w: 11.05 }, { l: 51.07, w: 11.13 }, { l: 63.11, w: 11.13 }],
+      rows: [{ t: 38.41, h: 7.61 }, { t: 47.04, h: 7.87 }, { t: 56.01, h: 7.87 },
+             { t: 64.97, h: 7.95 }, { t: 74.03, h: 8.04 }, { t: 83.16, h: 8.04 }] };
+    return C;
+  }
+  /* 달력 위 도어(서랍) 24칸 + 25일 선물상자 핫스팟 */
   function renderAdventCal() {
     var el = U.$('#advCalendar'); if (!el) return;
+    var C = adventCalCfg();
     el.style.left = AC_POS.l + '%';
     el.style.top = AC_POS.t + '%';
     el.style.width = AC_POS.w + '%';
     el.style.height = AC_POS.h + '%';
+    el.classList.add('art');
+    var im = el.querySelector('.ac-art');
+    if (im && C.art && im.getAttribute('src') !== C.art) im.setAttribute('src', C.art);
     var grid = U.$('#acGrid'); if (!grid) return;
     var t = U.kstParts();
-    var today = (t.mo === 12 && t.d >= 1 && t.d <= 25) ? t.d : 0;
+    var max = C.max || 24;
+    var today = (t.mo === 12 && t.d >= 1) ? t.d : 0;
     var opened = 0, h = '';
-    for (var d = 1; d <= 25; d++) {
+    var nCol = C.cols.length;
+    for (var d = 1; d <= max; d++) {
       var has = !!(S.adventHas && S.adventHas(d));
       if (has) opened++;
+      var c = C.cols[(d - 1) % nCol];
+      var r = C.rows[Math.floor((d - 1) / nCol)] || C.rows[0];
       var cls = 'ac-door' + (has ? ' opened' : '') + (d === today ? ' today' : '') + ((today && d > today) ? ' locked' : '');
-      h += '<i class="' + cls + '">' + d + '</i>';
+      h += '<i class="' + cls + '" data-day="' + d + '" role="img" aria-label="12월 ' + d + '일 어드벤트"' +
+        ' style="left:' + c.l + '%;top:' + r.t + '%;width:' + c.w + '%;height:' + r.h + '%">' +
+        '<b class="ac-mark">✓</b></i>';
     }
+    var G = C.gift || { l: 7.2, t: 80.4, w: 19.1, h: 12.2, day: 25 };
+    var gDay = G.day || 25;
+    var gOpen = (t.mo === 12 && t.d >= gDay);
+    var gHas = !!(S.adventHas && S.adventHas(gDay));
+    h += '<i class="ac-gift' + (gHas ? ' opened' : '') + (gOpen ? ' today' : ' locked') + '" data-day="' + gDay + '"' +
+      ' role="img" aria-label="12월 ' + gDay + '일 선물상자"' +
+      ' style="left:' + G.l + '%;top:' + G.t + '%;width:' + G.w + '%;height:' + G.h + '%"></i>';
     grid.innerHTML = h;
-    var cnt = U.$('#acCount'); if (cnt) cnt.textContent = opened + ' / 25';
+    var cnt = U.$('#acCount'); if (cnt) cnt.textContent = opened + ' / ' + max;
     el.classList.toggle('mine', isMine());
+    el.dataset.max = String(max);
+  }
+
+  /* 달력 안 도어·선물상자 탭 — 그 날짜를 바로 연다(미래는 안내, 이미 연 날은 다시 보기) */
+  function bindAdventDoors() {
+    var grid = U.$('#acGrid');
+    if (!grid || grid.dataset.bound) return;
+    grid.dataset.bound = '1';
+    grid.addEventListener('click', function (e) {
+      var cell = e.target.closest && e.target.closest('[data-day]');
+      if (!cell) return;
+      e.stopPropagation();
+      e.preventDefault();
+      if (editMode) return;
+      if (!isMine()) {
+        U.sfx.error();
+        U.toast('어드벤트 달력은 내 방에서 열 수 있어요 🎄 내 오두막에서 문을 열어 보세요', 2600);
+        return;
+      }
+      var d = parseInt(cell.dataset.day, 10);
+      if (!d) return;
+      if (MV.flow && MV.flow.openAdventDay) MV.flow.openAdventDay(d);
+    });
   }
 
   /* ---------- 홈 ---------- */
@@ -1027,7 +1126,7 @@
 
     // 방 안 소심이 인형 (내 방이면 옷입히기, 이웃집이면 착장 구경)
     if (MV.sosimi && typeof MV.sosimi.mountCabin === 'function') {
-      MV.sosimi.mountCabin(U.$('#cabinPlane'), hostNo, isMine());
+      MV.sosimi.mountCabin(U.$('#cabinScene') || U.$('#cabinPlane'), hostNo, isMine());
       var cont = U.$('#cabinSosimi');
       if (cont && !cont.dataset.editBound) {
         cont.dataset.editBound = '1';

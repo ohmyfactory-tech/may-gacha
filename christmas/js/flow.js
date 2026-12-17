@@ -640,25 +640,29 @@
     if (!me) return;
     var items = (me.flags.tree || []).slice();
     var ORN = MV.data.TREE_ORNAMENTS || [];
+    var MAX = 12;
+    // 🎁 이미 연 어드벤트 아이템만 오너먼트로 (안 연 날 아이템은 절대 보여주지 않는다)
+    var adv = (MV.data.ADVENT_ITEMS || []).filter(function (it) { return S.adventHas(it.d); });
     var body =
-      '<p class="sub" style="margin:0 0 10px">오두막 트리에 3D 클레이 장식을 달아보세요. (최대 8개)</p>' +
+      '<p class="sub" style="margin:0 0 10px">오두막 트리에 장식을 달아보세요. (최대 ' + MAX + '개)</p>' +
       '<div class="orn-grid" id="treeSw"></div>' +
+      (adv.length
+        ? '<p class="orn-sep">🎁 어드벤트에서 나온 아이템</p><div class="orn-grid" id="treeSwAdv"></div>'
+        : '<p class="orn-sep dim">🎁 어드벤트 서랍을 열면 그 아이템을 트리에 달 수 있어요</p>') +
       '<div class="mrow"><button class="cbtn" id="lightBtn" style="width:100%">' + (me.flags.lights === false ? '💡 트리 불 켜기' : '🌙 트리 불 끄기') + '</button></div>' +
       '<div class="mrow"><button class="cbtn gold" id="treeDone" style="width:100%">완료</button></div>';
     MV.ui.modal({ title: '🎄 트리 꾸미기', body: body, onOpen: function () {
-      var box = U.$('#treeSw');
-      ORN.forEach(function (o) {
-        var key = 'orn:' + o.id;
-        var b = U.el('button', 'orn-pick' + (items.indexOf(key) >= 0 ? ' sel' : ''));
+      function pickHTML(key, img, name, extra) {
+        var b = U.el('button', 'orn-pick' + (extra || '') + (items.indexOf(key) >= 0 ? ' sel' : ''));
         b.type = 'button';
-        b.title = o.n;
-        b.innerHTML = '<img src="' + o.img + '" alt="' + U.esc(o.n) + '"><span>' + U.esc(o.n) + '</span>';
+        b.title = name;
+        b.innerHTML = '<img src="' + img + '" alt="' + U.esc(name) + '"><span>' + U.esc(name) + '</span>';
         b.onclick = function () {
           if (!S.me()) return;
           var idx = items.indexOf(key);
           if (idx >= 0) items.splice(idx, 1);
           else {
-            if (items.length >= 8) { U.toast('장식은 8개까지 달 수 있어요'); return; }
+            if (items.length >= MAX) { U.toast('장식은 ' + MAX + '개까지 달 수 있어요', 1800); return; }
             items.push(key);
           }
           b.classList.toggle('sel');
@@ -667,7 +671,15 @@
           MV.cabin.renderTree();
           U.sfx.pop();
         };
-        box.appendChild(b);
+        return b;
+      }
+      var box = U.$('#treeSw');
+      ORN.forEach(function (o) {
+        box.appendChild(pickHTML('orn:' + o.id, o.img, o.n));
+      });
+      var box2 = U.$('#treeSwAdv');
+      if (box2) adv.forEach(function (it) {
+        box2.appendChild(pickHTML('adv:' + it.id, it.cut || it.img, it.n, ' adv'));   // 투명 컷아웃으로 보여준다
       });
       U.$('#lightBtn').onclick = function () {
         me.flags.lights = me.flags.lights === false;
@@ -679,6 +691,7 @@
       U.$('#treeDone').onclick = function () { U.sfx.good(); MV.ui.close(); };
     } });
   }
+
 
   /* ============ 팝업북 소품 가게 ============ */
   function openBookShop() {
@@ -892,25 +905,126 @@
     } });
   }
 
-  /* ============ 어드벤트 캘린더 ============ */
-  function openAdvent() {
-    var me = S.me();
+  /* ============ 어드벤트 캘린더 (v11 — 서랍 24개 아이템 + 25일 선물상자) ============ */
+  function adventItemOf(d) {
+    var L = MV.data.ADVENT_ITEMS || [];
+    for (var i = 0; i < L.length; i++) if (L[i].d === d) return L[i];
+    return null;
+  }
+  /* 저장된 기록의 item 이 없으면(예전 기록) 날짜로 채운다 */
+  function adventItemFor(d) {
+    var rec = S.adventRecord ? S.adventRecord(d) : null;
+    var it = null;
+    if (rec && rec.item) {
+      var L = MV.data.ADVENT_ITEMS || [];
+      for (var i = 0; i < L.length; i++) if (L[i].id === rec.item) it = L[i];
+    }
+    return it || adventItemOf(d) || null;
+  }
+  function adventState() {
     var t = U.kstParts();
     var isDec = t.mo === 12;
     var today = isDec ? t.d : 0;
+    var C = MV.data.ADVENT_CAL || {};
+    var max = C.max || 24;
+    return { isDec: isDec, today: today, max: max, giftDay: (C.gift && C.gift.day) || 25 };
+  }
+  function adventPack(d) {
+    var A = MV.data.ADVENT;
+    var it = adventItemOf(d);
+    return {
+      sticker: A.stickers[(d - 1) % A.stickers.length],
+      coins: A.coins[(d - 1) % A.coins.length],
+      fortune: A.fortunes[(d - 1) % A.fortunes.length],
+      item: it ? it.id : null
+    };
+  }
+  function adventCanOpen(d) {
+    var st = adventState();
+    if (d === st.giftDay) return st.isDec && st.today >= st.giftDay;
+    return !st.today || d <= st.today;      // 오늘·지난 날(연말 등 날짜를 모를 때는 모두)
+  }
+
+  /* 한 칸 열기(또는 이미 연 칸 다시 보기) → 결과 모달 */
+  function openAdventDay(d) {
+    var me = S.me();
+    var st = adventState();
+    var isGift = (d === st.giftDay);
+    if (!adventCanOpen(d)) {
+      U.sfx.error();
+      U.toast(isGift ? '🎁 25일에 열 수 있어요' : '12월 ' + d + '일에 열 수 있어요', 2200);
+      return;
+    }
+    var already = S.adventHas(d);
+    var pack = adventPack(d);
+    if (!already) {
+      var r = S.adventOpen(d, pack);
+      if (!r) return;
+      if (MV.cabin && MV.cabin.renderAdventCal) MV.cabin.renderAdventCal();
+      MV.ui.syncCoins();
+      U.sfx.good();
+      U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8);
+    } else {
+      U.sfx.pop();
+      pack = { sticker: (S.adventRecord(d) || {}).sticker || pack.sticker,
+               coins: (S.adventRecord(d) || {}).coins || 0,
+               fortune: (S.adventRecord(d) || {}).fortune || 0,
+               item: (S.adventRecord(d) || {}).item || pack.item };
+    }
+    var it = adventItemFor(d);
+    var f = MV.data.FORTUNES[pack.fortune] || MV.data.FORTUNES[0];
+    var title, sub;
+    if (isGift) { title = '🎄 메리 크리스마스!'; sub = '선물상자를 열었어요'; }
+    else { title = '🎁 12월 ' + d + '일'; sub = already ? '이미 열어 둔 서랍이에요' : '어드벤트 한 칸을 열었어요!'; }
+
+    var body =
+      '<div class="adv-open' + (isGift ? ' gift' : '') + '">' +
+        (it
+          ? '<div class="adv-item-card"><img src="' + it.img + '" alt="' + U.esc(it.n) + '"></div>'
+          : '<div class="adv-item-card gift"><span class="em">' + (isGift ? '🎁' : '🎄') + '</span></div>') +
+        '<div class="adv-item-name">' + (it ? U.esc(it.n) : (isGift ? '크리스마스 선물' : '어드벤트 선물')) + '</div>' +
+        '<div class="adv-item-day">' + (isGift ? '12월 25일 · 선물상자' : '12월 ' + d + '일 서랍') + '</div>' +
+        '<div class="adv-fortune">' +
+          '<div class="st">' + pack.sticker + '</div>' +
+          '<b>' + U.esc(f.t) + '</b>' +
+          '<p>' + U.esc(f.d) + '</p>' +
+        '</div>' +
+        (already ? '' : '<div class="adv-reward">❄️ 눈송이 +' + pack.coins + '</div>') +
+        (!me ? '<div class="note">입주하면 모아둔 눈송이가 내 오두막 코인으로 그대로 합쳐져요 🏡</div>' : '') +
+      '</div>' +
+      '<div class="mrow"><button class="cbtn gold" id="advOk" style="width:100%">확인</button></div>';
+
+    MV.ui.modal({
+      title: title, sub: sub, body: body, wide: false,
+      onOpen: function () { U.$('#advOk').onclick = function () { MV.ui.close(); }; }
+    });
+  }
+
+  /* 전체 보기 — 서랍 24칸 + 25일 선물상자 */
+  function openAdvent() {
+    var me = S.me();
+    var st = adventState();
     var A = MV.data.ADVENT;
     var cells = '';
-    for (var d = 1; d <= 31; d++) {
+    for (var d = 1; d <= st.max; d++) {
       var opened = S.adventHas(d);
-      var locked = (today && d > today);
-      var cls = 'adv-cell' + (opened ? ' opened' : '') + (d === today ? ' today' : '') + (locked ? ' locked' : '');
-      cells += '<button class="' + cls + '" data-d="' + d + '" ' + (opened || locked ? 'disabled' : '') + '>' +
+      var locked = st.today && d > st.today;
+      var it = opened ? adventItemFor(d) : null;
+      cells += '<button class="adv-cell' + (opened ? ' opened' : '') + (d === st.today ? ' today' : '') + (locked ? ' locked' : '') + '"' +
+        ' data-d="' + d + '" ' + (locked ? 'disabled' : '') + '>' +
         '<span class="adv-d">' + d + '</span>' +
-        '<span class="adv-e">' + (opened ? A.stickers[(d - 1) % A.stickers.length] : (locked ? '🔒' : '🎁')) + '</span></button>';
+        (opened && it ? '<img class="adv-th" src="' + it.img + '" alt="">' : '') +
+        '</button>';
     }
+    var giftOpen = st.isDec && st.today >= st.giftDay;
+    var giftHas = S.adventHas(st.giftDay);
+    cells += '<button class="adv-cell gift' + (giftHas ? ' opened' : '') + (giftOpen ? ' today' : ' locked') + '"' +
+      ' data-d="' + st.giftDay + '" ' + (giftOpen ? '' : 'disabled') + '>' +
+      '<span class="adv-gift-em">🎁</span><span class="adv-d">25</span></button>';
+
     var body =
-      '<p class="sub" style="margin:0 0 10px">12월 하루에 한 칸씩 — 오늘의 지훈 포춘과 한정 스티커, <b>❄️ 눈송이</b>가 들어 있어요.' +
-      (isDec ? '<br>오늘은 <b>12월 ' + today + '일</b>' : '<br>어드벤트는 12월에 열려요') + '</p>' +
+      '<p class="sub" style="margin:0 0 10px">12월 하루에 한 칸씩 — 서랍마다 작은 <b>지훈 굿즈</b>가 들어 있어요.' +
+      (st.isDec ? '<br>오늘은 <b>12월 ' + st.today + '일</b>' : '<br>어드벤트는 12월에 열려요') + '</p>' +
       '<div class="adv-grid">' + cells + '</div>' +
       '<p class="note">❄️ 보유 눈송이 <b>' + S.coins() + '</b> · 지난 날짜도 지금 열 수 있어요.</p>';
 
@@ -918,28 +1032,8 @@
       U.$('.mbody').onclick = function (e) {
         var b = e.target.closest('.adv-cell'); if (!b || b.disabled) return;
         var d = parseInt(b.dataset.d, 10);
-        var pack = { sticker: A.stickers[(d - 1) % A.stickers.length], coins: A.coins[(d - 1) % A.coins.length], fortune: A.fortunes[(d - 1) % A.fortunes.length] };
-        var r = S.adventOpen(d, pack);
-        if (!r) return;
-        if (MV.cabin && MV.cabin.renderAdventCal) MV.cabin.renderAdventCal();
-        MV.ui.syncCoins();
-        U.sfx.good();
-        U.hearts(w.innerWidth / 2, w.innerHeight * 0.45, 8);
         MV.ui.close();
-        var f = MV.data.FORTUNES[pack.fortune];
-        MV.ui.modal({
-          title: '🎁 12월 ' + d + '일',
-          sub: '어드벤트 한 칸을 열었어요!',
-          body: '<div style="text-align:center;padding:4px 0 6px">' +
-            '<div style="font-size:58px;line-height:1.1">' + pack.sticker + '</div>' +
-            '<div style="font-size:13.5px;font-weight:900;color:#2f5b46;margin:8px 0 4px">' + U.esc(f.t) + '</div>' +
-            '<div style="font-size:12.5px;color:#5a4636;line-height:1.7;white-space:pre-wrap">' + U.esc(f.d) + '</div>' +
-            '<div style="margin-top:12px;font-size:13px;font-weight:900;color:#8a5a12">❄️ 눈송이 +' + pack.coins + '</div>' +
-            (!me ? '<div style="margin-top:6px;font-size:11.5px;color:#a08d7c;line-height:1.6">입주하면 모아둔 눈송이가<br>내 오두막 코인으로 그대로 합쳐져요 🏡</div>' : '') +
-            '</div>' +
-            '<div class="mrow"><button class="cbtn gold" id="advOk" style="width:100%">확인</button></div>',
-          onOpen: function () { U.$('#advOk').onclick = function () { MV.ui.close(); }; }
-        });
+        setTimeout(function () { openAdventDay(d); }, 120);
       };
     } });
   }
@@ -950,6 +1044,8 @@
     openClock: openClock, openTree: openTree, openBookShop: openBookShop,
     openTv: openTv, openPoster: openPoster,
     openHelp: openHelp, welcome: welcome,
-    openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent
+    openGuestbook: openGuestbook, openShop: openShop, openAdvent: openAdvent,
+    openAdventDay: openAdventDay, adventCanOpen: adventCanOpen, adventItemFor: adventItemFor,
+    adventState: adventState
   };
 })(window, document);

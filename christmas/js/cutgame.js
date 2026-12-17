@@ -681,6 +681,7 @@
     st.reward = reward;
     S.addCoins(reward);
     S.addCutPage(p.id);
+    S.addPosterItem(p.id);          // 📒 바인더 — MAY MAGAZINE 포스터 아이템
     syncChips();
     makePoster(p, function (src) {
       st.posterSrc = src || p.img || '';
@@ -711,7 +712,7 @@
         '<h3>' + (ok ? '✨ 깔끔 분철 성공!' : '😱 아악! 찢어졌다!') + '</h3>' +
         (ok ? '<div class="cutimg"><img src="' + st.posterSrc + '" alt="뜯어낸 지훈 화보"></div>' : '') +
         '<p>' + (ok
-          ? U.esc(p.title) + ' 화보를 한 장 뽑아냈어요.<br>보관함에 담았어요 (지금까지 ' + collects + '장)'
+          ? U.esc(p.title) + ' 화보를 한 장 뽑아냈어요.<br>📒 메이 바인더에 담았어요 (지금까지 ' + collects + '장)'
           : (msg || '칼선을 벗어나 종이가 지그재그로 찢어졌어요.') + '<br>새 잡지로 다시 도전해 보세요!') + '</p>' +
         (ok ? '<div class="cg-reward">❄️ 눈송이 +' + st.reward + '</div>' : '') +
         (ok
@@ -749,7 +750,10 @@
   }
 
   /* ---- 화보 → 벽 포스터 이미지 (384×512) ---- */
-  function makePoster(p, cb) {
+  function makePoster(p, cb) { renderPoster(p, cutImg, cb); }
+
+  /* 이미지를 지정해 포스터를 그린다 (바인더에서 페이지별로 쓸 때) */
+  function renderPoster(p, img, cb) {
     var cvp = d.createElement('canvas');
     cvp.width = 384; cvp.height = 512;
     var c = cvp.getContext('2d');
@@ -769,9 +773,9 @@
     function frame() {
       c.save();
       rr(c, px, py, pw, ph, 4); c.clip();
-      if (cutImg) {
-        var s = Math.max(pw / cutImg.width, ph / cutImg.height);
-        c.drawImage(cutImg, px + (pw - cutImg.width * s) / 2, py + (ph - cutImg.height * s) / 2, cutImg.width * s, cutImg.height * s);
+      if (img) {
+        var s = Math.max(pw / img.width, ph / img.height);
+        c.drawImage(img, px + (pw - img.width * s) / 2, py + (ph - img.height * s) / 2, img.width * s, img.height * s);
       } else {
         c.fillStyle = '#e7dfd0'; c.fillRect(px, py, pw, ph);
       }
@@ -793,10 +797,35 @@
       }
       cb(out);
     }
-    if (cutImg) { frame(); return; }
+    if (img) { frame(); return; }
     var im = new Image();
-    im.onload = function () { cutImg = im; frame(); };
+    im.onload = function () { frame(); };
     im.onerror = function () { frame(); };
+    im.src = p.img;
+  }
+
+  /* ---- 바인더용: 페이지 id → 포스터 dataURL (메모리 캐시) ---- */
+  var posterCache = {}, posterImgCache = {};
+  function pageById(id) {
+    var L = PAGES();
+    for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
+    return null;
+  }
+  function posterFor(pageId, cb) {
+    if (!pageId) { cb(''); return; }
+    if (posterCache[pageId] !== undefined) { cb(posterCache[pageId]); return; }
+    var p = pageById(pageId);
+    if (!p) { cb(''); return; }
+    function draw(img) {
+      renderPoster(p, img, function (src) {
+        posterCache[pageId] = src || '';
+        cb(posterCache[pageId]);
+      });
+    }
+    if (posterImgCache[pageId]) { draw(posterImgCache[pageId]); return; }
+    var im = new Image();
+    im.onload = function () { posterImgCache[pageId] = im; draw(im); };
+    im.onerror = function () { draw(null); };
     im.src = p.img;
   }
 
@@ -804,6 +833,9 @@
   MV.cut = {
     open: open,
     close: close,
+    posterFor: posterFor,
+    pageById: pageById,
+    cache: { poster: posterCache, img: posterImgCache },
     render: { stage1: renderStage1, stage2: renderStage2, stage3: renderStage3, stage4: renderStage4 },
     state: function () {
       return {

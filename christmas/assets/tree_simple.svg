@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 354" width="200" height="354" role="img" aria-label="심플한 겨울 트리">
+  <defs>
+    <linearGradient id="g1" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#74bd90"/>
+      <stop offset="40%" stop-color="#4b9463"/>
+      <stop offset="100%" stop-color="#1f4c36"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#80c99a"/>
+      <stop offset="42%" stop-color="#4f9a66"/>
+      <stop offset="100%" stop-color="#235440"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="26%" cy="16%" r="72%">
+      <stop offset="0%" stop-color="#e9ffe9" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#e9ffe9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#e9ffe9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="1" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#08251a" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#08251a" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#08251a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dbeee5"/>
+    </linearGradient>
+    <radialGradient id="starG" cx="34%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="55%" stop-color="#f7cf6c"/>
+      <stop offset="100%" stop-color="#d2962a"/>
+    </radialGradient>
+    <linearGradient id="trunkG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8c5e36"/>
+      <stop offset="55%" stop-color="#6b4527"/>
+      <stop offset="100%" stop-color="#492c16"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-14%" width="160%" height="134%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0a0402" flood-opacity="0.45"/>
+    </filter>
+    <filter id="tierSh" x="-20%" y="-40%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#07231a" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- 줄기 -->
+  <path d="M89 292 h22 a8 8 0 0 1 8 8 v38 a8 8 0 0 1 -8 8 h-22 a8 8 0 0 1 -8 -8 v-38 a8 8 0 0 1 8 -8 z" fill="url(#trunkG)"/>
+
+  <g filter="url(#sh)">
+    <!-- 4단(맨 위) -->
+    <g filter="url(#tierSh)">
+      <path d="M100 44 C104 60 112 92 122 122 C130 146 136 154 140 158 C143 161 141 163 134 163 L66 163 C59 163 57 161 60 158 C64 154 70 146 78 122 C88 92 96 60 100 44 Z" fill="url(#g2)"/>
+      <path d="M100 44 C104 60 112 92 122 122 C130 146 136 154 140 158 C143 161 141 163 134 163 L66 163 C59 163 57 161 60 158 C64 154 70 146 78 122 C88 92 96 60 100 44 Z" fill="url(#sheen)"/>
+      <path d="M100 44 C104 60 112 92 122 122 C130 146 136 154 140 158 C143 161 141 163 134 163 L66 163 C59 163 57 161 60 158 C64 154 70 146 78 122 C88 92 96 60 100 44 Z" fill="url(#rim)"/>
+    </g>
+    <!-- 3단 -->
+    <g filter="url(#tierSh)">
+      <path d="M100 90 C105 108 116 146 128 176 C136 194 144 202 150 208 C153 211 151 213 143 213 L57 213 C49 213 47 211 50 208 C56 202 64 194 72 176 C84 146 95 108 100 90 Z" fill="url(#g1)"/>
+      <path d="M100 90 C105 108 116 146 128 176 C136 194 144 202 150 208 C153 211 151 213 143 213 L57 213 C49 213 47 211 50 208 C56 202 64 194 72 176 C84 146 95 108 100 90 Z" fill="url(#sheen)"/>
+      <path d="M100 90 C105 108 116 146 128 176 C136 194 144 202 150 208 C153 211 151 213 143 213 L57 213 C49 213 47 211 50 208 C56 202 64 194 72 176 C84 146 95 108 100 90 Z" fill="url(#rim)"/>
+    </g>
+    <!-- 2단 -->
+    <g filter="url(#tierSh)">
+      <path d="M100 142 C105 162 118 204 132 240 C141 262 152 272 158 278 C161 281 159 283 150 283 L50 283 C41 283 39 281 42 278 C48 272 59 262 68 240 C82 204 95 162 100 142 Z" fill="url(#g2)"/>
+      <path d="M100 142 C105 162 118 204 132 240 C141 262 152 272 158 278 C161 281 159 283 150 283 L50 283 C41 283 39 281 42 278 C48 272 59 262 68 240 C82 204 95 162 100 142 Z" fill="url(#sheen)"/>
+      <path d="M100 142 C105 162 118 204 132 240 C141 262 152 272 158 278 C161 281 159 283 150 283 L50 283 C41 283 39 281 42 278 C48 272 59 262 68 240 C82 204 95 162 100 142 Z" fill="url(#rim)"/>
+    </g>
+    <!-- 1단(맨 아래) -->
+    <g filter="url(#tierSh)">
+      <path d="M100 198 C106 220 122 268 140 300 C148 314 160 322 168 326 C172 329 170 331 160 331 L40 331 C30 331 28 329 32 326 C40 322 52 314 60 300 C78 268 94 220 100 198 Z" fill="url(#g1)"/>
+      <path d="M100 198 C106 220 122 268 140 300 C148 314 160 322 168 326 C172 329 170 331 160 331 L40 331 C30 331 28 329 32 326 C40 322 52 314 60 300 C78 268 94 220 100 198 Z" fill="url(#sheen)"/>
+      <path d="M100 198 C106 220 122 268 140 300 C148 314 160 322 168 326 C172 329 170 331 160 331 L40 331 C30 331 28 329 32 326 C40 322 52 314 60 300 C78 268 94 220 100 198 Z" fill="url(#rim)"/>
+    </g>
+  </g>
+
+  <!-- 눈 (가지 끝마다 아주 조금) -->
+  <path d="M31 325 q13 -7 26 -1 q-12 6 -26 1 z" fill="url(#snow)" opacity="0.95"/>
+  <path d="M143 325 q13 -7 26 -1 q-12 6 -26 1 z" fill="url(#snow)" opacity="0.9"/>
+  <path d="M41 276 q12 -6 24 -1 q-11 6 -24 1 z" fill="url(#snow)" opacity="0.9"/>
+  <path d="M136 276 q12 -6 23 -1 q-11 6 -23 1 z" fill="url(#snow)" opacity="0.85"/>
+  <path d="M49 206 q11 -6 21 -1 q-10 5 -21 1 z" fill="url(#snow)" opacity="0.8"/>
+  <path d="M131 206 q11 -6 20 -1 q-10 5 -20 1 z" fill="url(#snow)" opacity="0.8"/>
+  <path d="M96 42 q9 -5 18 0 q-9 4 -18 0 z" fill="url(#snow)" opacity="0.85"/>
+
+  <!-- 별 -->
+  <path d="M100 8 L107.4 22.6 L123.6 24.9 L111.9 36.4 L114.7 52.5 L100 44.8 L85.3 52.5 L88.1 36.4 L76.4 24.9 L92.6 22.6 Z"
+        fill="url(#starG)"/>
+  <path d="M100 8 L107.4 22.6 L100 22.6 Z" fill="#ffffff" opacity="0.45"/>
+
+  <!-- 금빛 장식 -->
+  <circle cx="72" cy="310" r="5" fill="#f2c862"/>
+  <circle cx="128" cy="310" r="5" fill="#e3ae44"/>
+  <circle cx="66" cy="258" r="4.4" fill="#efc25a"/>
+  <circle cx="134" cy="258" r="4.4" fill="#e3ae44"/>
+  <circle cx="100" cy="192" r="4" fill="#f4cc6c"/>
+  <circle cx="84" cy="132" r="3.4" fill="#e3ae44"/>
+  <circle cx="116" cy="132" r="3.4" fill="#efc25a"/>
+</svg>

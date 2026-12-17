@@ -260,6 +260,11 @@
       // ✂️ 분철용 드라이기 남은 획수 · 뜯어낸 화보 보관함
       if (typeof s.me.dryerUses !== 'number' || s.me.dryerUses < 0) s.me.dryerUses = 0;
       if (!Array.isArray(s.me.cutPages)) s.me.cutPages = [];
+      // 📒 바인더 — 분철 성공으로 얻은 MAY MAGAZINE 포스터 아이템 (dataURL 없이 메타만)
+      if (!Array.isArray(s.me.posterItems)) s.me.posterItems = [];
+      s.me.posterItems = s.me.posterItems.filter(function (it) {
+        return it && typeof it.pageId === 'string' && it.pageId;
+      }).slice(-40);
       if (s.me.dryerUses <= 0 && s.me.inventory && s.me.inventory.indexOf('dryer') >= 0) {
         // 다 쓴 드라이기는 소지품에서도 지운다(다시 구매 가능하게)
         s.me.inventory = s.me.inventory.filter(function (x) { return x !== 'dryer'; });
@@ -289,6 +294,7 @@
       flags: cs.flags || {},
       sosimiOutfit: cs.sosimiOutfit || null,
       shelf: Array.isArray(cs.shelf) ? cs.shelf : [],
+      posterItems: Array.isArray(cs.posterItems) ? cs.posterItems : [],
       custom: Array.isArray(cs.custom) ? cs.custom : [],
       stick: cs.stick || null,
       tvColor: tv,
@@ -382,7 +388,11 @@
       custom: (Array.isArray(me.customItems) ? me.customItems : []).filter(function (c) {
         return (me.shelf || []).indexOf(c.id) >= 0;
       }).slice(0, 9),
-      stick: me.stick || null
+      stick: me.stick || null,
+      // 📒 바인더 포스터 아이템 — 이미지가 아니라 페이지 id·시각만 (몇 KB)
+      posterItems: (Array.isArray(me.posterItems) ? me.posterItems : []).slice(-40).map(function (it) {
+        return { id: it.id, pageId: it.pageId, at: it.at };
+      })
     };
   }
 
@@ -416,7 +426,7 @@
       posters: posters, cabinLayout: {}, tvColor: 'purple',
       shelf: [null, null, null, null, null, null, null, null, null],
       customItems: [], stick: { on: true, blink: false, color: 'green' },
-      dryerUses: 0, cutPages: [],
+      dryerUses: 0, cutPages: [], posterItems: [],
       flags: { stocking: false, snowman: false, golden: false, tree: [], lights: true }
     };
   }
@@ -822,6 +832,22 @@
       this.save();
       return rec;
     },
+    /* ---------- 📒 바인더 — MAY MAGAZINE 포스터 아이템 ----------
+       이미지(dataURL)는 저장하지 않는다. 화면에 보여줄 때만 canvas 로 만든다. */
+    posterItems: function () {
+      var me = this.state.me;
+      return (me && me.posterItems) || [];
+    },
+    addPosterItem: function (pageId) {
+      var me = this.state.me;
+      if (!me || !pageId) return null;
+      if (!Array.isArray(me.posterItems)) me.posterItems = [];
+      var rec = { id: 'pi-' + pageId + '-' + Date.now(), pageId: pageId, at: Date.now() };
+      me.posterItems.push(rec);
+      if (me.posterItems.length > 40) me.posterItems = me.posterItems.slice(-40);
+      this.save();
+      return rec;
+    },
     /* 벽 포스터 칸에 바로 걸기 (분철 성공 보상) */
     setPoster: function (idx, src) {
       var me = this.state.me;
@@ -1004,13 +1030,15 @@
       var me = this.state.me;
       var key = String(day);
       if (this.state.advent[key]) return null;
-      this.state.advent[key] = { sticker: pack.sticker, coins: pack.coins, fortune: pack.fortune, at: Date.now() };
+      this.state.advent[key] = { sticker: pack.sticker, coins: pack.coins, fortune: pack.fortune,
+        item: pack.item || null, at: Date.now() };
       if (me) me.coins = (me.coins || 0) + pack.coins;
       else this.state.pendingCoins = Math.max(0, (this.state.pendingCoins || 0) + pack.coins);
       this.save();
       return this.state.advent[key];
     },
     adventHas: function (day) { return !!this.state.advent[String(day)]; },
+    adventRecord: function (day) { return this.state.advent[String(day)] || null; },
 
     /* ---------- 출석 ---------- */
     attend: function () {

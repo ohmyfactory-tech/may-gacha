@@ -11,11 +11,12 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=20">
-<link rel="stylesheet" href="css/sosimi.css?v=20">
-<link rel="stylesheet" href="css/popupbook.css?v=20">
-<link rel="stylesheet" href="css/town.css?v=20">
-<link rel="stylesheet" href="css/cutgame.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
+<link rel="stylesheet" href="css/sosimi.css?v=21">
+<link rel="stylesheet" href="css/popupbook.css?v=21">
+<link rel="stylesheet" href="css/town.css?v=21">
+<link rel="stylesheet" href="css/cutgame.css?v=21">
+<link rel="stylesheet" href="css/binder.css?v=21">
 </head>
 <body>
 <div id="app">
@@ -140,8 +141,11 @@
   <section id="cabin" class="screen">
     <div class="stage" id="cabinStage">
       <div id="cabinPlane">
-        <img class="cabin-bg" src="assets/cabin_bg.webp" alt="">
+        <!-- v11 넓은 방 배경 — 왼쪽 1672px 는 원래 장면 그대로, 오른쪽 320px 은 통나무 벽·마루 확장 -->
+        <img class="cabin-bg" src="assets/cabin_bg_wide.webp" alt="">
 
+        <!-- 원래 장면(1672×941) 좌표계 — 이 안의 모든 % 좌표는 예전 그대로 -->
+        <div class="cabin-scene" id="cabinScene">
 
         <!-- 창문 밖 눈 (둥근 창 안쪽만) -->
         <div class="win-snow" id="winSnow"></div>
@@ -152,17 +156,11 @@
         <!-- 벽 포스터 — 마스킹테이프로 붙인 세로 포스터 4칸 -->
         <div class="poster-wall" id="posterWall"></div>
 
-        <!-- 벽걸이 어드벤트 달력 (1~25일 미니 창문 · 침대 위 벽면) -->
-        <button class="adv-cal" id="advCalendar" type="button" aria-label="어드벤트 달력 열기">
-          <span class="ac-nail"></span>
-          <span class="ac-hang l"></span><span class="ac-hang r"></span>
-          <span class="ac-bow">🎀</span>
-          <span class="ac-board">
-            <span class="ac-ribbon"><b>D E C E M B E R</b><i>🎄 어드벤트 달력 🎄</i></span>
-            <span class="ac-grid" id="acGrid"></span>
-            <span class="ac-foot"><em>🦌</em><span class="ac-count" id="acCount">0 / 25</span><em>❄️</em></span>
-          </span>
-          <span class="ac-flake f1">❄</span><span class="ac-flake f2">❄</span><span class="ac-flake f3">✦</span>
+        <!-- v11 — 새 어드벤트 달력 아트(1312×1182) + 24칸 투명 도어 오버레이 -->
+        <button class="adv-cal art" id="advCalendar" type="button" aria-label="어드벤트 달력 열기">
+          <img class="ac-art" src="assets/adv_calendar.webp" alt="">
+          <span class="ac-grid" id="acGrid"></span>
+          <span class="ac-count-chip" id="acCount">0 / 24</span>
         </button>
 
         <!-- '지훈존' 정면 3×3 모던 책장 (화이트+오크) — 옛 진열대 자리를 덮는다 -->
@@ -273,7 +271,7 @@
         <!-- 오두막 트리 (가구 슬롯) -->
         <div class="furn" id="fTree" data-item="tree">
           <div class="cabin-tree" id="cabinTree">
-            <img src="assets/tree_cut.webp" alt="">
+            <img src="assets/tree_simple.svg" alt="">
             <div class="lights" id="cabinTreeLights"></div>
             <div id="cabinTreeOrns"></div>
           </div>
@@ -290,6 +288,7 @@
         <button class="hs" id="hsClock" data-tag="🕰️ 벽시계"></button>
         <button class="hs" id="hsDesk" data-tag="📖 책상"></button>
         <button class="hs" id="hsTree" data-tag="🎄 트리"></button>
+        </div><!-- /#cabinScene -->
       </div>
     </div>
 
@@ -315,10 +314,11 @@
       <button class="dockbtn primary mini" id="btnEditDone">완료</button>
     </div>
 
-    <div class="hud bottom" style="gap:8px">
-      <button class="dockbtn" id="btnGuest">📖 방명록</button>
-      <button class="dockbtn" id="btnDress">🦌 옷입히기</button>
-      <button class="dockbtn primary" id="btnCabinVillage">🏘 마을로</button>
+    <div class="hud bottom dock4" style="gap:8px">
+      <button class="dockbtn" id="btnGuest">📖 <span class="lbl">방명록</span></button>
+      <button class="dockbtn" id="btnBinder">📒 <span class="lbl">바인더</span></button>
+      <button class="dockbtn" id="btnDress">🦌 <span class="lbl">옷입히기</span></button>
+      <button class="dockbtn primary" id="btnCabinVillage">🏘 <span class="lbl">마을로</span></button>
     </div>
   </section>
 
@@ -385,24 +385,25 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20"></script>
-<script src="js/util.js?v=20"></script>
-<script src="js/sfx.js?v=20"></script>
-<script src="js/store.js?v=20"></script>
-<script src="js/music.js?v=20"></script>
-<script src="js/ui.js?v=20"></script>
-<script src="js/sosimi.js?v=20"></script>
-<script src="js/share.js?v=20"></script>
-<script src="js/pz.js?v=20"></script>
-<script src="js/intro.js?v=20"></script>
-<script src="js/flow.js?v=20"></script>
-<script src="js/village.js?v=20"></script>
-<script src="js/cabin.js?v=20"></script>
-<script src="js/popupbook.js?v=20" defer></script>
-<script src="js/market.js?v=20"></script>
-<script src="js/town.js?v=20"></script>
-<script src="js/cutgame.js?v=20"></script>
-<script src="js/admin.js?v=20"></script>
-<script src="js/app.js?v=20"></script>
+<script src="js/data.js?v=21"></script>
+<script src="js/util.js?v=21"></script>
+<script src="js/sfx.js?v=21"></script>
+<script src="js/store.js?v=21"></script>
+<script src="js/music.js?v=21"></script>
+<script src="js/ui.js?v=21"></script>
+<script src="js/sosimi.js?v=21"></script>
+<script src="js/share.js?v=21"></script>
+<script src="js/pz.js?v=21"></script>
+<script src="js/intro.js?v=21"></script>
+<script src="js/flow.js?v=21"></script>
+<script src="js/village.js?v=21"></script>
+<script src="js/cabin.js?v=21"></script>
+<script src="js/popupbook.js?v=21" defer></script>
+<script src="js/market.js?v=21"></script>
+<script src="js/town.js?v=21"></script>
+<script src="js/cutgame.js?v=21"></script>
+<script src="js/binder.js?v=21"></script>
+<script src="js/admin.js?v=21"></script>
+<script src="js/app.js?v=21"></script>
 </body>
 </html>
