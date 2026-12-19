@@ -161,10 +161,6 @@
       }, true);
     });
 
-    // 좌우 이동 버튼
-    U.$('#panL').onclick = function () { U.sfx.tap(); panBy(-0.8); };
-    U.$('#panR').onclick = function () { U.sfx.tap(); panBy(0.8); };
-
     U.$('#btnBackV').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
     U.$('#btnCabinVillage').onclick = function () { U.sfx.tap(); MV.app.goVillage(false); };
     U.$('#btnGuest').onclick = function () {
@@ -1011,7 +1007,6 @@
 
     // v12 — 제스처가 살아 있는 지금, 동기적으로 재생기를 붙인다.
     // (예전엔 loadYt().then 안에서 만들어 iOS 가 자동재생을 막았다)
-    markTvChip(i);
     if (w.YT && w.YT.Player) {
       if (!mountYtPlayer(i, item)) mountIframe(i, item);
     } else {
@@ -1084,38 +1079,6 @@
 
   function tvState() { return { i: tvNow, playing: tvPlaying() }; }
 
-  /* ---------- v12 — 방 안 지훈 TV 바로 채널 버튼 ---------- */
-  function renderTvChips() {
-    var bar = U.$('#tvChipBar'); if (!bar) return;
-    var PL = MV.data.TV_PLAYLIST.list || [];
-    var h = '';
-    PL.forEach(function (v, i) {
-      h += '<button type="button" class="tc" data-i="' + i + '" aria-label="' + U.esc(v.t) + '">' +
-        '<b>' + (i + 1) + '</b><span class="tc-em">' + v.em + '</span></button>';
-    });
-    h += '<button type="button" class="tc gear" id="tvChipSet" aria-label="TV 설정">⚙</button>';
-    bar.innerHTML = h;
-    if (!bar.dataset.bound) {
-      bar.dataset.bound = '1';
-      bar.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('.tc');
-        if (!b) return;
-        e.stopPropagation();
-        if (b.id === 'tvChipSet') { U.sfx.open(); MV.flow.openTv(); return; }
-        var i = parseInt(b.dataset.i, 10);
-        if (!(i >= 0)) return;
-        U.sfx.pop();
-        playChannel(i);
-      });
-    }
-    markTvChip(tvNow);
-  }
-  function markTvChip(i) {
-    var bar = U.$('#tvChipBar'); if (!bar) return;
-    Array.prototype.forEach.call(bar.querySelectorAll('.tc[data-i]'), function (b) {
-      b.classList.toggle('on', String(i) === b.dataset.i);
-    });
-  }
   /* 오두막에 들어오면 유튜브 API 를 미리 받아 둔다 — 채널을 누를 때 바로 재생되게 */
   function warmYt() { try { loadYt(); } catch (e) {} }
 
@@ -1221,7 +1184,6 @@
     if (MV.roombooks && MV.roombooks.renderProps) { try { MV.roombooks.renderProps(hostNo, isMine()); } catch (e) {} }
     applyFurn();
     applyTvColor();
-    renderTvChips();
     warmYt();
     var cs = clockState();
     setClockHands(cs.h, cs.m);
@@ -1248,8 +1210,8 @@
     var hint = U.$('#cHint');
     if (hint) {
       hint.innerHTML = isMine()
-        ? '↔ 화살표로 방 둘러보기 · 🎄 어드벤트 달력 · 📰 포스터 · 📺 지훈 TV · 🪑 가구 배치'
-        : '↔ 화살표로 방 둘러보기 · 🎄 어드벤트 달력 · 📰 포스터 · 📺 지훈 TV';
+        ? '↔ 밀어서 방 둘러보기 · 🎄 어드벤트 달력 · 📰 포스터 · 📺 지훈 TV · 🪑 가구 배치'
+        : '↔ 밀어서 방 둘러보기 · 🎄 어드벤트 달력 · 📰 포스터 · 📺 지훈 TV';
       hint.classList.remove('hide');
       setTimeout(function () { hint.classList.add('hide'); }, 7000);
     }
@@ -1263,7 +1225,7 @@
     renderDecor: renderDecor,
     renderPosters: renderPosters, postersFor: postersFor,
     playChannel: playChannel, stopTv: stopTv, tvState: tvState, tvYoutubeUrl: tvYoutubeUrl,
-    renderTvChips: renderTvChips, warmYt: warmYt,
+    warmYt: warmYt,
     tvColor: tvColor, setTvColor: setTvColor, toggleTvColor: toggleTvColor, applyTvColor: applyTvColor,
     applyFurn: applyFurn, toggleEdit: toggleEdit,
     zoneCell: zoneCell, renderShelf: renderShelf, panTo: panTo, renderAdventCal: renderAdventCal,

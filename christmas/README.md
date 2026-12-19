@@ -136,6 +136,14 @@
 - 버그 수정: `css/style.css` 의 `#plazaTree` 규칙에 남아 있던 중괄호 하나(`}}`)를 고쳐 트리가 설계 크기(500×875)로 중앙에 그려지게 됨(그동안 원본 807×1412 로 넘쳐 그려져 장식·집 배치 좌표와 어긋났음)
 - 검증: `tools/v17_check.py`(33항목) + 기존 스위트 통과 — `?cloud=off`
 
+### v18 — 🪵 오두막 하단 1~6·⚙·‹› 버튼 줄 제거 (v=28)
+- 오두막 화면 아래쪽의 **지훈 TV 바로 채널 버튼 줄(`1~6` + `⚙`)과 좌우 이동 버튼(`‹` `›`)을 제거** — 그 외 오두막 UI·디자인·기능은 그대로
+  · `index.html` 에서 `#tvChipBar` · `#panL` · `#panR` 삭제, `css/style.css` 의 `.tv-chips` · `.panbtn` 규칙 삭제, `js/cabin.js` 의 `renderTvChips` · `markTvChip` 제거
+  · 맨 아래 독(`📖 방명록 · 📒 바인더 · 🦌 옷입히기 · 🏘 마을로`)은 그대로 유지
+  · 방 좌우 이동은 **밀어서(드래그) 패닝** 그대로 동작 — 입장 안내줄 문구를 `↔ 밀어서 방 둘러보기 …` 로 수정
+  · 지훈 TV 채널은 **TV 화면 탭 / TV 아래 `채널 ▾` 버튼 → 리모컨 모달**로 그대로 전환 가능
+- 검증: `tools/v18_check.py`(20항목) + 기존 스위트(`v17_check`·`v16_check`·`v15_check`·`v8_check`·`poca_check`·`cutgame_check`·`binder_check`·`wide_check`·`regress`) 통과 — `?cloud=off`
+
 ## 구조
 
 ```
