@@ -144,6 +144,15 @@
   · 지훈 TV 채널은 **TV 화면 탭 / TV 아래 `채널 ▾` 버튼 → 리모컨 모달**로 그대로 전환 가능
 - 검증: `tools/v18_check.py`(20항목) + 기존 스위트(`v17_check`·`v16_check`·`v15_check`·`v8_check`·`poca_check`·`cutgame_check`·`binder_check`·`wide_check`·`regress`) 통과 — `?cloud=off`
 
+### v19 — 🪄 마법사집 연성 중 지훈 영상이 히어로(항상 보이는 위쪽)에 뜬다 (v=29)
+- **연성 중 지훈 마법 클립이 스크롤 영역 밖 `#shopHero` 위에 뜬다** — `⑤ 🪄 연성하기`를 누르려고 스크롤을 맨 아래로 내려도 영상이 화면 위쪽 히어로에 그대로 보인다
+  · `js/town.js` `openMagic()`: 미리보기 박스(`#mgPreview`) 안에 있던 `#mgVideo` 를 `ui.hero('magic', { cls:'tall', inner:... })` 안으로 이동. `#mgClip`·`#mgVideoSlot`·`.mg-video-card`·3초 진행 바는 그대로
+  · 모양: 히어로를 어둡게(딤+블러) 덮고 세로 클립(588:746 비율 유지, `object-fit:cover`)을 히어로 가운데에 히어로 높이를 거의 채우게 띄움. `🎬 연성 중 · 지훈 마법` 라벨은 카드 위쪽 그라데이션 위에, 진행 바는 카드 아래쪽에 함께 표시
+  · `.sh-top`(❄️ 배지·✕)은 z-index 4 > 오버레이 3 이라 연성 중에도 ✕ 닫기 클릭 가능. 시트에 가리지 않게 히어로 아래 여백 확보
+  · `stopMagicVideo()` 가 영상 정지에 더해 오버레이를 숨기고 비움(성공 모달 뒤·패널 닫은 뒤 잔상 없음). `closePanel()` 에서도 호출
+  · `css/v15.css` 의 `.mg-preview-box > #mgVideo` 규칙 삭제 · `css/town.css` 의 옛 `.mg-video` 절대배치 규칙을 히어로용 규칙으로 교체. 미리보기 박스는 처리된 사진 미리보기만 표시
+- 검증: `tools/v19_check.py`(18항목: 390×844·804×1624에서 스크롤 맨 아래→연성→히어로에 클립 표시·뷰포트/히어로 안·비율·재생·✕ 클릭·성공 후 숨김) + 기존 스위트 통과 — `?cloud=off`
+
 ## 구조
 
 ```

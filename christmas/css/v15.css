@@ -367,12 +367,6 @@
   .gb-sheet{left:14%;right:14%;top:12%;bottom:13%;}
 }
 
-/* 연성 중 지훈 마법 클립 — 미리보기 박스 위에 겹쳐 재생 */
-.mg-preview-box > #mgVideo{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:6px;}
-.mg-preview-box > #mgVideo[hidden]{display:none;}
-.mg-preview-box > #mgVideo .mg-video-card{width:100%;max-height:100%;}
-.mg-preview-box > #mgVideo .mg-video-slot{aspect-ratio:16/9;}
-
 /* 바인더 빈 상태 */
 .bd-empty-note{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;

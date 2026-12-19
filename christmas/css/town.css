@@ -205,8 +205,6 @@
 .mg-preview{position:relative;z-index:2;width:118px;height:118px;display:grid;place-items:center;}
 .mg-preview img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));}
 .mg-empty{font-size:10.5px;font-weight:800;color:rgba(255,236,210,.6);text-align:center;line-height:1.5;}
-.mg-video{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:0 10px 10px;}
-.mg-video[hidden]{display:none;}
 .mg-video-card{background:rgba(14,8,20,.86);border:1px solid rgba(200,160,240,.35);border-radius:14px;padding:7px;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
 .mg-video-head{font-size:9.5px;font-weight:900;color:#f2d9ff;letter-spacing:-.2px;margin-bottom:5px;}
@@ -233,7 +231,6 @@
 }
 
 /* ---------- 연성 중 영상 카드 (작게 · 코너) ---------- */
-.mg-video{position:absolute;right:8px;top:8px;left:auto;bottom:auto;width:52%;max-width:190px;padding:0;z-index:6;}
 .mg-video-card{background:rgba(16,9,24,.9);border:1px solid rgba(210,170,245,.4);border-radius:12px;padding:6px;
   box-shadow:0 8px 18px rgba(0,0,0,.5);}
 .mg-video-head{font-size:9px;margin-bottom:4px;}
@@ -281,18 +278,41 @@
 .mg-clip-card .mg-video-slot{aspect-ratio:588/746;background:#0d0812;}
 .mg-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
 .mg-video-slot.slow{background:url(../assets/magic_jihoon_poster.webp) center/cover no-repeat;}
-.mg-video{width:46%;max-width:170px;}
 .mg-clip-card .mg-video-head{color:#ffe6b0;}
-
-/* 연성 중 — 솥은 왼쪽, 지훈 클립은 오른쪽 세로 카드 */
-.mg-video{right:8px;top:8px;left:auto;bottom:auto;width:auto;height:calc(100% - 16px);max-width:none;
-  aspect-ratio:588/746;}
+.mg-clip-card .mg-video-slot:after{display:none;}
 .mg-cauldron.brewing .mg-preview{transform:translateX(-26%) scale(.84);transition:transform .35s}
 .mg-cauldron.brewing .mg-pot{left:30%;transition:left .35s}
 .mg-form #mgPick{margin-bottom:22px;}
-.mg-video-card{padding:5px;border-radius:11px;}
-.mg-video-head{font-size:8.5px;margin-bottom:3px;}
-.mg-clip-card .mg-video-slot{border-radius:8px;}
+
+/* v19 — 연성 중 지훈 클립은 스크롤과 무관하게 항상 보이는 히어로(#shopHero) 위에 띄운다 */
+.shop-hero > #mgVideo{
+  position:absolute;inset:0;z-index:3;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--safe-t) + 50px) 14px 22px;
+  background:rgba(12,7,20,.62);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+}
+.shop-hero > #mgVideo[hidden]{display:none;}
+.shop-hero > #mgVideo .mg-clip-card{
+  position:relative;height:100%;width:auto;max-width:100%;
+  aspect-ratio:588/746;padding:0;overflow:hidden;
+  border-radius:14px;background:#0d0812;
+  box-shadow:0 10px 26px rgba(0,0,0,.55), 0 0 0 1px rgba(210,170,245,.4);
+}
+.shop-hero > #mgVideo .mg-clip-card .mg-video-slot{
+  position:absolute;inset:0;width:100%;height:100%;
+  aspect-ratio:auto;border-radius:0;
+}
+.shop-hero > #mgVideo .mg-clip-card .mg-video-head{
+  position:absolute;left:0;right:0;top:0;z-index:2;margin:0;
+  padding:7px 10px 16px;font-size:clamp(10px,1.6vw,14px);text-align:center;
+  background:linear-gradient(180deg,rgba(10,5,16,.82),rgba(10,5,16,0));
+  text-shadow:0 1px 3px rgba(0,0,0,.7);
+}
+.shop-hero > #mgVideo .mg-clip-card .mg-video-bar{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;height:4px;border-radius:0;
+  background:rgba(255,255,255,.2);
+}
 
 
 /* ============================================================

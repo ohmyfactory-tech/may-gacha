@@ -844,6 +844,7 @@
      상점 패널 (v15) — 내부 이미지 히어로 + 크림 바텀시트
      ================================================================ */
   function closePanel() {
+    stopMagicVideo();
     var panel = U.$('#townPanel');
     if (!panel) return;
     panel.hidden = true;
@@ -1505,7 +1506,6 @@
         '<span class="mg-cauldron-mini" aria-hidden="true"></span>' +
         '<span class="mg-empty">사진을 넣어 주세요</span>' +
         '<span class="mg-shot" id="mgShot"></span>' +
-        '<span class="mg-video" id="mgVideo" hidden></span>' +
       '</div>' +
       '<input type="file" id="mgFile" accept="image/*" style="display:none">' +
       '<button class="cbtn gold" id="mgPick" style="width:100%;min-height:46px">📷 사진 고르기</button>' +
@@ -1522,7 +1522,7 @@
       '<p class="mg-help" id="mgHelp">흰색·단색 배경이면 자동으로 투명하게 지워져요. 사진은 128×128로 가볍게 압축돼요.</p>';
 
     ui.mount(
-      ui.hero('magic', { cls: 'tall' }) +
+      ui.hero('magic', { cls: 'tall', inner: '<div class="mg-video" id="mgVideo" hidden></div>' }) +
       ui.sheet({
         title: '🪄 지훈 마법사집',
         sub: '사진 한 장이 나만의 굿즈가 되는 마법',
@@ -1853,6 +1853,9 @@
     if (v) { try { v.pause(); } catch (e) {} }
     if (mgPlayer && mgPlayer.destroy) { try { mgPlayer.destroy(); } catch (e2) {} }
     mgPlayer = null;
+    // 성공·닫기 후 히어로에 잔상이 남지 않게 오버레이를 숨기고 비운다
+    var box = U.$('#mgVideo');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
   }
 
   /* ================================================================
