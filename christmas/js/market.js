@@ -1,6 +1,6 @@
 /* 메이마을 v8 — 🧺 메이 플리마켓 (유저 제작 굿즈 거래 · 판매 정산 · 관리자 숨김)
    ------------------------------------------------------------------
-   · 마법사집에서 연성한 굿즈를 가격(30/50/100)을 붙여 상점에 등록한다
+   · 마법사집에서 연성한 굿즈를 가격(4/6/9)을 붙여 상점에 등록한다
    · 다른 메이가 사면 village_sales 에 판매 기록이 쌓인다
    · 제작자는 다음 동기화 때 미수령(claimed=false) 판매를 눈송이로 자동 정산
    · DB 테이블이 없거나(404) 권한/네트워크 문제면 조용히 이 기기 저장으로 폴백
@@ -283,8 +283,8 @@
      가격 선택 UI (연성 결과 · 플리마켓 등록)
      ------------------------------------------------------------------ */
   function priceRow(sel) {
-    var prices = M().PRICES || [30, 50, 100];
-    sel = sel || M().DEFAULT_PRICE || 50;
+    var prices = M().PRICES || [4, 6, 9];
+    sel = sel || M().DEFAULT_PRICE || 6;
     return '<div class="mk-prices" id="mkPrices">' + prices.map(function (p) {
       return '<button type="button" class="mk-price' + (p === sel ? ' on' : '') + '" data-price="' + p + '">❄️ ' + p + '</button>';
     }).join('') + '</div>';
@@ -292,7 +292,7 @@
 
   function registerFlow(custom, opts) {
     opts = opts || {};
-    var sel = M().DEFAULT_PRICE || 50;
+    var sel = M().DEFAULT_PRICE || 6;
     MV.ui.modal({
       title: '🏪 메이 플리마켓에 등록', sub: '다른 메이가 사면 눈송이로 정산돼요',
       body:
@@ -309,7 +309,7 @@
         if (box) box.onclick = function (e) {
           var b = e.target.closest('[data-price]');
           if (!b) return;
-          sel = parseInt(b.dataset.price, 10) || 50;
+          sel = parseInt(b.dataset.price, 10) || 6;
           U.sfx.tap();
           U.$$('.mk-price', box).forEach(function (x) { x.classList.toggle('on', x === b); });
         };

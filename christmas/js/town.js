@@ -963,7 +963,7 @@
     var ui = MV.shopui;
     var panel = U.$('#townPanel'); if (!panel) return;
     var me = S.me();
-    var it = (s.items && s.items[0]) || { id: 'lightstick', n: '메이 공식 응원봉', p: 24 };
+    var it = (s.items && s.items[0]) || { id: 'lightstick', n: '메이 공식 응원봉', p: 3 };
     var cols = MV.data.STICK_COLORS || [];
 
     function st() {
@@ -1746,7 +1746,7 @@
           '<div class="craft-name">' + U.esc(it.n) + ' <small>· ' + U.esc(it.mak) + '</small></div>' +
           '<p class="note">' + Math.max(1, Math.round(U.dataURLSize(it.img) / 1024)) + 'KB · 내 방 지훈존 ' + (cell + 1) + '번 칸에 진열했어요.<br>진열대에서 눌러 크게 볼 수 있어요.</p>' +
           '<div class="mrow"><button class="cbtn gold" id="craftGo" style="width:100%">🏡 내 방에서 보기</button></div>' +
-          '<div class="mrow"><button class="cbtn" id="craftMarket" style="width:100%">🏪 플리마켓에 등록 (❄️ 30·50·100)</button></div>' +
+          '<div class="mrow"><button class="cbtn" id="craftMarket" style="width:100%">🏪 플리마켓에 등록 (❄️ ' + ((MV.data.MARKET || {}).PRICES || [4, 6, 9]).join('·') + ')</button></div>' +
           '<div class="mrow"><button class="cbtn light" id="craftMore" style="width:100%">🪄 하나 더 연성하기</button></div>',
         onOpen: function () {
           U.$('#craftGo').onclick = function () {

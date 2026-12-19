@@ -73,7 +73,7 @@
       slot: "hat",
       value: "rudolph_ribbon",
       name: "루돌프 리본",
-      price: 25,
+      price: 3,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <path d="M32 32 L15 19 Q12 29 24 34 Z" fill="#8e2532" stroke="#5d2233" stroke-width="1.8"/>
@@ -89,7 +89,7 @@
       slot: "hat",
       value: "berry_beret",
       name: "베리 베레모",
-      price: 40,
+      price: 5,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <ellipse cx="33" cy="33" rx="22" ry="13" transform="rotate(-10 33 33)" fill="#7d2f3f" stroke="#5d2233" stroke-width="2"/>
@@ -102,7 +102,7 @@
       slot: "hat",
       value: "gold_crown",
       name: "골드 왕관",
-      price: 60,
+      price: 7,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <path d="M13 44 L17 20 L27 31 L32 15 L37 31 L47 20 L51 44 Z" fill="#f2cb7e" stroke="#8a5528" stroke-width="2" stroke-linejoin="round"/>
@@ -144,7 +144,7 @@
       slot: "top",
       value: "knit_sweater",
       name: "크림 니트",
-      price: 30,
+      price: 4,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <path d="M18 18 L10 32 L17 36 L20 28 L20 50 L44 50 L44 28 L47 36 L54 32 L46 18 L38 22 Q32 26 26 22 Z" fill="#fff7e8" stroke="#8a5528" stroke-width="1.8" stroke-linejoin="round"/>
@@ -156,7 +156,7 @@
       slot: "top",
       value: "velvet_coat",
       name: "포레스트 코트",
-      price: 50,
+      price: 6,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <path d="M18 16 L11 33 L18 36 L20 51 L44 51 L46 36 L53 33 L46 16 L32 20 Z" fill="#2c5e4f" stroke="#18382e" stroke-width="2" stroke-linejoin="round"/>
@@ -198,7 +198,7 @@
       slot: "scarf",
       value: "gold_muffler",
       name: "골드 니트 목도리",
-      price: 35,
+      price: 4,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <rect x="13" y="21" width="38" height="12" rx="6" fill="#d9a44b" stroke="#6e4718" stroke-width="1.8"/>
@@ -240,7 +240,7 @@
       slot: "prop",
       value: "mini_lightstick",
       name: "미니 응원봉",
-      price: 45,
+      price: 5,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <rect x="29" y="34" width="6" height="19" rx="3" fill="#5d2233" stroke="#3a2318" stroke-width="1.6"/>
@@ -253,7 +253,7 @@
       slot: "prop",
       value: "gift_box",
       name: "선물 상자",
-      price: 35,
+      price: 4,
       renderThumb: () => `
         <svg viewBox="0 0 64 64">
           <rect x="16" y="25" width="32" height="26" rx="5" fill="#8e2532" stroke="#5d2233" stroke-width="2"/>

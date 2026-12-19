@@ -185,14 +185,14 @@
 
   /* ---- 마을 상점 아이템 (눈송이 코인으로 구매) ---- */
   var SHOP = [
-    { id: 'roofsnow', n: '지붕 눈뭉치', e: '❄️', p: 30, d: '내 집 지붕에 폭신한 눈을 한 겹 더' },
-    { id: 'wreath', n: '문 앞 크리스마스 리스', e: '🌿', p: 40, d: '현관문에 초록 리스를 달아요' },
-    { id: 'firewood', n: '벽난로 장작 소품', e: '🪵', p: 35, d: '벽난로 옆에 장작 더미' },
-    { id: 'garland', n: '벽난로 가랜드', e: '🎊', p: 50, d: '벽난로 위 초록 가랜드' },
-    { id: 'snowglobe', n: '미니 스노우볼', e: '🔮', p: 60, d: '서랍장 위 작은 스노우볼' },
-    { id: 'lamp', n: '마당 미니 가로등', e: '🏮', p: 70, d: '우리 집 앞 따뜻한 가로등' },
+    { id: 'roofsnow', n: '지붕 눈뭉치', e: '❄️', p: 4, d: '내 집 지붕에 폭신한 눈을 한 겹 더' },
+    { id: 'wreath', n: '문 앞 크리스마스 리스', e: '🌿', p: 5, d: '현관문에 초록 리스를 달아요' },
+    { id: 'firewood', n: '벽난로 장작 소품', e: '🪵', p: 4, d: '벽난로 옆에 장작 더미' },
+    { id: 'garland', n: '벽난로 가랜드', e: '🎊', p: 6, d: '벽난로 위 초록 가랜드' },
+    { id: 'snowglobe', n: '미니 스노우볼', e: '🔮', p: 7, d: '서랍장 위 작은 스노우볼' },
+    { id: 'lamp', n: '마당 미니 가로등', e: '🏮', p: 8, d: '우리 집 앞 따뜻한 가로등' },
     /* 소모품 — 살 때마다 3회 충전. 다 쓰면 사라지고 다시 살 수 있다 */
-    { id: 'dryer', n: '분철용 드라이기 (3회권)', e: '💨', p: 30, d: '잡지 본드 녹이기 3회분 · 쓰면 없어져요', uses: 3, consumable: true }
+    { id: 'dryer', n: '분철용 드라이기 (3회권)', e: '💨', p: 4, d: '잡지 본드 녹이기 3회분 · 쓰면 없어져요', uses: 3, consumable: true }
   ];
 
   /* ==================================================================
@@ -400,10 +400,10 @@
         sub: '지훈의 목소리가 담긴 미니 TV 키링',
         note: '진열대에 놓고 톡 누르면 지훈의 크리스마스 한마디가 들려요',
         items: [
-          { id: 'keyring_purple', n: '퍼플 보이스 키링', p: 18, e: '📺', kind: 'keyring',
+          { id: 'keyring_purple', n: '퍼플 보이스 키링', p: 2, e: '📺', kind: 'keyring',
             img: 'assets/keyring_purple.webp', color: '#a824c8',
             d: '보라빛 미니 TV 속 지훈이 — 톡 누르면 짧은 보이스 메시지' },
-          { id: 'keyring_pink', n: '핑크 보이스 키링', p: 18, e: '📺', kind: 'keyring',
+          { id: 'keyring_pink', n: '핑크 보이스 키링', p: 2, e: '📺', kind: 'keyring',
             img: 'assets/keyring_pink.webp', color: '#f0a3c2',
             d: '분홍 미니 TV 속 지훈이 — 톡 누르면 짧은 보이스 메시지' }
         ]
@@ -413,7 +413,7 @@
         sub: '메이 공식 3색 응원봉',
         note: '진열대에서 켜고 끄고, 깜빡이고, 잡아서 흔들 수 있어요',
         items: [
-          { id: 'lightstick', n: '메이 공식 응원봉', p: 24, e: '🪄', kind: 'stick',
+          { id: 'lightstick', n: '메이 공식 응원봉', p: 3, e: '🪄', kind: 'stick',
             d: '초록·노랑·코랄핑크 3색 · 켜기/끄기/깜빡이/흔들기' }
         ]
       },
@@ -422,10 +422,10 @@
         sub: '박지훈 매거진 화보 굿즈',
         note: '진열대에 꽂히고, 누르면 화보를 크게 볼 수 있어요',
         items: [
-          { id: 'mag_winter', n: 'WINTER 메이 에디션', p: 14, e: '📖', kind: 'mag',
+          { id: 'mag_winter', n: 'WINTER 메이 에디션', p: 2, e: '📖', kind: 'mag',
             cover: { title: 'WINTER', sub: 'MAY EDITION · No.0529', img: 'assets/santa_photo.webp', tone: '#2f5b46' },
             d: '겨울 화보 24p · 포스터 컷 수록' },
-          { id: 'mag_night', n: 'NIGHT 메이 에디션', p: 14, e: '📖', kind: 'mag',
+          { id: 'mag_night', n: 'NIGHT 메이 에디션', p: 2, e: '📖', kind: 'mag',
             cover: { title: 'NIGHT', sub: 'CHRISTMAS SPECIAL', img: 'assets/santa_cut.webp', tone: '#5d2233' },
             d: '크리스마스 스페셜 · 비하인드 컷' }
         ]
@@ -460,14 +460,14 @@
   var MARKET = {
     TABLE_ITEMS: 'village_market_items',
     TABLE_SALES: 'village_sales',
-    PRICES: [30, 50, 100],
-    DEFAULT_PRICE: 50,
+    PRICES: [4, 6, 9],
+    DEFAULT_PRICE: 6,
     /* 다른 메이가 이미 올려둔 것처럼 보이는 시드 (가상 닉네임 · 정산 없음) */
     SEED: [
       { id: 'seed-mk-1', seller_house_no: 29, seller_nick: '눈꽃송이', name: '메이 겨울 스티커',
-        kind: 'etc', frame: 'sticker', img: '', emoji: '🎄', price: 30, seed: true },
+        kind: 'etc', frame: 'sticker', img: '', emoji: '🎄', price: 4, seed: true },
       { id: 'seed-mk-2', seller_house_no: 88, seller_nick: '코코아한잔', name: '지훈 곰돌이 인형',
-        kind: 'doll', frame: 'clean', img: '', emoji: '🧸', price: 50, seed: true }
+        kind: 'doll', frame: 'clean', img: '', emoji: '🧸', price: 6, seed: true }
     ]
   };
 

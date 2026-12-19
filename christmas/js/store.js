@@ -873,7 +873,7 @@
     },
     /* ---------- 📸 포카 상점 — 보유 포카(숫자 ID 배열) ----------
        · 780종 중 뽑은 포카의 ID 만 me.pocaIds 에 남긴다 (용량 최소화)
-       · 가격 15 · 중복이면 5 눈송이 환급 */
+       · 가격 1 · 중복이면 환급 없음 */
     pocaIds: function () {
       var me = this.state.me;
       return (me && Array.isArray(me.pocaIds)) ? me.pocaIds : [];
@@ -885,8 +885,8 @@
       var me = this.state.me;
       if (!me) return { ok: false, reason: 'no-me' };
       if (!Array.isArray(ids) || !ids.length) return { ok: false, reason: 'empty' };
-      var cost = (MV.poca && MV.poca.COST) || 15;
-      var refund = (MV.poca && MV.poca.DUP_REFUND) || 5;
+      var cost = (MV.poca && MV.poca.COST) || 1;
+      var refund = (MV.poca && typeof MV.poca.DUP_REFUND === 'number') ? MV.poca.DUP_REFUND : 0;
       if ((me.coins || 0) < cost) return { ok: false, reason: 'coins' };
       var pick = ids[Math.floor(Math.random() * ids.length) % ids.length];
       if (!Array.isArray(me.pocaIds)) me.pocaIds = [];

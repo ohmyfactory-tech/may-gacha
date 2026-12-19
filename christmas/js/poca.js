@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    · 쇼핑마을 '📸 포카 상점' 건물 → 쇼핑 패널(#townPanel)
    · 탭 1 🎁 앨범별 뽑기 : 38개 앨범별 보유 현황(N / M장) +
-       "❄️ 15 눈송이로 랜덤 1장 뽑기" → 신규 NEW! / 중복이면 ❄️ +5 환급
+       "❄️ 1 눈송이로 랜덤 1장 뽑기" → 신규 NEW! / 중복이면 환급 없음
    · 탭 2 📖 780종 도감 : 전체 수집률(N / 780장 · %) + 앨범 필터
        보유 = 컬러 선명하게 / 미보유 = 흐린 잠금 실루엣
    · 보유 포카는 me.pocaIds (숫자 ID 배열) 에만 저장한다
@@ -14,8 +14,8 @@
   var MV = w.MV = w.MV || {};
   var U = MV.util, S = MV.store;
 
-  var COST = 15;          // 랜덤 1장 가격
-  var DUP_REFUND = 5;     // 중복이면 돌려받는 눈송이
+  var COST = 1;           // 랜덤 1장 가격
+  var DUP_REFUND = 0;     // 중복이면 돌려받는 눈송이 (가격이 1송이라 환급 없음)
 
   var ready = false;
   var ITEMS = [], BY_ID = {}, ALBUMS = [], ALBUM_BY_KEY = {}, CATS = [], TOTAL = 0;
@@ -119,7 +119,7 @@
       '<div class="pk-r-info">' +
         '<span class="pk-r-alb">' + U.esc(p.album) + ' · ' + U.esc(p.category) + '</span>' +
         '<b>' + U.esc(p.n) + '</b>' +
-        '<em class="pk-r-msg">' + (r.dup ? '중복! ❄️ +5 돌려받았어요' : '🎉 새 포카 획득! 컬렉션에 추가됐어요') + '</em>' +
+        '<em class="pk-r-msg">' + (r.dup ? '중복! 이미 가진 포카예요' : '🎉 새 포카 획득! 컬렉션에 추가됐어요') + '</em>' +
       '</div>' +
       '<button class="pk-ok" data-pk-ok="1" type="button">확인</button>' +
     '</div>';
@@ -138,7 +138,7 @@
         '<div class="pk-alb-meta"><span class="pk-count">' + got + ' / ' + a.total + '장</span>' +
           '<span class="pk-bar"><i style="width:' + pct + '%"></i></span></div>' +
         '<button class="pk-draw" data-draw="' + idx + '" type="button"' + (done ? ' disabled' : '') + '>' +
-          (done ? '✨ 컬렉션 완성!' : '❄️ 15 눈송이로 랜덤 1장 뽑기') + '</button>' +
+          (done ? '✨ 컬렉션 완성!' : '❄️ ' + COST + ' 눈송이로 랜덤 1장 뽑기') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -158,7 +158,7 @@
     '</div>' +
     '<div class="pk-albums" id="pkAlbums">' + ALBUMS.map(function (a, i) { return albumCardHTML(a, i, set); }).join('') + '</div>' +
     '<p class="pk-nores" id="pkNoRes" hidden>🔍 검색 결과가 없어요</p>' +
-    '<p class="pk-tip">앨범을 고르면 그 앨범 포카 중 <b>랜덤 1장</b>이 나와요 · 이미 가진 포카가 나오면 <b>❄️ +5</b> 환급</p>';
+    '<p class="pk-tip">앨범을 고르면 그 앨범 포카 중 <b>랜덤 1장</b>이 나와요 · 이미 가진 포카가 나오면 중복!</p>';
     return h;
   }
 
