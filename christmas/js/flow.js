@@ -158,7 +158,8 @@
       onOpen: function () {
         U.$('#goHome').onclick = function () {
           MV.ui.close();
-          MV.app.goVillage(true);
+          if (MV.village && MV.village.setMode) MV.village.setMode('mae');   // v17 — 내 새 집은 메이마을 지도에
+          MV.app.goVillage(false);
           MV.village.focusHouse(house.no, false);
         };
       }

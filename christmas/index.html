@@ -11,13 +11,14 @@
 <meta name="theme-color" content="#0d1a30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=26">
-<link rel="stylesheet" href="css/sosimi.css?v=26">
-<link rel="stylesheet" href="css/popupbook.css?v=26">
-<link rel="stylesheet" href="css/town.css?v=26">
-<link rel="stylesheet" href="css/cutgame.css?v=26">
-<link rel="stylesheet" href="css/binder.css?v=26">
-<link rel="stylesheet" href="css/v15.css?v=26">
+<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="stylesheet" href="css/sosimi.css?v=27">
+<link rel="stylesheet" href="css/popupbook.css?v=27">
+<link rel="stylesheet" href="css/town.css?v=27">
+<link rel="stylesheet" href="css/cutgame.css?v=27">
+<link rel="stylesheet" href="css/binder.css?v=27">
+<link rel="stylesheet" href="css/v15.css?v=27">
+<link rel="stylesheet" href="css/v17.css?v=27">
 </head>
 <body>
 <div id="app">
@@ -90,8 +91,10 @@
     <button class="iconbtn intro-mute" id="btnSoundI" aria-label="소리">🔊</button>
   </section>
 
-  <!-- ================= 마을 ================= -->
-  <section id="village" class="screen">
+  <!-- ================= 메인 광장 · 메이마을 (v17) =================
+       data-mode="main" : 중앙 트리 + 지훈이의 집 + 쇼핑타운 상점 7곳
+       data-mode="mae"  : 입주민이 지은 집 529채를 모아 보는 '메이마을' 지도 -->
+  <section id="village" class="screen" data-mode="main">
     <div class="stage" id="villageStage">
       <div id="mapPlane">
         <img class="map-bg" src="assets/village_bg.webp" alt="" decoding="async">
@@ -110,7 +113,7 @@
 
     <div class="hud top">
       <div style="display:flex;gap:6px;align-items:center;min-width:0">
-        <div class="chip" id="villageChip">🎄 <b id="vTitle">메이마을</b> <span id="vCount">· 0/529</span></div>
+        <div class="chip" id="villageChip"><span id="vChipEmoji">🎄</span> <b id="vTitle">메이마을 광장</b> <span id="vCount">· 0/529</span></div>
         <div class="chip coin" id="coinChip">❄️ <b id="coinN">0</b></div>
       </div>
       <div style="display:flex;gap:8px">
@@ -121,7 +124,8 @@
     </div>
 
     <div class="hud left">
-      <button class="dockbtn mini townhot" id="btnTown">🛍️ <span class="lbl">쇼핑마을</span></button>
+      <button class="dockbtn mini townhot main-only" id="btnTown">🛍️ <span class="lbl">쇼핑마을</span></button>
+      <button class="dockbtn mini mae-only" id="btnBackMain">← <span class="lbl">메인으로</span></button>
     </div>
 
     <div class="hud right">
@@ -132,12 +136,37 @@
       </div>
     </div>
 
-    <div class="hint-line" id="vHint">🧤 끌어서 이동 · ↔ 트리를 좌우로 돌려보세요</div>
+    <div class="hint-line" id="vHint">🎄 트리를 누르면 크게 돌려 볼 수 있어요 · 🏘️ 메이마을에서 이웃 집 구경</div>
 
-    <div class="hud bottom">
-      <button class="dockbtn" id="btnFind">🔍 <span class="lbl">번호 찾기</span></button>
+    <!-- 메인 광장 하단 독 -->
+    <div class="hud bottom main-only" id="mainDock">
+      <button class="dockbtn" id="btnMae">🏘️ <span class="lbl">메이마을</span></button>
       <button class="dockbtn primary" id="btnMine">🏡 <span class="lbl">내 집</span></button>
       <button class="dockbtn" id="btnOrn">🌟 <span class="lbl">장식 달기</span></button>
+    </div>
+
+    <!-- 메이마을(입주민 집 지도) 하단 독 -->
+    <div class="hud bottom dock4 mae-only" id="maeDock">
+      <button class="dockbtn" id="btnFind">🔍 <span class="lbl">번호 찾기</span></button>
+      <button class="dockbtn" id="btnList">📋 <span class="lbl">목록</span></button>
+      <button class="dockbtn primary" id="btnMineM">🏡 <span class="lbl">내 집</span></button>
+      <button class="dockbtn" id="btnRestoreV" aria-label="스레드 ID로 내 집 불러오기">🔑 <span class="lbl">불러오기</span></button>
+    </div>
+
+    <!-- 메이마을 — 입주민 집 목록 · 검색 시트 -->
+    <div class="mae-sheet" id="maeSheet" hidden>
+      <div class="ms-head">
+        <div class="ms-title">🏘️ 메이마을 <span id="msCount"></span></div>
+        <button class="ms-x" id="msClose" type="button" aria-label="목록 닫기">✕</button>
+      </div>
+      <div class="ms-search">
+        <span class="ms-ico" aria-hidden="true">🔍</span>
+        <input type="text" id="msQ" placeholder="집 번호 · 스레드 아이디로 찾기" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="ms-rows" id="msRows"></div>
+      <div class="ms-foot">
+        <button class="cbtn light" id="msMapBtn" type="button">🗺️ 지도 보기</button>
+      </div>
     </div>
   </section>
 
@@ -345,9 +374,11 @@
       <p class="town-foot">산 굿즈는 내 방 <b>정면 3×3 지훈존 진열대</b>에 진열할 수 있어요 · ↔ 좌우로 밀어 상점가를 둘러보세요</p>
     </div>
     <div class="town-snow" id="townSnow" aria-hidden="true"></div>
-    <div class="town-panel" id="townPanel" hidden></div>
   </section>
 </div>
+
+<!-- 상점 패널 (v17 — 메인 광장·쇼핑마을 어디서 열어도 화면 위로 뜨도록 #app 밖으로) -->
+<div class="town-panel" id="townPanel" hidden></div>
 
 
 <!-- ================= 입체 팝업북 뷰어 ================= -->
@@ -392,30 +423,30 @@
   </div>
 </div>
 
-<script src="js/data.js?v=26"></script>
-<script src="js/poca_data.js?v=26"></script>
-<script src="js/util.js?v=26"></script>
-<script src="js/sfx.js?v=26"></script>
-<script src="js/store.js?v=26"></script>
-<script src="js/poca.js?v=26"></script>
-<script src="js/music.js?v=26"></script>
-<script src="js/ui.js?v=26"></script>
-<script src="js/sosimi.js?v=26"></script>
-<script src="js/share.js?v=26"></script>
-<script src="js/pz.js?v=26"></script>
-<script src="js/intro.js?v=26"></script>
-<script src="js/flow.js?v=26"></script>
-<script src="js/village.js?v=26"></script>
-<script src="js/cabin.js?v=26"></script>
-<script src="js/popupbook.js?v=26" defer></script>
-<script src="js/market.js?v=26"></script>
-<script src="js/town.js?v=26"></script>
-<script src="js/cutgame.js?v=26"></script>
-<script src="js/shopui.js?v=26"></script>
-<script src="js/roombooks.js?v=26"></script>
-<script src="js/restore.js?v=26"></script>
-<script src="js/binder.js?v=26"></script>
-<script src="js/admin.js?v=26"></script>
-<script src="js/app.js?v=26"></script>
+<script src="js/data.js?v=27"></script>
+<script src="js/poca_data.js?v=27"></script>
+<script src="js/util.js?v=27"></script>
+<script src="js/sfx.js?v=27"></script>
+<script src="js/store.js?v=27"></script>
+<script src="js/poca.js?v=27"></script>
+<script src="js/music.js?v=27"></script>
+<script src="js/ui.js?v=27"></script>
+<script src="js/sosimi.js?v=27"></script>
+<script src="js/share.js?v=27"></script>
+<script src="js/pz.js?v=27"></script>
+<script src="js/intro.js?v=27"></script>
+<script src="js/flow.js?v=27"></script>
+<script src="js/village.js?v=27"></script>
+<script src="js/cabin.js?v=27"></script>
+<script src="js/popupbook.js?v=27" defer></script>
+<script src="js/market.js?v=27"></script>
+<script src="js/town.js?v=27"></script>
+<script src="js/cutgame.js?v=27"></script>
+<script src="js/shopui.js?v=27"></script>
+<script src="js/roombooks.js?v=27"></script>
+<script src="js/restore.js?v=27"></script>
+<script src="js/binder.js?v=27"></script>
+<script src="js/admin.js?v=27"></script>
+<script src="js/app.js?v=27"></script>
 </body>
 </html>

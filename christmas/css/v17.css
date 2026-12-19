@@ -1,0 +1,131 @@
+/* ============================================================
+   메이마을 v17 — 메인 광장(트리 · 지훈이의 집 · 상점 7곳) + 🏘️ 메이마을 분리
+   ------------------------------------------------------------
+   · #village[data-mode="main"] : 중앙 트리 + ★ 지훈이의 집 + 쇼핑타운 상점 7곳
+   · #village[data-mode="mae"]  : 입주민이 지은 집 529채 지도 (+ 눈사람)
+   · 상점 7곳 외부 이미지는 3D 클레이 투명 WebP (assets/shops/shop-*.webp)
+   ============================================================ */
+
+/* ---------- 모드 전환 (main ↔ mae) ---------- */
+#village[data-mode="main"] .mae-only{display:none !important;}
+#village[data-mode="mae"] .main-only{display:none !important;}
+
+/* ---------- 상점 패널은 메인 광장에서도 뜨도록 화면 위로 (#app 밖) ---------- */
+#townPanel{position:fixed;z-index:45;}
+
+/* ---------- 메이마을 하단 독 4버튼 — 390px 한 줄에 들어가게 (오두막 독과 동일) ---------- */
+#village .hud.bottom.dock4{gap:6px;}
+#village .hud.bottom.dock4 .dockbtn{padding:12px 10px;border-radius:16px;gap:5px;}
+#village .hud.bottom.dock4 .dockbtn .lbl{font-size:12px;}
+
+/* ============================================================
+   메인 광장 — 상점 7곳 (3D 클레이 외부 + 말풍선 이름표)
+   지도 평면(2000px) 안에 들어가므로 글자·여백은 지도 좌표 기준
+   ============================================================ */
+.mshop{
+  position:absolute;transform:translate(-50%,-100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  margin:0;padding:0;border:0;background:none;font-family:inherit;cursor:pointer;
+  pointer-events:auto;z-index:5;-webkit-tap-highlight-color:transparent;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1), filter .18s;
+  filter:drop-shadow(0 22px 22px rgba(16,36,60,.32));
+}
+.mshop:hover{transform:translate(-50%,-100%) scale(1.03);}
+.mshop:active{transform:translate(-50%,-100%) scale(.95);}
+.mshop:focus-visible{outline:4px solid #ffe2a6;outline-offset:8px;border-radius:26px;}
+.mshop-img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;}
+
+.mshop-sign{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;line-height:1.16;
+  margin-bottom:11px;padding:9px 20px 8px;border-radius:26px;white-space:nowrap;
+  background:linear-gradient(180deg,#33204a,#1b1029);
+  border:3px solid rgba(242,202,132,.9);
+  box-shadow:0 10px 22px rgba(0,0,0,.38), inset 0 2px 0 rgba(255,235,200,.25), 0 0 26px rgba(255,196,110,.22);
+  animation:msBob 3.6s ease-in-out infinite;
+}
+.mshop-sign b{font-size:24px;font-weight:900;letter-spacing:-.8px;color:#ffeccb;text-shadow:0 2px 5px rgba(0,0,0,.5);}
+.mshop-sign i{font-style:normal;font-size:16px;font-weight:800;color:#f6cf92;opacity:.95;letter-spacing:-.2px;}
+.mshop-sign:after{
+  content:"";position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);
+  border:14px solid transparent;border-top-color:rgba(242,202,132,.9);border-bottom:0;
+}
+.mshop-sign:before{
+  content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+  border:9px solid transparent;border-top-color:#1b1029;border-bottom:0;z-index:1;
+}
+@keyframes msBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* 지훈이의 집 이름표 — 메인 광장에서는 크게 (지도 좌표 스케일 보정) */
+#village[data-mode="main"] .jhouse .j-label{
+  font-size:24px;letter-spacing:-.6px;padding:8px 20px 7px;border-radius:22px;bottom:-46px;
+  border-width:3px;box-shadow:0 10px 22px rgba(80,40,0,.34);
+}
+
+/* ============================================================
+   🏘️ 메이마을 — 입주민 집 목록 · 검색 시트
+   ============================================================ */
+.mae-sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:22;max-height:74dvh;
+  display:flex;flex-direction:column;
+  padding:8px 14px calc(var(--safe-b) + 12px);
+  background:linear-gradient(180deg,#fdf6e8,#f2e3c9);
+  border-radius:26px 26px 0 0;
+  box-shadow:0 -16px 40px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.9);
+  animation:tpUp .3s cubic-bezier(.34,1.3,.64,1);
+}
+.mae-sheet[hidden]{display:none !important;}
+.ms-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;}
+.ms-title{font-size:15px;font-weight:900;color:#5d2233;letter-spacing:-.3px;}
+.ms-title span{font-size:11.5px;font-weight:800;color:#9c8064;margin-left:4px;}
+.ms-x{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:11px;background:rgba(0,0,0,.07);
+  color:#7a6552;font-size:15px;}
+.ms-search{position:relative;margin-top:8px;flex:0 0 auto;}
+.ms-search .ms-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.7;pointer-events:none;}
+#msQ{
+  width:100%;box-sizing:border-box;border:1.5px solid #e6d3b4;background:#fffdf7;border-radius:14px;
+  padding:11px 12px 11px 36px;font-family:inherit;font-size:13px;font-weight:800;color:#3a2f2b;
+  -webkit-user-select:text;user-select:text;
+}
+#msQ::placeholder{color:#b3a08a;font-weight:700;}
+.ms-rows{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:9px;
+  display:flex;flex-direction:column;gap:7px;padding-bottom:4px;
+}
+.ms-row{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;flex:0 0 auto;
+  border:1.5px solid #f0e2cc;background:#fff;border-radius:16px;padding:7px 10px;
+  font-family:inherit;box-shadow:0 3px 9px rgba(90,50,20,.07);
+}
+.ms-row:active{transform:scale(.985);}
+.ms-row.mine{border-color:#e7bf6d;background:linear-gradient(180deg,#fffaf0,#fff0d2);}
+.ms-thumb{width:44px;height:48px;flex:0 0 44px;display:grid;place-items:center;}
+.ms-thumb svg{width:100%;height:100%;display:block;overflow:visible;}
+.ms-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.ms-no{font-size:12.5px;font-weight:900;color:#2f5b46;letter-spacing:-.1px;}
+.ms-nick{font-size:12.5px;font-weight:800;color:#4a3a2e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ms-sub{font-size:10px;font-weight:800;color:#a08d7c;}
+.ms-go{font-size:15px;font-weight:900;color:#d8a23c;flex:0 0 auto;}
+.ms-empty{padding:26px 8px;text-align:center;font-size:12.5px;font-weight:800;color:#9c8064;line-height:1.65;}
+.ms-more{
+  width:100%;flex:0 0 auto;border:1.5px dashed #dcc8a4;background:#fffaf0;border-radius:14px;
+  padding:10px;font-family:inherit;font-size:12px;font-weight:900;color:#7a6552;
+}
+.ms-foot{flex:0 0 auto;padding-top:8px;}
+.ms-foot .cbtn{width:100%;min-height:42px;font-size:13px;}
+
+/* ============================================================
+   쇼핑마을 상점가 — 외부 디자인을 3D 클레이 이미지로 교체
+   ============================================================ */
+.bld-art .bld-img{
+  width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(0 10px 12px rgba(3,7,18,.55));-webkit-user-drag:none;pointer-events:none;
+}
+
+/* ============================================================
+   📸 포카 상점 — 앨범 대표 사진을 실제 앨범 커버(정사각형)로 교체
+   ============================================================ */
+.pk-alb-cover.alb-cover{
+  flex:0 0 54px;width:54px;height:54px;border-radius:10px;background:#fff;
+  box-shadow:0 3px 9px rgba(40,40,80,.22), inset 0 0 0 1px rgba(60,40,90,.08);
+}
+.pk-alb-cover.alb-cover img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;}

@@ -114,14 +114,24 @@
      크리스마스 쇼핑마을 — 눈 내리는 상점가 거리 (지도 파노라마)
      ================================================================ */
   var MAP_W = 1560;
+  /* v17 — 상점 7곳 외부 디자인: 3D 클레이 투명 WebP (assets/shops/shop-*.webp)
+     이름표(말풍선)는 기존 .bld-sign 그대로 건물 위에 띄운다. */
+  var SHOP_PHOTO = {
+    voice: 'shop-voice-keyring', stick: 'shop-lightstick', mag: 'shop-magazine-bookstore',
+    magic: 'shop-wizard-house', market: 'shop-flea-market', deco: 'shop-sosim-deco', poca: 'shop-photocard'
+  };
+  function shopPhoto(id) {
+    var n = SHOP_PHOTO[id]; if (!n) return '';
+    return '<img class="bld-img" src="assets/shops/' + n + '.webp" alt="" draggable="false" decoding="async">';
+  }
   var BLD = {
-    voice:  { left: 18,   w: 190, h: 272, glow: 'rgba(255,150,220,.42)', sub: '구경하기' },
-    stick:  { left: 214,  w: 190, h: 272, glow: 'rgba(140,240,200,.38)', sub: '구경하기' },
-    mag:    { left: 556,  w: 190, h: 272, glow: 'rgba(255,205,120,.42)', sub: '구경하기' },
-    magic:  { left: 752,  w: 190, h: 308, glow: 'rgba(170,120,255,.5)',  sub: '마법 솥 열기' },
-    market: { left: 948,  w: 190, h: 256, glow: 'rgba(255,160,190,.4)',  sub: '구경하기' },
-    deco:   { left: 1144, w: 190, h: 272, glow: 'rgba(255,170,190,.42)', sub: '꾸미기' },
-    poca:   { left: 1352, w: 190, h: 272, glow: 'rgba(150,205,255,.46)', sub: '뽑기 · 도감' }
+    voice:  { left: 18,   w: 190, h: 296, glow: 'rgba(255,150,220,.42)', sub: '구경하기' },
+    stick:  { left: 214,  w: 190, h: 274, glow: 'rgba(140,240,200,.38)', sub: '구경하기' },
+    mag:    { left: 556,  w: 190, h: 230, glow: 'rgba(255,205,120,.42)', sub: '구경하기' },
+    magic:  { left: 752,  w: 190, h: 246, glow: 'rgba(170,120,255,.5)',  sub: '마법 솥 열기' },
+    market: { left: 948,  w: 190, h: 220, glow: 'rgba(255,160,190,.4)',  sub: '구경하기' },
+    deco:   { left: 1144, w: 190, h: 230, glow: 'rgba(255,170,190,.42)', sub: '꾸미기' },
+    poca:   { left: 1352, w: 190, h: 230, glow: 'rgba(150,205,255,.46)', sub: '뽑기 · 도감' }
   };
   var BLD_ORDER = ['voice', 'stick', 'mag', 'magic', 'market', 'deco', 'poca'];
 
@@ -704,7 +714,7 @@
     var order = ['voice', 'stick', 'mag', 'magic'];
     order.forEach(function (id) {
       var s = byId[id]; if (!s) return;
-      var art = id === 'voice' ? artVoice() : id === 'stick' ? artStick() : id === 'mag' ? artMag() : artMagic();
+      var art = shopPhoto(id);
       var label = (id === 'voice' ? '🎤 ' : id === 'stick' ? '🪄 ' : id === 'mag' ? '📖 ' : '🔮 ') + s.n;
       var sp = id === 'voice' ? [[4, 10, '✦'], [93, 6, '✧'], [90, 34, '♪']]
         : id === 'stick' ? [[4, 8, '✦'], [93, 5, '⭐'], [90, 30, '✧']]
@@ -713,15 +723,15 @@
       html += bldHTML(id, { art: art, cls: 'shopfront', attr: 'data-shop="' + id + '"', label: label, sub: id === 'magic' ? '마법 솥 열기' : '구경하기', sparks: sp });
     });
     html += bldHTML('market', {
-      art: artMarket(), cls: 'bld-market', attr: 'data-market="1"', label: '🧺 메이 플리마켓',
+      art: shopPhoto('market'), cls: 'bld-market', attr: 'data-market="1"', label: '🧺 메이 플리마켓',
       sub: '판매 · 정산', sparks: [[4, 10, '✦'], [93, 8, '✧'], [90, 36, '🧺']]
     });
     html += bldHTML('deco', {
-      art: artDeco(), cls: 'bld-deco', attr: 'data-shop="deco"', label: '🎀 소심이 & 방 데코 숍',
+      art: shopPhoto('deco'), cls: 'bld-deco', attr: 'data-shop="deco"', label: '🎀 소심이 & 방 데코 숍',
       sub: '꾸미기', sparks: [[4, 12, '🎀'], [93, 8, '✦'], [90, 34, '✧']]
     });
     if (byId['poca']) html += bldHTML('poca', {
-      art: artPoca(), cls: 'bld-poca', attr: 'data-shop="poca"', label: '📸 포카 상점',
+      art: shopPhoto('poca'), cls: 'bld-poca', attr: 'data-shop="poca"', label: '📸 포카 상점',
       sub: '뽑기 · 도감', sparks: [[4, 10, '❄️'], [93, 6, '✦'], [90, 32, '📸']]
     });
     html += '</div>';
@@ -767,13 +777,7 @@
       var b = e.target.closest('[data-shop]');
       if (!b) return;
       U.sfx.tap();
-      if (b.dataset.shop === 'deco') {
-        if (MV.flow && MV.flow.openShop) MV.flow.openShop();
-        return;
-      }
-      var s = shop(b.dataset.shop);
-      if (!s) return;
-      if (s.magic) openMagic(s); else openShop(s);
+      enter(b.dataset.shop);
     };
     // 데스크톱: 마우스로 끌어서 좌우 둘러보기 (터치는 네이티브 스크롤)
     if (!box.dataset.dragBound) {
@@ -1870,8 +1874,19 @@
     if (b3) b3.onclick = function () { U.sfx.open(); goTown(); };
   }
 
+  /* v17 — 상점 id 로 바로 입장 (메인 광장 상점 7곳 · 쇼핑마을 건물 공용) */
+  function enter(id) {
+    if (id === 'deco') { if (MV.flow && MV.flow.openShop) MV.flow.openShop(); return; }
+    if (id === 'market') { if (MV.market && MV.market.openPanel) MV.market.openPanel(); return; }
+    var s = shop(id); if (!s) return;
+    if (s.poca) { if (MV.poca && MV.poca.openShop) MV.poca.openShop(); return; }
+    if (s.magic || id === 'magic') { openMagic(s); return; }
+    if (id === 'stick') { openStickShop(s); return; }
+    openShop(s);
+  }
+
   MV.town = {
-    init: bindNav, open: open, closePanel: closePanel, openShop: openShop, openStickShop: openStickShop,
+    init: bindNav, open: open, closePanel: closePanel, openShop: openShop, openStickShop: openStickShop, enter: enter,
     shelfToggle: shelfToggle, previewVoice: previewVoice,
     item: item, allShopItems: allShopItems, itemHTML: itemHTML, stickHTML: stickHTML,
     cellTap: cellTap, bindShelf: bindShelf, shelfAuto: shelfAuto,

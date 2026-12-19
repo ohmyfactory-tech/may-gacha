@@ -32,7 +32,12 @@
 
   function bind() {
     U.$('#btnApply').onclick = function () { U.sfx.tap(); MV.flow.openApply(); };
-    U.$('#btnMyHouse').onclick = function () { U.sfx.open(); MV.app.goVillage(true); };
+    U.$('#btnMyHouse').onclick = function () {
+      U.sfx.open();
+      var me = MV.store.me();
+      if (me) MV.app.openCabin(me.no);      // v17 — 내 집으로 바로
+      else MV.app.goVillage(true);
+    };
     U.$('#btnBrowse').onclick = function () { U.sfx.open(); MV.app.goVillage(false); };
     var rs = U.$('#btnRestore');
     if (rs) rs.onclick = function () {

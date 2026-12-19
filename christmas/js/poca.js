@@ -17,6 +17,25 @@
   var COST = 1;           // 랜덤 1장 가격
   var DUP_REFUND = 0;     // 중복이면 돌려받는 눈송이 (가격이 1송이라 환급 없음)
 
+  /* v17 — 앨범 대표 사진을 실제 앨범 커버로 (assets/albums/*.webp · 정사각형)
+     카탈로그 38개 묶음 중 박지훈 솔로 앨범 9종에 매칭. 나머지(MD·시즌그리팅·광고·잡지 등)와
+     카탈로그에 아직 없는 워너원 앨범은 기존처럼 첫 포카 사진을 대표 사진으로 둔다. */
+  var ALBUM_COVER = {
+    '싱글 1집 RE:FLECT': 'solo-10-reflect',
+    '미니 1집 O\'CLOCK': 'solo-01-oclock',
+    '미니 2집 360': 'solo-02-360',
+    '미니 3집 THE W': 'solo-03-the-w',
+    '미니 4집 My Collection': 'solo-05-my-collection',
+    '미니 5집 HOT&COLD': 'solo-06-hot-and-cold',
+    '미니 6집 THE ANSWER': 'solo-08-the-answer',
+    '미니 7집 BLANK or BLACK': 'solo-09-blank-or-black',
+    '정규 1집 MASSAGE': 'solo-04-message'   // 카탈로그 쪽 표기가 MASSAGE(오타) — 실제 앨범 MESSAGE
+  };
+  function albumCoverURL(a) {
+    var f = a && ALBUM_COVER[a.key];
+    return f ? 'assets/albums/' + f + '.webp' : '';
+  }
+
   var ready = false;
   var ITEMS = [], BY_ID = {}, ALBUMS = [], ALBUM_BY_KEY = {}, CATS = [], TOTAL = 0;
 
@@ -130,9 +149,12 @@
     var done = got >= a.total && a.total > 0;
     var pct = a.total ? Math.round((got / a.total) * 1000) / 10 : 0;
     var cover = BY_ID[a.ids[0]];
+    var cv = albumCoverURL(a);              // v17 — 실제 앨범 커버가 있으면 그걸 대표 사진으로
     var s = (a.name + ' ' + a.category).toLowerCase();
     return '<div class="pk-album' + (done ? ' done' : '') + '" data-alb="' + idx + '" data-cat="' + U.esc(a.category) + '" data-s="' + U.esc(s) + '">' +
-      '<div class="pk-alb-cover">' + (cover ? '<img loading="lazy" decoding="async" src="' + U.esc(cover.img) + '" alt="">' : '📸') + '</div>' +
+      '<div class="pk-alb-cover' + (cv ? ' sq alb-cover' : '') + '">' + (cv
+        ? '<img loading="lazy" decoding="async" src="' + U.esc(cv) + '" alt="' + U.esc(a.name) + ' 앨범 커버">'
+        : (cover ? '<img loading="lazy" decoding="async" src="' + U.esc(cover.img) + '" alt="">' : '📸')) + '</div>' +
       '<div class="pk-alb-main">' +
         '<div class="pk-alb-top"><b>' + U.esc(a.name) + '</b><span class="pk-cat">' + U.esc(a.category) + '</span></div>' +
         '<div class="pk-alb-meta"><span class="pk-count">' + got + ' / ' + a.total + '장</span>' +
@@ -380,7 +402,7 @@
     albums: function () { build(); return ALBUMS.slice(); },
     categories: function () { build(); return CATS.slice(); },
     total: function () { build(); return TOTAL; },
-    item: item, shelfItem: shelfItem, url: url,
+    item: item, shelfItem: shelfItem, url: url, albumCover: albumCoverURL,
     ownedIds: ownedIds, ownedItems: ownedItems, ownedSet: ownedSet, has: has,
     draw: draw, openPocaModal: openPocaModal
   };

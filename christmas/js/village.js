@@ -11,6 +11,32 @@
 
   var pz = null, plots = [], slots = [], built = false, sleighBusy = false;
 
+  /* ---------- v17 — 메인 광장 / 🏘️ 메이마을(입주민 집 지도) 모드 ----------
+     main : 중앙 트리 + ★ 지훈이의 집 + 쇼핑타운 상점 7곳만 둔다 (집 마커 없음)
+     mae  : 입주민이 지은 집 529채 + 눈사람을 모아 보는 '메이마을' 지도 */
+  var mode = 'main';
+  var camMemo = { main: null, mae: null };   // 모드별 카메라 기억
+  var hintTimer = null;
+
+  /* v17 — 메인 광장 상점 7곳 (지도 좌표 2000×2000 · 바닥 중심 = x, y)
+     트리(750~1250 × 582~1457)를 가리지 않고 휴대폰 390 폭 화면 안에 모두 들어오는 자리.
+     w = 그림 가로 폭(px), 높이는 그림 비율대로. */
+  var SHOP_IMAGE = {
+    voice: 'shop-voice-keyring', stick: 'shop-lightstick', mag: 'shop-magazine-bookstore',
+    magic: 'shop-wizard-house', market: 'shop-flea-market', deco: 'shop-sosim-deco', poca: 'shop-photocard'
+  };
+  var MAIN_SHOPS = [
+    { id: 'voice',  label: '🎤 보이스 키링 부티크',  sub: '구경하기',    x: 682,  y: 650,  w: 190 },
+    { id: 'deco',   label: '🎀 소심이 & 방 데코 숍', sub: '꾸미기',      x: 1318, y: 650,  w: 206 },
+    { id: 'stick',  label: '🪄 응원봉 숍',           sub: '구경하기',    x: 682,  y: 1010, w: 190 },
+    { id: 'mag',    label: '📖 매거진 서점',         sub: '구경하기',    x: 1338, y: 1000, w: 205 },
+    { id: 'market', label: '🧺 메이 플리마켓',       sub: '판매 · 정산', x: 652,  y: 1420, w: 192 },
+    { id: 'poca',   label: '📸 포카 상점',           sub: '뽑기 · 도감', x: 1352, y: 1380, w: 200 },
+    { id: 'magic',  label: '🔮 지훈 마법사집',       sub: '마법 솥 열기', x: 1000, y: 1810, w: 215 }
+  ];
+  var JH_MAIN = { x: 1000, y: 500 };   // 메인 광장 — 트리 위쪽 한가운데
+  var JH = { x: 1352, y: 1288 };       // 메이마을 지도 — 기존 광장 오른쪽 자리
+
   /* ---------- 좌표 계산 ---------- */
   /* 큰 트리(전나무) 실루엣 — 집이 트리를 살짝이라도 가리지 않도록
      높이(t)에 따른 나무 반폭을 근사해 두고, 걸리는 집은 바깥으로 밀어낸다. */
@@ -325,6 +351,7 @@
   var lastDetail = -1;
   function drawPlots() {
     var cv = U.$('#plotLayer'), c = cv.getContext('2d');
+    if (mode === 'main') { c.clearRect(0, 0, MAP, MAP); lastDetail = -1; return; }   // v17 — 메인 광장엔 빈 터 표시 없음
     var detail = pz && pz.s >= 0.5 ? 1 : 0;
     var closeUp = pz && pz.s >= 1.12;
     lastDetail = detail;
@@ -453,17 +480,48 @@
   }
 
   /* ---------- 렌더 ---------- */
+  /* v17 — 메인 광장 상점 7곳 버튼 (3D 클레이 외부 이미지 + 말풍선 이름표) */
+  function renderShops(layer) {
+    MAIN_SHOPS.forEach(function (s) {
+      var b = U.el('button', 'mshop mshop-' + s.id);
+      b.type = 'button';
+      b.dataset.mshop = s.id;
+      b.setAttribute('aria-label', s.label.replace(/^[^ ]+\s*/, '') + ' 열기');
+      b.style.left = s.x + 'px';
+      b.style.top = s.y + 'px';
+      b.style.width = s.w + 'px';
+      b.innerHTML =
+        '<span class="mshop-sign"><b>' + U.esc(s.label) + '</b><i>' + U.esc(s.sub) + ' →</i></span>' +
+        '<img class="mshop-img" src="assets/shops/' + SHOP_IMAGE[s.id] + '.webp" alt="" draggable="false" decoding="async">';
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        U.sfx.open();
+        if (MV.town && MV.town.enter) MV.town.enter(s.id);
+      });
+      layer.appendChild(b);
+    });
+  }
+
   function render() {
     var houseLayer = U.$('#houseLayer'), ornLayer = U.$('#ornLayer');
     var me = S.me();
     houseLayer.innerHTML = '';
     drawPlots();
-    S.houses().forEach(function (h) {
-      var p = plots[h.no - 1]; if (!p) return;
-      var el = houseEl(h, !!(me && me.no === h.no));
-      el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-      houseLayer.appendChild(el);
-    });
+    if (mode === 'main') {
+      // v17 메인 광장 — 중앙 트리 + ★ 지훈이의 집 + 상점 7곳 (입주민 집 마커 없음)
+      renderJihoon(houseLayer, JH_MAIN);
+      renderShops(houseLayer);
+    } else {
+      // 🏘️ 메이마을 — 입주민이 지은 집 529채 + 눈사람 + 지훈이의 집
+      S.houses().forEach(function (h) {
+        var p = plots[h.no - 1]; if (!p) return;
+        var el = houseEl(h, !!(me && me.no === h.no));
+        el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+        houseLayer.appendChild(el);
+      });
+      renderJihoon(houseLayer, JH);
+      renderSnowman();
+    }
 
     // 장식 — 3D 유리구슬 (원뿔 궤도)
     ornLayer.innerHTML = '';
@@ -504,18 +562,21 @@
     // 내 집 표시
     var cnt = U.$('#vCount');
     if (cnt) cnt.textContent = '· ' + S.count() + '/' + MV.data.CONFIG.MAX_HOUSES;
+    var chipEm = U.$('#vChipEmoji'), chipTt = U.$('#vTitle');
+    if (chipEm) chipEm.textContent = mode === 'main' ? '🎄' : '🏘️';
+    if (chipTt) chipTt.textContent = mode === 'main' ? '메이마을 광장' : '메이마을';
     var cn = U.$('#coinN');
     if (cn) cn.textContent = S.coins();
     var me2 = S.me();
     var btnMine = U.$('#btnMine');
     if (btnMine) btnMine.innerHTML = me2 ? '🏡 <span class="lbl">내 집 ' + U.pad3(me2.no) + '</span>' : '📜 <span class="lbl">입주하기</span>';
+    var btnMineM = U.$('#btnMineM');
+    if (btnMineM) btnMineM.innerHTML = me2 ? '🏡 <span class="lbl">내 집</span>' : '📜 <span class="lbl">입주하기</span>';
     var btnOrn = U.$('#btnOrn');
     if (btnOrn) {
       var has = me2 && S.myOrnament();
       btnOrn.innerHTML = has ? '🌟 <span class="lbl">내 장식</span>' : '🌟 <span class="lbl">장식 달기</span>';
     }
-    renderSnowman();
-    renderJihoon();
     paintOrns();
   }
 
@@ -573,16 +634,17 @@
       '</svg>';
   }
 
-  /* 지훈이의 집 — 트리 외곽을 가리지 않는 광장 오른쪽 여백 */
-  var JH = { x: 1352, y: 1288 };
-  function renderJihoon() {
+  /* 지훈이의 집 — 메인 광장: 트리 위 한가운데 / 메이마을: 광장 오른쪽 여백 */
+  function renderJihoon(layer, pos) {
+    var P = pos || JH;
     var old = U.$('#vJihoon'); if (old) old.remove();
-    var layer = U.$('#houseLayer'); if (!layer) return;
+    if (!layer) layer = U.$('#houseLayer');
+    if (!layer) return;
     var b = U.el('button', 'jhouse');
     b.id = 'vJihoon';
     b.type = 'button';
-    b.style.left = JH.x + 'px';
-    b.style.top = JH.y + 'px';
+    b.style.left = P.x + 'px';
+    b.style.top = P.y + 'px';
     b.innerHTML =
       '<span class="j-halo"></span>' +
       '<span class="j-fig">' + jihoonSVG() + '</span>' +
@@ -590,7 +652,7 @@
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       U.sfx.open();
-      if (pz) pz.centerOn(JH.x, JH.y - 110, Math.max(pz.s, 0.74), true);
+      if (pz) pz.centerOn(P.x, P.y - 110, Math.max(pz.s, 0.74), true);
       setTimeout(function () { MV.app.openCabin('J'); }, 280);
     });
     layer.appendChild(b);
@@ -703,7 +765,12 @@
   }
 
   function focusHouse(no, open, scale) {
+    if (!plots.length || !pz) {            // 아직 지도가 안 그려졌으면 잠시 뒤 다시
+      setTimeout(function () { focusHouse(no, open, scale); }, 150);
+      return;
+    }
     var p = plots[no - 1]; if (!p) return;
+    if (mode !== 'mae') { setMode('mae'); }
     pz.centerOn(p.x, p.y, scale || Math.max(pz.s, 0.82), true);
     if (open) setTimeout(function () {
       if (S.house(no)) MV.app.openCabin(no);   // 집을 누르면 바로 그 집 오두막으로
@@ -761,6 +828,7 @@
         return;
       }
     }
+    if (mode === 'main') return;             // v17 — 메인 광장은 빈 터 안내 없음
     var r = U.$('#villageStage').getBoundingClientRect();
     var mx = (clientX - r.left - pz.x) / pz.s;
     var my = (clientY - r.top - pz.y) / pz.s;
@@ -776,6 +844,128 @@
       U.sfx.tap();
       U.toast('이 터는 아직 비어 있어요 · ' + U.fmtNo(no));
     }
+  }
+
+  /* ---------- v17 — 모드 전환 (main ↔ mae) · 🏘️ 메이마을 목록/검색 ---------- */
+  function hintText() {
+    return mode === 'main'
+      ? '🎄 트리 확대·360° 회전 · 🏘️ 메이마을에서 이웃 집 구경'
+      : '🧤 끌어서 이동 · 집을 누르면 입장 · 📋 목록에서 검색';
+  }
+  function showHint() {
+    var h = U.$('#vHint'); if (!h) return;
+    h.textContent = hintText();
+    h.classList.remove('hide');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { h.classList.add('hide'); }, 6000);
+  }
+
+  function setMode(m) {
+    m = (m === 'mae') ? 'mae' : 'main';
+    var sec = U.$('#village');
+    if (sec) sec.setAttribute('data-mode', m);
+    if (m === mode) { if (built) render(); return; }
+    if (pz) camMemo[mode] = { x: pz.x, y: pz.y, s: pz.s };
+    mode = m;
+    closeMaeSheet();
+    if (built) {
+      render();
+      if (pz) {
+        var cm = camMemo[mode];
+        if (cm) { pz.s = cm.s; pz.x = cm.x; pz.y = cm.y; pz.clampPan(); pz.apply(); }
+        else { pz.s = defaultScale(); pz._need = Math.max(pz.vw / MAP, pz.vh / MAP); pz.centerOn(CX, CY, pz.s, false); }
+        drawPlots();
+      }
+      showHint();
+    }
+  }
+
+  var SHEET_PAGE = 60, sheetQ = '', sheetShow = SHEET_PAGE;
+
+  function filteredHouses() {
+    var list = S.houses().slice();
+    var q = String(sheetQ || '').trim().toLowerCase().replace(/^@+/, '');
+    var me = S.me();
+    var num = /^[0-9]+$/.test(q) ? parseInt(q, 10) : -1;
+    if (q) {
+      list = list.filter(function (h) {
+        var nick = String(h.nick || '').toLowerCase();
+        var th = String(h.threads || '').toLowerCase();
+        var p3 = U.pad3(h.no).toLowerCase();
+        return (num > 0 && h.no === num) || p3.indexOf(q) >= 0 || nick.indexOf(q) >= 0 || th.indexOf(q) >= 0;
+      });
+    }
+    list.sort(function (a, b) {
+      if (num > 0) { var ea = a.no === num ? 0 : 1, eb = b.no === num ? 0 : 1; if (ea !== eb) return ea - eb; }
+      if (me) { var ma = a.no === me.no ? 0 : 1, mb = b.no === me.no ? 0 : 1; if (ma !== mb) return ma - mb; }
+      return a.no - b.no;
+    });
+    return list;
+  }
+
+  function renderMaeRows() {
+    var box = U.$('#msRows'); if (!box) return;
+    var all = filteredHouses();
+    var me = S.me();
+    var cnt = U.$('#msCount');
+    if (cnt) cnt.textContent = String(sheetQ || '').trim()
+      ? '· ' + all.length + '채 찾음'
+      : '· ' + S.count() + ' / ' + MV.data.CONFIG.MAX_HOUSES + '채 입주';
+    if (!all.length) {
+      box.innerHTML = '<div class="ms-empty">' + (String(sheetQ || '').trim()
+        ? '조건에 맞는 집이 없어요.<br>집 번호나 스레드 아이디를 다시 확인해 주세요.'
+        : '아직 입주한 집이 없어요.<br>첫 번째 주민이 되어 보세요! 🏡') + '</div>';
+      return;
+    }
+    var shown = all.slice(0, sheetShow);
+    var html = shown.map(function (h) {
+      var roof = (MV.data.ROOFS.filter(function (x) { return x.id === h.roof; })[0] || MV.data.ROOFS[0]);
+      var door = (MV.data.DOORS.filter(function (x) { return x.id === h.door; })[0] || MV.data.DOORS[0]);
+      var mine = !!(me && me.no === h.no);
+      return '<button class="ms-row' + (mine ? ' mine' : '') + '" type="button" data-no="' + h.no + '">' +
+        '<span class="ms-thumb" aria-hidden="true">' + houseSVG(roof.c, door.c, mine) + '</span>' +
+        '<span class="ms-main">' +
+          '<span class="ms-no">' + U.fmtNo(h.no) + (mine ? ' · 내 집' : '') + '</span>' +
+          '<span class="ms-nick">' + U.esc(h.nick || ('@' + (h.threads || ''))) + '</span>' +
+          '<span class="ms-sub">지붕 ' + U.esc(roof.n) + ' · 문 ' + U.esc(door.n) + '</span>' +
+        '</span>' +
+        '<span class="ms-go" aria-hidden="true">→</span>' +
+      '</button>';
+    }).join('');
+    if (all.length > shown.length) {
+      html += '<button class="ms-more" type="button" id="msMore">더 보기 · ' + (all.length - shown.length) + '채 남음</button>';
+    }
+    box.innerHTML = html;
+    var more = U.$('#msMore');
+    if (more) more.onclick = function () { U.sfx.tap(); sheetShow += SHEET_PAGE; renderMaeRows(); };
+  }
+
+  function openMaeSheet() {
+    var sheet = U.$('#maeSheet'); if (!sheet) return;
+    if (mode !== 'mae') setMode('mae');
+    sheetShow = SHEET_PAGE;
+    sheet.hidden = false;
+    renderMaeRows();
+  }
+  function closeMaeSheet() {
+    var sheet = U.$('#maeSheet');
+    if (sheet) sheet.hidden = true;
+  }
+  function bindMaeSheet() {
+    var rows = U.$('#msRows');
+    var close = U.$('#msClose'), mapBtn = U.$('#msMapBtn'), q = U.$('#msQ');
+    if (close) close.onclick = function () { U.sfx.tap(); closeMaeSheet(); };
+    if (mapBtn) mapBtn.onclick = function () { U.sfx.tap(); closeMaeSheet(); };
+    if (q) q.oninput = function () { sheetQ = q.value; sheetShow = SHEET_PAGE; renderMaeRows(); };
+    if (rows) rows.onclick = function (e) {
+      var row = e.target.closest('.ms-row');
+      if (!row) return;
+      var no = Number(row.dataset.no); if (!no) return;
+      U.sfx.open();
+      closeMaeSheet();
+      focusHouse(no, false);
+      setTimeout(function () { MV.flow.openHouse(no); }, 340);
+    };
   }
 
   /* ---------- 초기화 ---------- */
@@ -822,9 +1012,22 @@
     U.$('#centerBtn').onclick = function () { U.sfx.tap(); pz.centerOn(CX, CY, Math.max(pz.s, defaultScale()), true); };
     U.$('#btnMine').onclick = function () {
       var me = S.me();
-      if (me) { U.sfx.open(); focusHouse(me.no, true); }
+      if (me) { U.sfx.open(); MV.app.openCabin(me.no); }
       else { U.sfx.open(); MV.flow.openApply(); }
     };
+    U.$('#btnMineM').onclick = function () {
+      var me = S.me();
+      if (me) { U.sfx.open(); MV.app.openCabin(me.no); }
+      else { U.sfx.open(); MV.flow.openApply(); }
+    };
+    U.$('#btnMae').onclick = function () { U.sfx.open(); setMode('mae'); };
+    U.$('#btnBackMain').onclick = function () { U.sfx.tap(); setMode('main'); };
+    U.$('#btnList').onclick = function () { U.sfx.tap(); openMaeSheet(); };
+    U.$('#btnRestoreV').onclick = function () {
+      U.sfx.open();
+      if (MV.restore) MV.restore.open(); else U.toast('잠시 뒤 다시 시도해 주세요');
+    };
+    bindMaeSheet();
     U.$('#btnFind').onclick = function () { U.sfx.tap(); MV.flow.openFind(); };
     U.$('#btnOrn').onclick = function () {
       var me = S.me();
@@ -840,10 +1043,11 @@
 
     S.onChange(function () { if (built) render(); });
     built = true;
+    var sec = U.$('#village'); if (sec) sec.setAttribute('data-mode', mode);
     render();
 
     // 힌트 자동 숨김
-    setTimeout(function () { var h = U.$('#vHint'); if (h) h.classList.add('hide'); }, 6500);
+    showHint();
     setTimeout(function () { var th = U.$('#treeHint'); if (th) th.classList.add('hide'); }, 9000);
   }
 
@@ -858,9 +1062,11 @@
     init: init, render: render, refresh: refresh,
     jumpTo: jumpTo, focusHouse: focusHouse, flySleigh: flySleigh,
     houseSVG: houseSVG, jihoonSVG: jihoonSVG, openTree3D: openTree3D,
-    jihoonPos: JH,
+    jihoonPos: JH, jihoonMainPos: JH_MAIN, mainShops: MAIN_SHOPS,
+    setMode: setMode, mode: function () { return mode; }, openList: openMaeSheet,
     centerHome: function () {
       centerTree(false);
+      if (mode !== 'mae') return;           // v17 — 메인 광장에서는 트리 중심으로만
       var me = S.me(); if (!me) return;
       var p = plots[me.no - 1]; if (!p) return;
       pz.centerOn(p.x, p.y, Math.max(defaultScale(), 0.5), true);
