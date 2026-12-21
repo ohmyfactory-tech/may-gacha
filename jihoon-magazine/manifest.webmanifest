@@ -1,0 +1,31 @@
+{
+  "name": "박지훈 잡지리스트",
+  "short_name": "잡지리스트",
+  "description": "박지훈 님이 실린 잡지를 한눈에 보고, 보유한 잡지를 체크하며 나만의 리스트를 완성하는 잡지 아카이브.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

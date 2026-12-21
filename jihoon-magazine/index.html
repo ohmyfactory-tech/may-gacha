@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>박지훈 잡지리스트</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="잡지리스트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:#1d1d1f}
@@ -610,6 +616,14 @@ window.addEventListener("resize",syncHeaderH);
 window.addEventListener("orientationchange",syncHeaderH);
 loadSharedPhotos().then(loadServerChecks).then(function(){ render(); openFromUrl(); });
 })();
+</script>
+<script>
+/* PWA — 홈 화면 앱(서비스워커) 등록 · 범위는 이 jihoon-magazine/ 폴더로 한정 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (e) { console.warn('serviceWorker 등록 실패', e); });
+  });
+}
 </script>
 </body>
 </html>
