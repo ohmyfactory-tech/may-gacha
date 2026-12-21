@@ -153,6 +153,18 @@
   · `css/v15.css` 의 `.mg-preview-box > #mgVideo` 규칙 삭제 · `css/town.css` 의 옛 `.mg-video` 절대배치 규칙을 히어로용 규칙으로 교체. 미리보기 박스는 처리된 사진 미리보기만 표시
 - 검증: `tools/v19_check.py`(18항목: 390×844·804×1624에서 스크롤 맨 아래→연성→히어로에 클립 표시·뷰포트/히어로 안·비율·재생·✕ 클릭·성공 후 숨김) + 기존 스위트 통과 — `?cloud=off`
 
+### v20 — 📱 홈 화면 앱(PWA) 적용 — 매니페스트·앱 아이콘·서비스워커 (v=30)
+- **홈 화면에 추가하면 앱처럼 열린다** (`display: standalone`) — 기존 게임 화면·UI·레이아웃은 그대로 두고 PWA 파일과 메타태그만 추가
+  · `manifest.webmanifest`: `name` "메이마을 — 박지훈 크리스마스 마을" · `short_name` "메이마을" · `start_url`/`scope` `./` · `theme_color` `#0d1a30` · `background_color` `#0d1526`
+  · 앱 아이콘: `assets/tree_clay.webp`(3D 클레이 트리)를 밤하늘·별·금빛 광휘 위에 합성 — `icon-192.png` · `icon-512.png` · `icon-maskable-512.png`(안드로이드 원형 마스크 대응) · `apple-touch-icon.png`(180×180)
+  · `sw.js` 서비스워커: 범위는 `/may-gacha/christmas/`(`./`) 안으로 한정해 같은 저장소의 `jihoon-magazine/` 등에는 관여하지 않음
+    - Supabase 등 다른 출처 API 요청은 캐시하지 않고 그대로 통과(network-only)
+    - HTML/JS/CSS/manifest는 network-first(최신을 먼저 받고 오프라인일 때만 캐시로 폴백), 이미지·오디오·동영상은 cache-first — 캐시 이름 `may-village-v30`
+    - Range 요청(동영상 탐색)은 캐시를 거치지 않고 브라우저에 맡김 · 새 버전 활성화 시 이전 `may-village-*` 캐시 정리
+  · `index.html`: `manifest`·`apple-touch-icon`·`icon` 링크, `apple-mobile-web-app-title`("메이마을"), 서비스워커 등록 스크립트 추가 · 모든 CSS·JS 캐시버스팅을 `?v=30` 으로 통일
+  · ⚠️ 매니페스트의 `start_url`은 `./` 이므로 설치된 앱은 `?cloud=off` 없이 실제 저장소에 연결된다
+- 검증: `pwa_check.py`(390×844 · 804×1624 — manifest 파싱·아이콘 200 OK·서비스워커 active/controller·API 우회·범위 밖 미캐시·오프라인 폴백·콘솔 에러 0건) + `regress.py` 27/27 통과 — `?cloud=off`
+
 ## 구조
 
 ```

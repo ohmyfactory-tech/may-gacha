@@ -1,0 +1,31 @@
+{
+  "name": "메이마을 — 박지훈 크리스마스 마을",
+  "short_name": "메이마을",
+  "description": "3D 클레이로 만들어진 비밀 마을, 메이마을. 529채의 집과 거대한 트리에 박지훈 팬들의 사진 장식을 달아보세요!",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1526",
+  "theme_color": "#0d1a30",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
