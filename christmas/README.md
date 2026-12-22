@@ -165,6 +165,13 @@
   · ⚠️ 매니페스트의 `start_url`은 `./` 이므로 설치된 앱은 `?cloud=off` 없이 실제 저장소에 연결된다
 - 검증: `pwa_check.py`(390×844 · 804×1624 — manifest 파싱·아이콘 200 OK·서비스워커 active/controller·API 우회·범위 밖 미캐시·오프라인 폴백·콘솔 에러 0건) + `regress.py` 27/27 통과 — `?cloud=off`
 
+### v21 — 📺 지훈 TV '한 번만 더 눌러줘.' — 재생 대기 안내가 화면을 꽉 채운다 (v=31)
+- 7초 안에 영상이 시작되지 않아 한 번 더 눌러야 할 때, TV 화면 가운데 `JIHOON TV` + 작은 `▶ 다시 눌러 재생`(8.4px) 대신 **`한 번만 더` / `눌러줘.`** 두 줄 큰 글씨가 검은 TV 화면을 꽉 채운다
+  · `js/cabin.js` `standbyText(main, sub, big)`: `big` 이면 `#tvStandby` 에 `.retry` 를 붙이고 `<small>` 에 줄바꿈 HTML 을 넣는다. 다른 대기 문구('눌러서 채널' · '신호 잡는 중…' · '다음 채널을 골라 주세요')와 TV 끄기(`stopTv`)는 `.retry` 를 자동으로 푼다
+  · `css/style.css`: `.tv-live` 를 `container-type:size` 컨테이너로 두고 `.tv-standby.retry small` 은 `font-size:19.5cqw`(TV 화면 폭의 19.5% · 컨테이너 쿼리 미지원 브라우저는 16px 폴백)로 반응형 — 폰·태블릿·데스크톱 모두 TV 화면 크기에 맞춰 꽉 차고 잘리지 않는다. `.retry` 에선 제목(`b`)을 숨기고 점멸 애니메이션을 끈다
+  · `index.html` · `sw.js`: `?v=30` → `?v=31` (서비스워커 캐시 이름 `may-village-v31`)
+- 검증: `tools/v21_check.py` + 라이브 확인 — `?cloud=off`
+
 ## 구조
 
 ```

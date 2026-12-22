@@ -957,12 +957,15 @@
     };
   }
 
-  function standbyText(main, sub) {
+  /* big=true 면 제목(JIHOON TV)을 숨기고 sub 를 TV 화면 가득 큰 글씨로 보여 준다 */
+  function standbyText(main, sub, big) {
     var e = tvScreenEls();
     if (!e.stand) return;
     var b = e.stand.querySelector('b'), sm = e.stand.querySelector('small');
     if (b && main) b.innerHTML = main;
-    if (sm) sm.textContent = sub;
+    if (sm) { if (big) sm.innerHTML = sub; else sm.textContent = sub; }
+    e.stand.classList.toggle('retry', !!big);
+    if (big) e.stand.classList.remove('loading');
   }
 
   function playChannel(i) {
@@ -1002,7 +1005,7 @@
       if (tvNow !== i) return;
       if (tvPlaying()) return;
       if (e.tv) e.tv.classList.remove('tv-on');
-      standbyText('JIHOON<br>TV', '▶ 다시 눌러 재생');
+      standbyText('JIHOON<br>TV', '한 번만 더<br>눌러줘.', true);
     }, 7000);
 
     // v12 — 제스처가 살아 있는 지금, 동기적으로 재생기를 붙인다.
