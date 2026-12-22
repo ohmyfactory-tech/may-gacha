@@ -2,7 +2,8 @@
    · 범위: jihoon-magazine/ (./) 안에서만 동작 — 같은 저장소의 christmas/ 등에는 관여하지 않는다.
    · API(Supabase 등 다른 출처)는 절대 캐시하지 않고 그대로 통과시킨다(network-only).
    · HTML/JS/CSS/manifest: network-first — 최신을 먼저 받고, 오프라인일 때만 캐시로 연다.
-   · 표지 사진 등 이미지: cache-first — 한 번 받은 정적 파일은 바로 캐시에서 연다.
+   · 표지 사진 등 이미지: 캐시를 바로 보여 주고 새 파일은 뒤에서 받아 갱신(stale-while-revalidate).
+     — covers/ 안의 표지를 같은 파일명으로 바꿔 올려도 다음 방문 때 새 표지로 바뀐다.
 */
 var CACHE = 'jihoon-magazine-v1';
 var SCOPE_PATH = new URL('./', self.location.href).pathname; // 예: /may-gacha/jihoon-magazine/
@@ -64,22 +65,27 @@ self.addEventListener('fetch', function (e) {
                  /^(webp|png|jpe?g|gif|svg|ico|woff2?|ttf)$/.test(ext);
 
   if (isStatic) {
-    e.respondWith(cacheFirst(req));
+    e.respondWith(staleWhileRevalidate(e, req));
   } else {
     e.respondWith(networkFirst(req));
   }
 });
 
-function cacheFirst(req) {
+function staleWhileRevalidate(e, req) {
   return caches.open(CACHE).then(function (cache) {
     return cache.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
+      var net = fetch(req).then(function (res) {
         if (res && res.ok && res.status === 200) {
           cache.put(req, res.clone()).catch(function () {});
         }
         return res;
       });
+      if (hit) {
+        // 캐시본을 바로 보여 주고, 새 파일은 뒤에서 받아 다음 방문 때 반영한다
+        e.waitUntil(net.catch(function () {}));
+        return hit;
+      }
+      return net.catch(function () { return Response.error(); });
     });
   });
 }
