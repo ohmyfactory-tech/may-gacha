@@ -873,7 +873,8 @@
     },
     /* ---------- 📸 포카 상점 — 보유 포카(숫자 ID 배열) ----------
        · 780종 중 뽑은 포카의 ID 만 me.pocaIds 에 남긴다 (용량 최소화)
-       · 가격 1 · 중복이면 환급 없음 */
+       · 랜덤 뽑기 : 1송이 · 중복이면 환급 없음 (v22 그대로)
+       · v22 카드별 지정 구매 : 카드 시세(price 1~9송이)를 바로 차감하고 보유 목록에 추가한다 */
     pocaIds: function () {
       var me = this.state.me;
       return (me && Array.isArray(me.pocaIds)) ? me.pocaIds : [];
@@ -896,6 +897,22 @@
       else me.pocaIds.push(pick);
       this.save();
       return { ok: true, id: pick, dup: dup, refund: dup ? refund : 0, coins: me.coins };
+    },
+    /* v22 카드 1장을 시세 가격(price 1~9)에 바로 구매 — 이미 보유중이면 실패, 눈송이 부족이면 실패 */
+    buyPocaCard: function (id) {
+      var me = this.state.me;
+      if (!me) return { ok: false, reason: 'no-me' };
+      id = Number(id);
+      if (!(id > 0)) return { ok: false, reason: 'invalid' };
+      var price = Math.round(Number((MV.poca && MV.poca.priceOf) ? MV.poca.priceOf(id) : 1));
+      if (!isFinite(price) || price < 1) price = 1;
+      if (!Array.isArray(me.pocaIds)) me.pocaIds = [];
+      if (me.pocaIds.indexOf(id) >= 0) return { ok: false, reason: 'owned' };
+      if ((me.coins || 0) < price) return { ok: false, reason: 'coins', price: price, coins: me.coins || 0 };
+      me.coins -= price;
+      me.pocaIds.push(id);
+      this.save();
+      return { ok: true, id: id, price: price, dup: false, refund: 0, coins: me.coins };
     },
     /* ---------- 📒 바인더 — MAY MAGAZINE 포스터 아이템 ----------
        이미지(dataURL)는 저장하지 않는다. 화면에 보여줄 때만 canvas 로 만든다. */

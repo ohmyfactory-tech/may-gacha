@@ -1,11 +1,16 @@
 /* ============================================================
-   📸 포카 상점 (v13) — 지훈 포카 780종 랜덤팩 · 780종 도감
+   📸 포카 상점 (v22) — 지훈 포카 780종 랜덤팩 · 780종 도감 · 카드별 지정 구매
    ------------------------------------------------------------
    · 쇼핑마을 '📸 포카 상점' 건물 → 쇼핑 패널(#townPanel)
    · 탭 1 🎁 앨범별 뽑기 : 38개 앨범별 보유 현황(N / M장) +
-       "❄️ 1 눈송이로 랜덤 1장 뽑기" → 신규 NEW! / 중복이면 환급 없음
+       "❄️ 1 눈송이로 랜덤 1장 뽑기" → 신규 NEW! / 중복이면 환급 없음 (그대로)
    · 탭 2 📖 780종 도감 : 전체 수집률(N / 780장 · %) + 앨범 필터
-       보유 = 컬러 선명하게 / 미보유 = 흐린 잠금 실루엣
+       보유 = 컬러 선명하게 + '보유중' / 미보유 = 흐린 잠금 실루엣
+       카드마다 시세 가격 배지 '❄️ 1~9' (poca_data.js 의 price)
+   · v22 카드별 지정 구매 : 미보유 카드를 탭 → 카드 상세에서 "❄️ N송이로 바로 구매"
+       · 보유중 카드는 구매 버튼 비활성(보유중) — 중복 구매되지 않는다
+       · 눈송이가 모자라면 안내 메시지 뒤 차감 없음
+       · 성공 시 store.js buyPocaCard() → me.coins 차감 · me.pocaIds 추가 · save() (Supabase 연동 그대로)
    · 보유 포카는 me.pocaIds (숫자 ID 배열) 에만 저장한다
    · 이미지 : https://jihoon-pocalist.vercel.app + encodeURI(image)
    ============================================================ */
@@ -39,6 +44,14 @@
   var ready = false;
   var ITEMS = [], BY_ID = {}, ALBUMS = [], ALBUM_BY_KEY = {}, CATS = [], TOTAL = 0;
 
+  /* v22 — 카드 시세 가격(1~9 정수 송이). 데이터가 없거나 범위 밖이면 1송이 */
+  function clampPrice(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 9) n = 9;
+    return n;
+  }
+
   var tab = 'pack';
   var cat = 'all';
   var q = '';
@@ -62,6 +75,7 @@
         category: String(x.category == null ? '' : x.category).trim(),
         year: String(x.year == null ? '' : x.year).trim(),
         image: String(x.image == null ? '' : x.image),
+        price: clampPrice(x.price),        // v22 — 시세 가격(1~9송이)
         img: base + encodeURI(String(x.image == null ? '' : x.image)),
         kind: 'poca', e: '📸'
       };
@@ -108,6 +122,7 @@
     return ownedIds().map(function (id) { return BY_ID[id]; }).filter(Boolean);
   }
   function has(id) { build(); return !!(S.hasPoca && S.hasPoca(id)); }
+  function priceOf(id) { var it = item(id); return it ? it.price : 1; }
   function albumOwnedCount(album, set) {
     var n = 0;
     album.ids.forEach(function (id) { if (set[id]) n++; });
@@ -180,15 +195,16 @@
     '</div>' +
     '<div class="pk-albums" id="pkAlbums">' + ALBUMS.map(function (a, i) { return albumCardHTML(a, i, set); }).join('') + '</div>' +
     '<p class="pk-nores" id="pkNoRes" hidden>🔍 검색 결과가 없어요</p>' +
-    '<p class="pk-tip">앨범을 고르면 그 앨범 포카 중 <b>랜덤 1장</b>이 나와요 · 이미 가진 포카가 나오면 중복!</p>';
+    '<p class="pk-tip">앨범을 고르면 그 앨범 포카 중 <b>랜덤 1장</b>이 나와요 · 이미 가진 포카가 나오면 중복!<br>📖 도감에서 원하는 카드는 <b>시세(❄️ 1~9송이)</b>로 바로 살 수 있어요</p>';
     return h;
   }
 
   function bookCardHTML(it, on) {
     return '<button type="button" class="pk-card' + (on ? ' on' : ' off') + '" data-poca="' + it.id + '" ' +
-      'aria-label="' + U.esc(it.n) + (on ? ' 보유' : ' 미보유') + '" title="' + U.esc(it.n) + '">' +
+      'aria-label="' + U.esc(it.n) + (on ? ' 보유중' : ' 미보유') + ' · 시세 ' + it.price + '송이" title="' + U.esc(it.n) + '">' +
       '<img loading="lazy" decoding="async" src="' + U.esc(it.img) + '" alt="">' +
-      (on ? '' : '<span class="pk-lock" aria-hidden="true">🔒</span>') +
+      (on ? '<span class="pk-owned">보유중</span>' : '<span class="pk-lock" aria-hidden="true">🔒</span>') +
+      '<span class="pk-price">❄️ ' + it.price + '</span>' +
     '</button>';
   }
 
@@ -218,6 +234,7 @@
         }).join('') +
       '</select>' +
       '<div class="pk-grid" id="pkGrid">' + bookGridHTML() + '</div>' +
+      '<p class="pk-tip">카드를 탭하면 <b>시세(❄️ 1~9송이)</b>대로 바로 살 수 있어요 · <b>보유중</b> 카드는 중복 구매되지 않아요</p>' +
     '</div>';
   }
 
@@ -236,7 +253,7 @@
       ui.hero('poca', { cls: 'thin' }) +
       ui.sheet({
         title: '📸 포카 상점',
-        sub: '지훈 포카 780종 · 앨범별 랜덤팩',
+        sub: '지훈 포카 780종 · 앨범별 랜덤팩 · 카드별 지정 구매',
         tabs: '<div class="pk-sum" style="margin:0 0 6px">' +
             '<span class="pk-sum-own">내 컬렉션 <b>' + own + ' / ' + TOTAL + '장</b></span>' +
             '<span class="pk-sum-coin">❄️ <b>' + coins + '</b></span>' +
@@ -301,8 +318,8 @@
       var card = e.target.closest('[data-poca]');
       if (card) {
         var id = Number(card.dataset.poca);
-        if (card.classList.contains('on')) { U.sfx.tap(); openPocaModal(id); }
-        else { U.sfx.error(); U.toast('아직 모으지 않은 포카예요 · 이 앨범에서 뽑아 보세요 📸', 2200); }
+        U.sfx.tap();
+        openPocaModal(id);   // v22 — 보유중이면 진열대 버튼 · 미보유면 "❄️ N송이로 바로 구매"
         return;
       }
     };
@@ -351,15 +368,79 @@
     var b = U.$('#pkBody'); if (b) b.scrollTop = 0;
   }
 
+  /* ---------------- v22 카드별 지정 구매 ----------------
+     store.buyPocaCard() → me.coins 차감 · me.pocaIds 추가 · save() (기존 상태 저장/Supabase 연동/Supabase 바인더 반영 그대로) */
+  function buyCard(id) {
+    build();
+    var p = item(id); if (!p) return;
+    var me = S.me();
+    if (!me) {
+      U.sfx.error();
+      U.toast('먼저 마을에 입주하면 눈송이로 구매할 수 있어요 🏡', 2400);
+      return;
+    }
+    if (has(p.id)) {
+      U.sfx.error();
+      U.toast('이미 보유 중인 포카예요 ✅ 중복 구매되지 않았어요', 2200);
+      return;
+    }
+    var cost = p.price;
+    if (S.coins() < cost) {
+      U.sfx.error();
+      U.toast('눈송이가 모자라요 (❄️ ' + S.coins() + ' / 필요 ❄️ ' + cost + ')', 2400);
+      return;
+    }
+    var r = S.buyPocaCard ? S.buyPocaCard(p.id) : null;
+    if (!r || !r.ok) {
+      U.sfx.error();
+      if (r && r.reason === 'coins') U.toast('눈송이가 모자라요 (❄️ ' + S.coins() + ' / 필요 ❄️ ' + cost + ')', 2400);
+      else if (r && r.reason === 'owned') U.toast('이미 보유 중인 포카예요 ✅', 2200);
+      return;
+    }
+    U.sfx.coin();
+    setTimeout(function () { try { U.sfx.good(); } catch (e) {} }, 120);
+    try { U.sfx.sparkle(); } catch (e2) {}
+    syncCoins();
+    if (MV.ui && MV.ui.isOpen && MV.ui.isOpen()) MV.ui.close();
+    var body = U.$('#pkBody');
+    var keepScroll = body ? body.scrollTop : 0;
+    paint();
+    var b2 = U.$('#pkBody'); if (b2) b2.scrollTop = keepScroll;
+    U.toast('🎉 ' + p.n + ' 획득! ❄️ ' + r.price + '송이 사용 · 남은 눈송이 ❄️ ' + S.coins(), 3200);
+  }
+
+  /* 카드 상세 — 보유중이면 진열대 버튼 · 미보유면 "❄️ N송이로 바로 구매" */
   function openPocaModal(id) {
     var p = item(id); if (!p) return;
+    var owned = has(p.id);
+    var me = S.me();
+    var coins = me ? S.coins() : 0;
+    var short = !owned && me && coins < p.price;
+    var buy = owned
+      ? '<button class="sb owned wide" id="pkBuy" type="button" disabled>✅ 보유중</button>'
+      : '<button class="sb buy wide" id="pkBuy" type="button">❄️ ' + p.price + '송이로 바로 구매</button>';
+    var line = '<div class="pk-buyline">' +
+        '<span class="pk-buytag">시세 <b>❄️ ' + p.price + '송이</b></span>' +
+        '<span class="pk-buycoin">내 눈송이 ❄️ <b>' + coins + '</b></span>' +
+      '</div>';
+    var note = '';
+    if (short) note = '<p class="pk-shortnote" id="pkShortNote">눈송이가 ' + (p.price - coins) + '송이 부족해요 (필요 ❄️ ' + p.price + ' / 보유 ❄️ ' + coins + ')</p>';
+    else if (!owned && !me) note = '<p class="pk-shortnote">마을에 입주하면 눈송이로 살 수 있어요 🏡</p>';
+    else if (owned) note = '<p class="pk-ownednote">이미 내 컬렉션에 있는 포카예요 · 중복 구매되지 않아요</p>';
+    var shelf = owned
+      ? '<div class="mrow"><button class="cbtn gold" id="pkToShelf" type="button" style="width:100%">🪄 지훈존 진열대에 놓기</button></div>'
+      : '';
     MV.ui.modal({
       title: '📸 ' + U.esc(p.n),
       sub: U.esc(p.album) + ' · ' + U.esc(p.category) + ' · No.' + p.id,
+      modalClass: 'pk-modal',
       body: '<div class="pk-big"><img src="' + U.esc(p.img) + '" alt="' + U.esc(p.n) + '"></div>' +
         '<p class="note" style="text-align:center">' + U.esc(p.name) + '</p>' +
-        '<div class="mrow"><button class="cbtn gold" id="pkToShelf" type="button" style="width:100%">🪄 지훈존 진열대에 놓기</button></div>',
+        line + note +
+        '<div class="mrow">' + buy + '</div>' + shelf,
       onOpen: function () {
+        var bb = U.$('#pkBuy');
+        if (bb && !owned) bb.onclick = function () { buyCard(p.id); };
         var b = U.$('#pkToShelf');
         if (b) b.onclick = function () {
           var key = 'poca:' + p.id;
@@ -404,6 +485,7 @@
     total: function () { build(); return TOTAL; },
     item: item, shelfItem: shelfItem, url: url, albumCover: albumCoverURL,
     ownedIds: ownedIds, ownedItems: ownedItems, ownedSet: ownedSet, has: has,
+    priceOf: priceOf, buyCard: buyCard,
     draw: draw, openPocaModal: openPocaModal
   };
 })(window, document);

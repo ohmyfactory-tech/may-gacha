@@ -1,24 +1,24 @@
-/* 메이마을 서비스워커 — v31 (PWA 홈 화면 앱 · TV 재생 안내 문구)
+/* 메이마을 서비스워커 — v32 (PWA 홈 화면 앱 · TV 재생 안내 문구)
    · 범위: christmas/ (./) 안에서만 동작 — 같은 저장소의 jihoon-magazine/ 등에는 관여하지 않는다.
    · API(Supabase 등 다른 출처)는 절대 캐시하지 않고 그대로 통과시킨다(network-only).
    · HTML/JS/CSS/manifest: network-first — 최신을 먼저 받고, 오프라인일 때만 캐시로 연다.
    · 이미지/오디오/동영상: cache-first — 한 번 받은 정적 파일은 바로 캐시에서 연다.
 */
-var CACHE = 'may-village-v31';
+var CACHE = 'may-village-v32';
 var SCOPE_PATH = new URL('./', self.location.href).pathname; // 예: /may-gacha/christmas/
 
 var PRECACHE = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
-  './css/style.css?v=31', './css/sosimi.css?v=31', './css/popupbook.css?v=31', './css/town.css?v=31',
-  './css/cutgame.css?v=31', './css/binder.css?v=31', './css/v15.css?v=31', './css/v17.css?v=31',
-  './js/data.js?v=31', './js/poca_data.js?v=31', './js/util.js?v=31', './js/sfx.js?v=31',
-  './js/store.js?v=31', './js/poca.js?v=31', './js/music.js?v=31', './js/ui.js?v=31',
-  './js/sosimi.js?v=31', './js/share.js?v=31', './js/pz.js?v=31', './js/intro.js?v=31',
-  './js/flow.js?v=31', './js/village.js?v=31', './js/cabin.js?v=31', './js/popupbook.js?v=31',
-  './js/market.js?v=31', './js/town.js?v=31', './js/cutgame.js?v=31', './js/shopui.js?v=31',
-  './js/roombooks.js?v=31', './js/restore.js?v=31', './js/binder.js?v=31', './js/admin.js?v=31',
-  './js/app.js?v=31'
+  './css/style.css?v=32', './css/sosimi.css?v=32', './css/popupbook.css?v=32', './css/town.css?v=32',
+  './css/cutgame.css?v=32', './css/binder.css?v=32', './css/v15.css?v=32', './css/v17.css?v=32',
+  './js/data.js?v=32', './js/poca_data.js?v=32', './js/util.js?v=32', './js/sfx.js?v=32',
+  './js/store.js?v=32', './js/poca.js?v=32', './js/music.js?v=32', './js/ui.js?v=32',
+  './js/sosimi.js?v=32', './js/share.js?v=32', './js/pz.js?v=32', './js/intro.js?v=32',
+  './js/flow.js?v=32', './js/village.js?v=32', './js/cabin.js?v=32', './js/popupbook.js?v=32',
+  './js/market.js?v=32', './js/town.js?v=32', './js/cutgame.js?v=32', './js/shopui.js?v=32',
+  './js/roombooks.js?v=32', './js/restore.js?v=32', './js/binder.js?v=32', './js/admin.js?v=32',
+  './js/app.js?v=32'
 ];
 
 self.addEventListener('install', function (e) {
